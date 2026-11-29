@@ -2,77 +2,111 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111111">
-  <title>Kuldevi Auto</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #111;
-      color: white;
-    }
-    header {
-      background: #202020;
-      padding: 24px 18px;
-      border-bottom: 3px solid #ffd000;
-      text-align: center;
-    }
-    header h1 {
-      margin: 0;
-      color: #ffd000;
-      font-size: 29px;
-    }
-    header p { color: #ddd; margin-bottom: 0; }
-    main {
-      max-width: 480px;
-      margin: auto;
-      padding: 24px 18px;
-    }
-    .welcome {
-      text-align: center;
-      margin: 25px 0;
-    }
-    .welcome h2 { font-size: 24px; }
-    .card {
-      background: #222;
-      border: 1px solid #444;
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 18px;
-    }
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 12px;
-      border: 0;
-      border-radius: 9px;
-      background: #ffd000;
-      color: #111;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .secondary {
-      background: #333;
-      color: white;
-      border: 1px solid #666;
-    }
-    .note {
-      color: #aaa;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-    footer {
-      text-align: center;
-      color: #aaa;
-      padding: 20px;
-      font-size: 13px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>Kuldevi Auto</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #111;
+  color: white;
+}
+
+header {
+  background: #202020;
+  padding: 24px 18px;
+  border-bottom: 3px solid #ffd000;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  color: #ffd000;
+  font-size: 29px;
+}
+
+header p { color: #ddd; }
+
+main {
+  max-width: 480px;
+  margin: auto;
+  padding: 24px 18px;
+}
+
+.welcome {
+  text-align: center;
+  margin: 25px 0;
+}
+
+.card {
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: 1px solid #666;
+  border-radius: 8px;
+  background: #111;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #ffd000;
+  color: #111;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.secondary {
+  background: #333;
+  color: white;
+  border: 1px solid #666;
+}
+
+.note {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#adminLogin, #adminPanel {
+  display: none;
+}
+
+#message {
+  color: #ffd000;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 14px;
+}
+
+footer {
+  text-align: center;
+  color: #aaa;
+  padding: 20px;
+  font-size: 13px;
+}
+</style>
 </head>
+
 <body>
 
 <header>
@@ -82,10 +116,13 @@
 </header>
 
 <main>
-  <div class="welcome">
-    <h2>Welcome to Kuldevi Auto</h2>
-    <p>Your Bike Service Partner</p>
-  </div>
+
+<div class="welcome">
+  <h2>Welcome to Kuldevi Auto</h2>
+  <p>Your Bike Service Partner</p>
+</div>
+
+<div id="home">
 
   <div class="card">
     <h3>Customer Login</h3>
@@ -93,7 +130,7 @@
       Login with your registered mobile number
       and OTP to access your services and bills.
     </p>
-    <button onclick="comingSoon()">
+    <button onclick="customerNotice()">
       CUSTOMER LOGIN
     </button>
   </div>
@@ -104,23 +141,191 @@
       Garage management, customers, bills
       and payment records.
     </p>
-    <button class="secondary" onclick="comingSoon()">
+    <button class="secondary" onclick="showAdminLogin()">
       ADMIN LOGIN
     </button>
   </div>
+
+</div>
+
+<div id="adminLogin" class="card">
+  <h3>Owner Admin Login</h3>
+  <p class="note">Login using your registered owner email and password.</p>
+
+  <input id="email" type="email"
+    placeholder="Admin Email" autocomplete="username">
+
+  <input id="password" type="password"
+    placeholder="Password" autocomplete="current-password">
+
+  <button id="loginButton" onclick="adminLogin()">
+    LOGIN SECURELY
+  </button>
+
+  <button class="secondary" onclick="goHome()">
+    BACK
+  </button>
+
+  <p id="message"></p>
+</div>
+
+<div id="adminPanel" class="card">
+  <h2>Welcome, Owner!</h2>
+  <p class="note">
+    Your Admin identity has been verified successfully.
+  </p>
+
+  <p id="adminEmail"></p>
+
+  <h3>KULDEVI AUTO ADMIN</h3>
+  <p class="note">
+    Admin login is active. Garage management features
+    will be added in the next development step.
+  </p>
+
+  <button class="secondary" onclick="adminLogout()">
+    LOGOUT
+  </button>
+</div>
+
 </main>
 
 <footer>
-  KULDEVI AUTO<br>
-  Contact: 8866972211<br>
-  Manharpur-1, Rajkot
+KULDEVI AUTO<br>
+Contact: 8866972211<br>
+Manharpur-1, Rajkot
 </footer>
 
-<script>
-  function comingSoon() {
-    alert("Login system will be activated in the next step.");
-  }
-</script>
+<script type="module">
 
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD7JFenIYvZXsfwgrdwcbznKpi21qDTFT4",
+  authDomain: "kuldevi-auto.firebaseapp.com",
+  projectId: "kuldevi-auto",
+  storageBucket: "kuldevi-auto.firebasestorage.app",
+  messagingSenderId: "364408770573",
+  appId: "1:364408770573:web:3e2f9f6ac2d6b959930544",
+  measurementId: "G-LDNHVFL3F8"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const home = document.getElementById("home");
+const loginBox = document.getElementById("adminLogin");
+const panel = document.getElementById("adminPanel");
+const message = document.getElementById("message");
+
+window.customerNotice = function() {
+  alert("Customer OTP Login will be activated in the next step.");
+};
+
+window.showAdminLogin = function() {
+  home.style.display = "none";
+  panel.style.display = "none";
+  loginBox.style.display = "block";
+  message.textContent = "";
+};
+
+window.goHome = function() {
+  loginBox.style.display = "none";
+  panel.style.display = "none";
+  home.style.display = "block";
+};
+
+async function verifyAdmin(user) {
+  const adminRef = doc(db, "admin", user.uid);
+  const adminSnap = await getDoc(adminRef);
+
+  if (!adminSnap.exists() || adminSnap.data().role !== "admin") {
+    await signOut(auth);
+    throw new Error("This account is not authorized as Admin.");
+  }
+
+  return true;
+}
+
+window.adminLogin = async function() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const loginButton = document.getElementById("loginButton");
+
+  if (!email || !password) {
+    message.textContent = "Please enter email and password.";
+    return;
+  }
+
+  loginButton.disabled = true;
+  loginButton.textContent = "PLEASE WAIT...";
+  message.textContent = "";
+
+  try {
+    const result = await signInWithEmailAndPassword(
+      auth, email, password
+    );
+
+    await verifyAdmin(result.user);
+    showAdminPanel(result.user);
+
+  } catch (error) {
+    message.textContent =
+      error.message === "This account is not authorized as Admin."
+      ? error.message
+      : "Login failed. Check your email, password and Firebase settings.";
+
+    if (auth.currentUser) {
+      await signOut(auth);
+    }
+
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "LOGIN SECURELY";
+  }
+};
+
+function showAdminPanel(user) {
+  home.style.display = "none";
+  loginBox.style.display = "none";
+  panel.style.display = "block";
+  document.getElementById("adminEmail").textContent = user.email;
+}
+
+window.adminLogout = async function() {
+  await signOut(auth);
+  goHome();
+};
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    goHome();
+    return;
+  }
+
+  try {
+    await verifyAdmin(user);
+    showAdminPanel(user);
+  } catch (error) {
+    goHome();
+  }
+});
+
+</script>
 </body>
 </html>
