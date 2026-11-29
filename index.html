@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <title>Kuldevi Auto</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+    }
+    header {
+      background: #202020;
+      padding: 24px 18px;
+      border-bottom: 3px solid #ffd000;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      color: #ffd000;
+      font-size: 29px;
+    }
+    header p { color: #ddd; margin-bottom: 0; }
+    main {
+      max-width: 480px;
+      margin: auto;
+      padding: 24px 18px;
+    }
+    .welcome {
+      text-align: center;
+      margin: 25px 0;
+    }
+    .welcome h2 { font-size: 24px; }
+    .card {
+      background: #222;
+      border: 1px solid #444;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 9px;
+      background: #ffd000;
+      color: #111;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .secondary {
+      background: #333;
+      color: white;
+      border: 1px solid #666;
+    }
+    .note {
+      color: #aaa;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    footer {
+      text-align: center;
+      color: #aaa;
+      padding: 20px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>કુળદેવી ઓટો</h1>
+  <h1>KULDEVI AUTO</h1>
+  <p>Your Bike, Our Care</p>
+</header>
+
+<main>
+  <div class="welcome">
+    <h2>Welcome to Kuldevi Auto</h2>
+    <p>Your Bike Service Partner</p>
+  </div>
+
+  <div class="card">
+    <h3>Customer Login</h3>
+    <p class="note">
+      Login with your registered mobile number
+      and OTP to access your services and bills.
+    </p>
+    <button onclick="comingSoon()">
+      CUSTOMER LOGIN
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Owner Admin</h3>
+    <p class="note">
+      Garage management, customers, bills
+      and payment records.
+    </p>
+    <button class="secondary" onclick="comingSoon()">
+      ADMIN LOGIN
+    </button>
+  </div>
+</main>
+
+<footer>
+  KULDEVI AUTO<br>
+  Contact: 8866972211<br>
+  Manharpur-1, Rajkot
+</footer>
+
+<script>
+  function comingSoon() {
+    alert("Login system will be activated in the next step.");
+  }
+</script>
+
+</body>
+</html>
