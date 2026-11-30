@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,7 +24,7 @@ header {
 }
 
 header h1 {
-  margin: 0;
+  margin: 5px 0;
   color: #ffd000;
   font-size: 29px;
 }
@@ -75,6 +74,11 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .secondary {
   background: #333;
   color: white;
@@ -94,8 +98,13 @@ button {
 #message {
   color: #ffd000;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
   margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: #ff7777 !important;
 }
 
 footer {
@@ -150,7 +159,9 @@ footer {
 
 <div id="adminLogin" class="card">
   <h3>Owner Admin Login</h3>
-  <p class="note">Login using your registered owner email and password.</p>
+  <p class="note">
+    Login using your registered owner email and password.
+  </p>
 
   <input id="email" type="email"
     placeholder="Admin Email" autocomplete="username">
@@ -204,7 +215,6 @@ from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getAuth,
   signInWithEmailAndPassword,
-  onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
@@ -232,31 +242,57 @@ const home = document.getElementById("home");
 const loginBox = document.getElementById("adminLogin");
 const panel = document.getElementById("adminPanel");
 const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+
+function showMessage(text, isError = false) {
+  message.textContent = text;
+  message.className = isError ? "error" : "";
+}
+
+function showHome() {
+  home.style.display = "block";
+  loginBox.style.display = "none";
+  panel.style.display = "none";
+}
+
+function showLogin() {
+  home.style.display = "none";
+  panel.style.display = "none";
+  loginBox.style.display = "block";
+}
+
+function showAdminPanel(user) {
+  home.style.display = "none";
+  loginBox.style.display = "none";
+  panel.style.display = "block";
+  document.getElementById("adminEmail").textContent =
+    "Logged in as: " + (user.email || "");
+}
 
 window.customerNotice = function() {
   alert("Customer OTP Login will be activated in the next step.");
 };
 
 window.showAdminLogin = function() {
-  home.style.display = "none";
-  panel.style.display = "none";
-  loginBox.style.display = "block";
-  message.textContent = "";
+  showLogin();
+  showMessage("");
 };
 
 window.goHome = function() {
-  loginBox.style.display = "none";
-  panel.style.display = "none";
-  home.style.display = "block";
+  showHome();
+  showMessage("");
 };
 
 async function verifyAdmin(user) {
   const adminRef = doc(db, "admin", user.uid);
   const adminSnap = await getDoc(adminRef);
 
-  if (!adminSnap.exists() || adminSnap.data().role !== "admin") {
-    await signOut(auth);
-    throw new Error("This account is not authorized as Admin.");
+  if (!adminSnap.exists()) {
+    throw new Error("Admin record not found for this account.");
+  }
+
+  if (adminSnap.data().role !== "admin") {
+    throw new Error("This account does not have Admin permission.");
   }
 
   return true;
@@ -265,34 +301,48 @@ async function verifyAdmin(user) {
 window.adminLogin = async function() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
-  const loginButton = document.getElementById("loginButton");
 
   if (!email || !password) {
-    message.textContent = "Please enter email and password.";
+    showMessage("Please enter email and password.", true);
     return;
   }
 
   loginButton.disabled = true;
   loginButton.textContent = "PLEASE WAIT...";
-  message.textContent = "";
+  showMessage("Checking your Admin account...");
+
+  let signedIn = false;
 
   try {
     const result = await signInWithEmailAndPassword(
-      auth, email, password
+      auth,
+      email,
+      password
     );
 
+    signedIn = true;
+
     await verifyAdmin(result.user);
+
     showAdminPanel(result.user);
 
   } catch (error) {
-    message.textContent =
-      error.message === "This account is not authorized as Admin."
-      ? error.message
-      : "Login failed. Check your email, password and Firebase settings.";
+    const errorCode = error.code || "unknown-error";
+    const errorMessage = error.message || "Unknown error";
 
-    if (auth.currentUser) {
-      await signOut(auth);
+    if (signedIn && auth.currentUser) {
+      try {
+        await signOut(auth);
+      } catch (logoutError) {
+        // Keep the original login error visible.
+      }
     }
+
+    showLogin();
+    showMessage(
+      "LOGIN ERROR: " + errorCode + " | " + errorMessage,
+      true
+    );
 
   } finally {
     loginButton.disabled = false;
@@ -300,21 +350,25 @@ window.adminLogin = async function() {
   }
 };
 
-function showAdminPanel(user) {
-  home.style.display = "none";
-  loginBox.style.display = "none";
-  panel.style.display = "block";
-  document.getElementById("adminEmail").textContent = user.email;
-}
-
 window.adminLogout = async function() {
-  await signOut(auth);
-  goHome();
+  try {
+    await signOut(auth);
+    document.getElementById("password").value = "";
+    showHome();
+  } catch (error) {
+    showMessage(
+      "Logout error: " + (error.code || error.message),
+      true
+    );
+  }
 };
 
-onAuthStateChanged(auth, async (user) => {
+// Restore an existing login when the page is reopened.
+auth.onAuthStateChanged(async (user) => {
   if (!user) {
-    goHome();
+    if (panel.style.display === "block") {
+      showHome();
+    }
     return;
   }
 
@@ -322,7 +376,18 @@ onAuthStateChanged(auth, async (user) => {
     await verifyAdmin(user);
     showAdminPanel(user);
   } catch (error) {
-    goHome();
+    try {
+      await signOut(auth);
+    } catch (logoutError) {
+      // No additional action.
+    }
+
+    showLogin();
+    showMessage(
+      "ADMIN VERIFICATION ERROR: " +
+      (error.code || error.message),
+      true
+    );
   }
 });
 
