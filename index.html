@@ -1,388 +1,197 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111111">
-<title>Kuldevi Auto</title>
+<title>Kuldevi Auto | Admin Panel</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #111;
-  color: white;
-}
-
-header {
-  background: #202020;
-  padding: 20px 15px;
-  border-bottom: 3px solid #ffd000;
-  text-align: center;
-}
-
-header h1 {
-  margin: 5px 0;
-  color: #ffd000;
-  font-size: 27px;
-}
-
-header p { color: #ddd; }
-
-main {
-  max-width: 600px;
-  margin: auto;
-  padding: 20px 15px;
-}
-
-.card {
-  background: #222;
-  border: 1px solid #444;
-  border-radius: 14px;
-  padding: 18px;
-  margin-bottom: 16px;
-}
-
-input {
-  width: 100%;
-  padding: 14px;
-  margin: 8px 0 12px;
-  border: 1px solid #666;
-  border-radius: 8px;
-  background: #111;
-  color: white;
-  font-size: 16px;
-}
-
-label {
-  display: block;
-  margin-top: 10px;
-  color: #ffd000;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 10px;
-  border: 0;
-  border-radius: 9px;
-  background: #ffd000;
-  color: #111;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-.secondary {
-  background: #333;
-  color: white;
-  border: 1px solid #666;
-}
-
-.note {
-  color: #aaa;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-#adminLogin, #adminPanel, #customerSection,
-#dashboardDetails {
-  display: none;
-}
-
-#message, #customerMessage {
-  color: #ffd000;
-  font-size: 14px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.error { color: #ff7777 !important; }
-.success { color: #75e69a !important; }
-
-.stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.stat-button {
-  width: 100%;
-  margin: 0;
-  padding: 16px 10px;
-  text-align: left;
-  background: #303030;
-  color: white;
-  border: 1px solid #555;
-  border-radius: 10px;
-  min-height: 105px;
-}
-
-.stat-button:active {
-  background: #444;
-  transform: scale(.98);
-}
-
-.stat-button strong {
-  display: block;
-  color: #ffd000;
-  font-size: 27px;
-  margin-bottom: 7px;
-}
-
-.stat-button span {
-  font-size: 13px;
-  color: #ddd;
-}
-
-.stat-button small {
-  display: block;
-  color: #aaa;
-  font-size: 11px;
-  margin-top: 7px;
-}
-
-.customer-item {
-  background: #303030;
-  padding: 13px;
-  border-radius: 9px;
-  margin-top: 10px;
-  border-left: 3px solid #ffd000;
-  overflow-wrap: anywhere;
-}
-
-.customer-item strong {
-  color: #ffd000;
-}
-
-.detail-item {
-  background: #303030;
-  padding: 14px;
-  border-radius: 9px;
-  margin-top: 10px;
-  border-left: 3px solid #ffd000;
-  overflow-wrap: anywhere;
-  line-height: 1.7;
-}
-
-.detail-item strong {
-  color: #ffd000;
-}
-
-footer {
-  text-align: center;
-  color: #aaa;
-  padding: 20px;
-  font-size: 13px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f3f5;color:#222;font-family:Arial,sans-serif}
+header{background:#171717;color:white;text-align:center;padding:20px 12px;border-bottom:5px solid #f5c400}
+header h1{margin:5px 0;color:#f5c400}
+header p{margin:5px}
+main{max-width:950px;margin:auto;padding:15px}
+.card{background:white;border-radius:12px;padding:17px;margin:14px 0;box-shadow:0 2px 9px #00000012}
+h2,h3{margin-top:5px}
+input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccc;border-radius:7px;font-size:15px}
+button{padding:11px 15px;border:0;border-radius:7px;background:#f5c400;color:#171717;font-weight:bold;cursor:pointer;margin:4px 2px}
+button.dark{background:#222;color:white}
+button.red{background:#c62828;color:white}
+button.green{background:#168342;color:white}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat-button{background:#222;color:white;text-align:left;padding:18px;min-height:100px;width:100%;margin:0}
+.stat-button strong{display:block;font-size:28px;color:#f5c400;margin-bottom:8px}
+.item{border:1px solid #ddd;padding:13px;border-radius:8px;margin:9px 0;background:#fff}
+.item button{margin-top:8px}
+.muted{color:#666;font-size:13px}
+.hidden{display:none!important}
+.error{color:#c62828}
+.success{color:#168342}
+hr{border:0;border-top:1px solid #ddd;margin:17px 0}
+label{font-weight:bold;font-size:14px}
+footer{text-align:center;padding:20px;color:#666;font-size:13px}
+@media(max-width:500px){.grid{grid-template-columns:1fr 1fr}.stat-button{padding:13px;font-size:13px}}
 </style>
 </head>
 
 <body>
 
 <header>
-  <h1>કુળદેવી ઓટો</h1>
+  <div style="font-size:24px">કુળદેવી ઓટો</div>
   <h1>KULDEVI AUTO</h1>
   <p>Your Bike, Our Care</p>
 </header>
 
 <main>
 
-<div id="home">
-  <div class="card">
-    <h2>Welcome to Kuldevi Auto</h2>
-    <p class="note">Your Bike Service Partner</p>
-  </div>
-
-  <div class="card">
-    <h3>Customer Login</h3>
-    <p class="note">
-      Customer mobile OTP login will be activated
-      in the next development step.
-    </p>
-    <button onclick="customerNotice()">CUSTOMER LOGIN</button>
-  </div>
-
-  <div class="card">
-    <h3>Owner Admin</h3>
-    <p class="note">Garage management and customer records.</p>
-    <button onclick="showAdminLogin()">ADMIN LOGIN</button>
-  </div>
-</div>
-
-<div id="adminLogin" class="card">
+<!-- LOGIN -->
+<section id="loginSection" class="card">
   <h2>Owner Admin Login</h2>
-
-  <label>Admin Email</label>
-  <input id="email" type="email" autocomplete="username"
-    placeholder="Admin Email">
-
+  <label>Email Address</label>
+  <input id="loginEmail" type="email" placeholder="Admin email">
   <label>Password</label>
-  <input id="password" type="password"
-    autocomplete="current-password" placeholder="Password">
+  <input id="loginPassword" type="password" placeholder="Password">
+  <button id="loginButton" class="dark">LOGIN</button>
+  <p id="loginMessage" class="muted"></p>
+</section>
 
-  <button id="loginButton" onclick="adminLogin()">
-    LOGIN SECURELY
-  </button>
-
-  <button class="secondary" onclick="goHome()">BACK</button>
-  <p id="message"></p>
-</div>
-
-<div id="adminPanel">
+<!-- ADMIN PANEL -->
+<section id="adminSection" class="hidden">
 
   <div class="card">
     <h2>Welcome, Owner!</h2>
-    <p class="note">Admin identity verified successfully.</p>
+    <p class="muted">Admin identity verified successfully.</p>
     <p id="adminEmail"></p>
-    <button class="secondary" onclick="adminLogout()">LOGOUT</button>
+    <button id="logoutButton" class="red">LOGOUT</button>
   </div>
 
-  <div class="card">
-    <h2>Garage Dashboard</h2>
-    <p class="note">Tap any box to view its details.</p>
+  <section id="dashboardSection">
+    <div class="card">
+      <h2>Garage Dashboard</h2>
+      <p class="muted">Tap any box to view its details.</p>
 
-    <div class="stats">
+      <div class="grid">
+        <button class="stat-button" onclick="openDashboardDetail('customers')">
+          <strong id="customerCount">0</strong>
+          Total Customers
+          <br><small>Tap to view customer list</small>
+        </button>
 
-      <button class="stat-button"
-        onclick="openDashboardDetail('customers')">
-        <strong id="customerCount">0</strong>
-        <span>Total Customers</span>
-        <small>Tap to view customer list</small>
-      </button>
+        <button class="stat-button" onclick="openDashboardDetail('vehicles')">
+          <strong id="vehicleCount">0</strong>
+          Registered Bikes
+          <br><small>Tap to view vehicle list</small>
+        </button>
 
-      <button class="stat-button"
-        onclick="openDashboardDetail('vehicles')">
-        <strong id="vehicleCount">0</strong>
-        <span>Registered Bikes</span>
-        <small>Tap to view vehicle list</small>
-      </button>
+        <button class="stat-button" onclick="openDashboardDetail('bills')">
+          <strong>Coming</strong>
+          Pending Bills
+          <br><small>Tap to view feature details</small>
+        </button>
 
-      <button class="stat-button"
-        onclick="openDashboardDetail('bills')">
-        <strong>Coming</strong>
-        <span>Pending Bills</span>
-        <small>Tap to view feature details</small>
-      </button>
-
-      <button class="stat-button"
-        onclick="openDashboardDetail('reminders')">
-        <strong>Coming</strong>
-        <span>Service Reminders</span>
-        <small>Tap to view feature details</small>
-      </button>
-
+        <button class="stat-button" onclick="openDashboardDetail('reminders')">
+          <strong>Coming</strong>
+          Service Reminders
+          <br><small>Tap to view feature details</small>
+        </button>
+      </div>
     </div>
-  </div>
 
-  <div class="card">
-    <h2>Customer Management</h2>
-    <p class="note">
-      Add a customer and link their vehicle to their account.
-    </p>
+    <div class="card">
+      <h2>Customer Management</h2>
+      <p class="muted">Add a new customer and link their vehicle.</p>
 
-    <button onclick="openCustomerSection()">
-      + ADD NEW CUSTOMER
-    </button>
+      <form id="newCustomerForm">
+        <label>Customer Full Name</label>
+        <input id="newName" required placeholder="Customer name">
 
-    <button class="secondary" onclick="loadDashboard()">
-      REFRESH DASHBOARD
-    </button>
-  </div>
+        <label>Mobile Number</label>
+        <input id="newPhone" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
 
-  <div id="dashboardDetails" class="card">
-    <h2 id="detailTitle">Details</h2>
-    <p id="detailDescription" class="note"></p>
+        <label>Vehicle Registration Number</label>
+        <input id="newRegistration" required placeholder="Example: GJ03MS3266">
 
-    <div id="detailList"></div>
+        <label>Vehicle Model</label>
+        <input id="newModel" required placeholder="Example: Ather 450X">
 
-    <button class="secondary" onclick="closeDashboardDetail()">
-      BACK TO DASHBOARD
-    </button>
-  </div>
-
-  <div id="customerSection" class="card">
-    <h2>New Customer Entry</h2>
-
-    <label>Customer Full Name *</label>
-    <input id="customerName" type="text"
-      placeholder="Enter customer name">
-
-    <label>Mobile Number *</label>
-    <input id="customerPhone" type="tel"
-      inputmode="numeric" maxlength="10"
-      placeholder="10 digit mobile number">
-
-    <label>Vehicle Registration Number *</label>
-    <input id="vehicleNumber" type="text"
-      placeholder="Example: GJ03MS3266"
-      style="text-transform:uppercase">
-
-    <label>Vehicle Model *</label>
-    <input id="vehicleModel" type="text"
-      placeholder="Example: Honda Activa 6G">
-
-    <button id="saveButton" onclick="saveCustomer()">
-      SAVE CUSTOMER
-    </button>
-
-    <button class="secondary" onclick="closeCustomerSection()">
-      CANCEL
-    </button>
-
-    <p id="customerMessage"></p>
-  </div>
-
-  <div class="card">
-    <h2>Customer List</h2>
-    <button class="secondary" onclick="loadDashboard()">
-      REFRESH CUSTOMER LIST
-    </button>
-    <div id="customerList">
-      <p class="note">Loading customer records...</p>
+        <button type="submit" class="green">SAVE NEW CUSTOMER</button>
+      </form>
+      <p id="newCustomerMessage"></p>
     </div>
-  </div>
 
-</div>
+    <div class="card">
+      <h2>Add Another Vehicle</h2>
+      <p class="muted">An existing customer can have multiple vehicles.</p>
 
+      <form id="addVehicleForm">
+        <label>Select Customer</label>
+        <select id="vehicleCustomerSelect" required>
+          <option value="">Select customer</option>
+        </select>
+
+        <label>Vehicle Registration Number</label>
+        <input id="extraRegistration" required placeholder="Vehicle number">
+
+        <label>Vehicle Model</label>
+        <input id="extraModel" required placeholder="Vehicle model">
+
+        <button type="submit" class="green">ADD VEHICLE</button>
+      </form>
+      <p id="addVehicleMessage"></p>
+    </div>
+  </section>
+
+  <!-- DASHBOARD DETAILS -->
+  <section id="dashboardDetails" class="card hidden">
+    <button class="dark" onclick="closeDashboardDetail()">← BACK TO DASHBOARD</button>
+    <div id="dashboardDetailContent"></div>
+  </section>
+
+  <!-- CUSTOMER DETAILS -->
+  <section id="customerDetailsSection" class="card hidden">
+    <button class="dark" onclick="backToCustomerList()">← BACK TO CUSTOMER LIST</button>
+    <div id="customerDetailsContent"></div>
+  </section>
+
+  <!-- VEHICLE DETAILS -->
+  <section id="vehicleDetailsSection" class="card hidden">
+    <button class="dark" onclick="backToVehicleList()">← BACK TO VEHICLE LIST</button>
+    <div id="vehicleDetailsContent"></div>
+  </section>
+
+</section>
 </main>
 
 <footer>
-KULDEVI AUTO<br>
-Contact: 8866972211<br>
-Manharpur-1, Rajkot
+  KULDEVI AUTO | Manharpur-1, Rajkot<br>
+  Contact: 8866972211
 </footer>
 
 <script type="module">
 
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
   getAuth,
   signInWithEmailAndPassword,
-  signOut
+  signOut,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
   getFirestore,
+  collection,
   doc,
   getDoc,
-  collection,
   getDocs,
   query,
   where,
-  writeBatch
+  writeBatch,
+  updateDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -399,424 +208,603 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const home = document.getElementById("home");
-const loginBox = document.getElementById("adminLogin");
-const panel = document.getElementById("adminPanel");
-const message = document.getElementById("message");
-const loginButton = document.getElementById("loginButton");
-
 let dashboardCustomers = [];
 let dashboardVehicles = [];
+let currentCustomerId = null;
+let currentVehicleId = null;
 
-function showMessage(text, error = false) {
-  message.textContent = text;
-  message.className = error ? "error" : "";
+const $ = id => document.getElementById(id);
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
 }
 
-function showHome() {
-  home.style.display = "block";
-  loginBox.style.display = "none";
-  panel.style.display = "none";
+function showMessage(id, message, success=false) {
+  const element = $(id);
+  element.textContent = message;
+  element.className = success ? "success" : "error";
 }
 
-function showLogin() {
-  home.style.display = "none";
-  loginBox.style.display = "block";
-  panel.style.display = "none";
+function hideAllDetails() {
+  $("dashboardDetails").classList.add("hidden");
+  $("customerDetailsSection").classList.add("hidden");
+  $("vehicleDetailsSection").classList.add("hidden");
 }
 
-function showAdminPanel(user) {
-  home.style.display = "none";
-  loginBox.style.display = "none";
-  panel.style.display = "block";
-
-  document.getElementById("adminEmail").textContent =
-    "Logged in as: " + (user.email || "");
-
-  loadDashboard();
+function showDashboard() {
+  hideAllDetails();
+  $("dashboardSection").classList.remove("hidden");
 }
 
-window.customerNotice = function() {
-  alert("Customer OTP Login will be activated in the next step.");
-};
+function normalizeRegistration(value) {
+  return value.toUpperCase().replace(/\s+/g, "").trim();
+}
 
-window.showAdminLogin = function() {
-  showLogin();
-  showMessage("");
-};
+function validPhone(value) {
+  return /^[6-9]\d{9}$/.test(value);
+}
 
-window.goHome = function() {
-  showHome();
-  showMessage("");
-};
-
-async function verifyAdmin(user) {
-  const adminRef = doc(db, "admins", user.uid);
-  const adminSnap = await getDoc(adminRef);
-
-  if (!adminSnap.exists()) {
-    throw new Error("Admin record not found.");
-  }
-
-  if (adminSnap.data().role !== "admin") {
-    throw new Error("Admin permission not found.");
+function formatDate(value) {
+  if (!value) return "Not available";
+  try {
+    const date = typeof value.toDate === "function"
+      ? value.toDate()
+      : new Date(value);
+    if (isNaN(date.getTime())) return "Not available";
+    return date.toLocaleString("en-IN");
+  } catch {
+    return "Not available";
   }
 }
 
-window.adminLogin = async function() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+// ADMIN LOGIN
+$("loginButton").addEventListener("click", async () => {
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
 
   if (!email || !password) {
-    showMessage("Please enter email and password.", true);
+    showMessage("loginMessage", "Please enter email and password.");
     return;
   }
 
-  loginButton.disabled = true;
-  loginButton.textContent = "PLEASE WAIT...";
-  showMessage("Checking Admin account...");
-
-  let signedIn = false;
+  $("loginButton").disabled = true;
+  $("loginMessage").textContent = "Checking login...";
 
   try {
-    const result = await signInWithEmailAndPassword(
-      auth, email, password
-    );
-
-    signedIn = true;
-    await verifyAdmin(result.user);
-    showAdminPanel(result.user);
-
+    await signInWithEmailAndPassword(auth, email, password);
   } catch (error) {
-    if (signedIn && auth.currentUser) {
-      try {
-        await signOut(auth);
-      } catch (e) {}
+    showMessage("loginMessage", "Login failed: " + error.message);
+  } finally {
+    $("loginButton").disabled = false;
+  }
+});
+
+// VERIFY ADMIN ACCOUNT
+async function verifyAdmin(user) {
+  try {
+    const adminRef = doc(db, "admins", user.uid);
+    const adminSnap = await getDoc(adminRef);
+
+    if (!adminSnap.exists() || adminSnap.data().role !== "admin") {
+      await signOut(auth);
+      showMessage("loginMessage", "Admin permission not found.");
+      return;
     }
 
-    showLogin();
-    showMessage(
-      "LOGIN ERROR: " + (error.code || error.message),
-      true
-    );
+    $("loginSection").classList.add("hidden");
+    $("adminSection").classList.remove("hidden");
+    $("adminEmail").textContent = "Logged in as: " + user.email;
 
-  } finally {
-    loginButton.disabled = false;
-    loginButton.textContent = "LOGIN SECURELY";
-  }
-};
+    await loadDashboard();
 
-window.adminLogout = async function() {
-  try {
-    await signOut(auth);
-    document.getElementById("password").value = "";
-    showHome();
   } catch (error) {
-    alert("Logout error: " + (error.code || error.message));
+    showMessage("loginMessage", "ADMIN VERIFICATION ERROR: " + error.message);
+    await signOut(auth);
   }
-};
-
-window.openCustomerSection = function() {
-  document.getElementById("customerSection").style.display = "block";
-  document.getElementById("customerMessage").textContent = "";
-  document.getElementById("customerSection").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-};
-
-window.closeCustomerSection = function() {
-  document.getElementById("customerSection").style.display = "none";
-};
-
-function addDetailItem(container, title, lines) {
-  const item = document.createElement("div");
-  item.className = "detail-item";
-
-  const heading = document.createElement("strong");
-  heading.textContent = title;
-  item.appendChild(heading);
-
-  lines.forEach((line) => {
-    const paragraph = document.createElement("p");
-    paragraph.style.margin = "5px 0";
-    paragraph.textContent = line;
-    item.appendChild(paragraph);
-  });
-
-  container.appendChild(item);
 }
 
-window.openDashboardDetail = function(type) {
-  const detailBox = document.getElementById("dashboardDetails");
-  const title = document.getElementById("detailTitle");
-  const description = document.getElementById("detailDescription");
-  const list = document.getElementById("detailList");
-
-  list.replaceChildren();
-  detailBox.style.display = "block";
-
-  if (type === "customers") {
-    title.textContent = "Total Customers";
-    description.textContent =
-      "All customers registered in Kuldevi Auto.";
-
-    if (dashboardCustomers.length === 0) {
-      description.textContent = "No customers registered yet.";
-    }
-
-    dashboardCustomers.forEach((customer) => {
-      const linkedVehicles = dashboardVehicles.filter(
-        vehicle => vehicle.customerId === customer.id
-      );
-
-      const vehicleNames = linkedVehicles.map(
-        vehicle => vehicle.registration + " (" + vehicle.model + ")"
-      );
-
-      addDetailItem(
-        list,
-        customer.name || "Customer",
-        [
-          "Mobile: " + (customer.phone || "Not available"),
-          "Vehicles: " + (vehicleNames.join(", ") || "No vehicle linked")
-        ]
-      );
-    });
+onAuthStateChanged(auth, async user => {
+  if (user) {
+    await verifyAdmin(user);
+  } else {
+    $("loginSection").classList.remove("hidden");
+    $("adminSection").classList.add("hidden");
   }
+});
 
-  else if (type === "vehicles") {
-    title.textContent = "Registered Bikes";
-    description.textContent =
-      "All vehicles registered in Kuldevi Auto.";
+$("logoutButton").addEventListener("click", async () => {
+  await signOut(auth);
+});
 
-    if (dashboardVehicles.length === 0) {
-      description.textContent = "No vehicles registered yet.";
-    }
+// LOAD CUSTOMER AND VEHICLE DATA
+async function loadDashboard() {
+  try {
+    const customerSnap = await getDocs(collection(db, "customers"));
+    const vehicleSnap = await getDocs(collection(db, "vehicles"));
 
-    dashboardVehicles.forEach((vehicle) => {
-      addDetailItem(
-        list,
-        vehicle.registration || "Vehicle",
-        [
-          "Model: " + (vehicle.model || "Not available"),
-          "Customer: " + (vehicle.customerName || "Not available"),
-          "Mobile: " + (vehicle.customerPhone || "Not available"),
-          "Status: " + (vehicle.status || "Registered")
-        ]
-      );
-    });
+    dashboardCustomers = customerSnap.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }));
+
+    dashboardVehicles = vehicleSnap.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }));
+
+    $("customerCount").textContent = dashboardCustomers.length;
+    $("vehicleCount").textContent = dashboardVehicles.length;
+
+    fillCustomerSelect();
+    renderCustomerList();
+    renderVehicleList();
+
+  } catch (error) {
+    alert("Dashboard loading error: " + error.message);
   }
+}
 
-  else if (type === "bills") {
-    title.textContent = "Pending Bills";
-    description.textContent =
-      "Billing System is not active yet. No bill records are being counted at this stage.";
+function fillCustomerSelect() {
+  const select = $("vehicleCustomerSelect");
+  select.innerHTML = '<option value="">Select customer</option>';
 
-    addDetailItem(
-      list,
-      "Billing Feature: Coming Soon",
-      [
-        "Bill creation will be added in a future development phase.",
-        "Pending amount and payment details will appear here after billing is implemented."
-      ]
-    );
-  }
-
-  else if (type === "reminders") {
-    title.textContent = "Service Reminders";
-    description.textContent =
-      "45-Day Service Reminder System is not active yet.";
-
-    addDetailItem(
-      list,
-      "Reminder Feature: Coming Soon",
-      [
-        "Eligible service records will be used to create reminders.",
-        "Customer name, mobile number, vehicle number and previous service date will appear here after implementation."
-      ]
-    );
-  }
-
-  detailBox.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
+  dashboardCustomers.forEach(customer => {
+    select.innerHTML += `
+      <option value="${safe(customer.id)}">
+        ${safe(customer.name)} - ${safe(customer.phone)}
+      </option>`;
   });
-};
+}
 
-window.closeDashboardDetail = function() {
-  document.getElementById("dashboardDetails").style.display = "none";
+// CREATE NEW CUSTOMER AND VEHICLE
+$("newCustomerForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-  document.getElementById("adminPanel").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-};
+  const name = $("newName").value.trim();
+  const phone = $("newPhone").value.trim();
+  const registration = normalizeRegistration($("newRegistration").value);
+  const model = $("newModel").value.trim();
 
-window.saveCustomer = async function() {
-  if (!auth.currentUser) {
-    alert("Please login again.");
-    showHome();
+  if (!validPhone(phone)) {
+    showMessage("newCustomerMessage", "Enter a valid 10-digit Indian mobile number.");
     return;
   }
-
-  const name = document.getElementById("customerName").value.trim();
-  const phone = document.getElementById("customerPhone").value.trim();
-  const registration = document.getElementById("vehicleNumber")
-    .value.trim().toUpperCase().replace(/\s+/g, "");
-  const model = document.getElementById("vehicleModel").value.trim();
-
-  const customerMessage = document.getElementById("customerMessage");
-  const saveButton = document.getElementById("saveButton");
-
-  if (!name || !phone || !registration || !model) {
-    customerMessage.textContent = "Please fill all required fields.";
-    customerMessage.className = "error";
-    return;
-  }
-
-  if (!/^[6-9]\d{9}$/.test(phone)) {
-    customerMessage.textContent =
-      "Enter a valid 10 digit Indian mobile number.";
-    customerMessage.className = "error";
-    return;
-  }
-
-  saveButton.disabled = true;
-  saveButton.textContent = "SAVING...";
 
   try {
-    const duplicateQuery = query(
+    const phoneQuery = query(
+      collection(db, "customers"),
+      where("phone", "==", phone)
+    );
+    const phoneSnap = await getDocs(phoneQuery);
+
+    if (!phoneSnap.empty) {
+      showMessage("newCustomerMessage", "This mobile number already exists. Use Add Another Vehicle for this customer.");
+      return;
+    }
+
+    const vehicleQuery = query(
       collection(db, "vehicles"),
       where("registration", "==", registration)
     );
+    const vehicleSnap = await getDocs(vehicleQuery);
 
-    const duplicateResult = await getDocs(duplicateQuery);
-
-    if (!duplicateResult.empty) {
-      throw new Error(
-        "This vehicle registration number is already registered."
-      );
+    if (!vehicleSnap.empty) {
+      showMessage("newCustomerMessage", "This vehicle registration number already exists.");
+      return;
     }
-
-    const batch = writeBatch(db);
 
     const customerRef = doc(collection(db, "customers"));
     const vehicleRef = doc(collection(db, "vehicles"));
+    const batch = writeBatch(db);
 
     batch.set(customerRef, {
-      name: name,
-      phone: phone,
-      createdAt: new Date().toISOString()
+      name,
+      phone,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
     });
 
     batch.set(vehicleRef, {
       customerId: customerRef.id,
       customerName: name,
       customerPhone: phone,
-      registration: registration,
-      model: model,
+      registration,
+      model,
       status: "registered",
-      createdAt: new Date().toISOString()
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
     });
 
     await batch.commit();
 
-    customerMessage.textContent =
-      "Customer and vehicle saved successfully!";
-    customerMessage.className = "success";
-
-    document.getElementById("customerName").value = "";
-    document.getElementById("customerPhone").value = "";
-    document.getElementById("vehicleNumber").value = "";
-    document.getElementById("vehicleModel").value = "";
-
+    $("newCustomerForm").reset();
+    showMessage("newCustomerMessage", "Customer and vehicle saved successfully!", true);
     await loadDashboard();
 
   } catch (error) {
-    customerMessage.textContent =
-      "SAVE ERROR: " + (error.code || error.message);
-    customerMessage.className = "error";
-
-  } finally {
-    saveButton.disabled = false;
-    saveButton.textContent = "SAVE CUSTOMER";
+    showMessage("newCustomerMessage", "Save error: " + error.message);
   }
-};
+});
 
-window.loadDashboard = async function() {
-  if (!auth.currentUser) return;
+// ADD VEHICLE TO EXISTING CUSTOMER
+$("addVehicleForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-  const customerList = document.getElementById("customerList");
-  customerList.textContent = "Loading...";
+  const customerId = $("vehicleCustomerSelect").value;
+  const registration = normalizeRegistration($("extraRegistration").value);
+  const model = $("extraModel").value.trim();
+
+  if (!customerId) {
+    showMessage("addVehicleMessage", "Please select a customer.");
+    return;
+  }
 
   try {
-    const customerSnapshot = await getDocs(
-      collection(db, "customers")
+    const customer = dashboardCustomers.find(c => c.id === customerId);
+    if (!customer) throw new Error("Customer not found.");
+
+    const existingQuery = query(
+      collection(db, "vehicles"),
+      where("registration", "==", registration)
     );
+    const existingSnap = await getDocs(existingQuery);
 
-    const vehicleSnapshot = await getDocs(
-      collection(db, "vehicles")
-    );
-
-    dashboardCustomers = customerSnapshot.docs.map((item) => ({
-      id: item.id,
-      ...item.data()
-    }));
-
-    dashboardVehicles = vehicleSnapshot.docs.map((item) => ({
-      id: item.id,
-      ...item.data()
-    }));
-
-    document.getElementById("customerCount").textContent =
-      dashboardCustomers.length;
-
-    document.getElementById("vehicleCount").textContent =
-      dashboardVehicles.length;
-
-    customerList.replaceChildren();
-
-    if (dashboardCustomers.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "note";
-      empty.textContent = "No customers added yet.";
-      customerList.appendChild(empty);
+    if (!existingSnap.empty) {
+      showMessage("addVehicleMessage", "This vehicle number is already registered.");
       return;
     }
 
-    dashboardCustomers.forEach((customer) => {
-      const item = document.createElement("div");
-      item.className = "customer-item";
+    const vehicleRef = doc(collection(db, "vehicles"));
 
-      const title = document.createElement("strong");
-      title.textContent = customer.name || "Customer";
+    await writeBatch(db).set; // no action, batch is created below
 
-      const phone = document.createElement("p");
-      phone.textContent = "Mobile: " + (customer.phone || "");
-
-      item.appendChild(title);
-      item.appendChild(phone);
-
-      const linkedVehicles = dashboardVehicles.filter(
-        vehicle => vehicle.customerId === customer.id
-      );
-
-      linkedVehicles.forEach((vehicle) => {
-        const vehicleInfo = document.createElement("p");
-        vehicleInfo.textContent =
-          "Vehicle: " + (vehicle.registration || "") +
-          " | " + (vehicle.model || "");
-        item.appendChild(vehicleInfo);
-      });
-
-      customerList.appendChild(item);
+    const batch = writeBatch(db);
+    batch.set(vehicleRef, {
+      customerId,
+      customerName: customer.name,
+      customerPhone: customer.phone,
+      registration,
+      model,
+      status: "registered",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
     });
 
+    await batch.commit();
+
+    $("addVehicleForm").reset();
+    showMessage("addVehicleMessage", "Vehicle added successfully!", true);
+    await loadDashboard();
+
   } catch (error) {
-    customerList.textContent =
-      "LOAD ERROR: " + (error.code || error.message);
+    showMessage("addVehicleMessage", "Vehicle save error: " + error.message);
   }
+});
+
+// DASHBOARD DETAIL BUTTONS
+window.openDashboardDetail = function(type) {
+  $("dashboardSection").classList.add("hidden");
+  hideAllDetails();
+  $("dashboardDetails").classList.remove("hidden");
+
+  const content = $("dashboardDetailContent");
+
+  if (type === "customers") {
+    content.innerHTML = `
+      <h2>Customer List</h2>
+      <input id="customerSearch" placeholder="Search name or mobile number">
+      <div id="customerList"></div>`;
+    renderCustomerList();
+    $("customerSearch").addEventListener("input", renderCustomerList);
+  }
+
+  if (type === "vehicles") {
+    content.innerHTML = `
+      <h2>Registered Vehicle List</h2>
+      <input id="vehicleSearch" placeholder="Search vehicle number or model">
+      <div id="vehicleList"></div>`;
+    renderVehicleList();
+    $("vehicleSearch").addEventListener("input", renderVehicleList);
+  }
+
+  if (type === "bills") {
+    content.innerHTML = `
+      <h2>Pending Bills</h2>
+      <p>Billing System is not active yet. No bill records are being counted.</p>
+      <p><b>Billing Feature: Coming Soon</b></p>
+      <p>Bill creation, pending amounts and payment details will appear here after billing is implemented.</p>`;
+  }
+
+  if (type === "reminders") {
+    content.innerHTML = `
+      <h2>Service Reminders</h2>
+      <p>45-Day Service Reminder System is not active yet.</p>
+      <p><b>Reminder Feature: Coming Soon</b></p>`;
+  }
+};
+
+window.closeDashboardDetail = function() {
+  $("dashboardDetails").classList.add("hidden");
+  $("dashboardSection").classList.remove("hidden");
+};
+
+// CUSTOMER LIST
+function renderCustomerList() {
+  const list = $("customerList");
+  if (!list) return;
+
+  const search = ($("customerSearch")?.value || "").toLowerCase().trim();
+
+  const filtered = dashboardCustomers.filter(c =>
+    String(c.name || "").toLowerCase().includes(search) ||
+    String(c.phone || "").includes(search)
+  );
+
+  if (!filtered.length) {
+    list.innerHTML = "<p>No customers found.</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(c => {
+    const vehicles = dashboardVehicles.filter(v => v.customerId === c.id);
+
+    return `
+      <div class="item">
+        <b>${safe(c.name)}</b><br>
+        Mobile: ${safe(c.phone)}<br>
+        Vehicles: ${vehicles.length}
+        <br>
+        <button onclick="openCustomer('${safe(c.id)}')">VIEW CUSTOMER DETAILS</button>
+      </div>`;
+  }).join("");
+}
+
+// VEHICLE LIST
+function renderVehicleList() {
+  const list = $("vehicleList");
+  if (!list) return;
+
+  const search = ($("vehicleSearch")?.value || "").toLowerCase().trim();
+
+  const filtered = dashboardVehicles.filter(v =>
+    String(v.registration || "").toLowerCase().includes(search) ||
+    String(v.model || "").toLowerCase().includes(search) ||
+    String(v.customerName || "").toLowerCase().includes(search)
+  );
+
+  if (!filtered.length) {
+    list.innerHTML = "<p>No vehicles found.</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(v => `
+    <div class="item">
+      <b>${safe(v.registration)}</b><br>
+      Model: ${safe(v.model)}<br>
+      Customer: ${safe(v.customerName)}
+      <br>
+      <button onclick="openVehicle('${safe(v.id)}')">VIEW VEHICLE DETAILS</button>
+    </div>
+  `).join("");
+}
+
+// OPEN CUSTOMER DETAILS
+window.openCustomer = function(customerId) {
+  const customer = dashboardCustomers.find(c => c.id === customerId);
+  if (!customer) return alert("Customer not found.");
+
+  currentCustomerId = customerId;
+  $("dashboardDetails").classList.add("hidden");
+  $("customerDetailsSection").classList.remove("hidden");
+
+  renderCustomerDetails(customer);
+};
+
+function renderCustomerDetails(customer) {
+  const vehicles = dashboardVehicles.filter(v => v.customerId === customer.id);
+
+  $("customerDetailsContent").innerHTML = `
+    <h2>Customer Details</h2>
+
+    <div class="item">
+      <b>Customer Name:</b> ${safe(customer.name)}<br>
+      <b>Mobile Number:</b> ${safe(customer.phone)}<br>
+      <b>Registration Date:</b> ${safe(formatDate(customer.createdAt))}
+    </div>
+
+    <h3>Edit Customer Information</h3>
+    <form id="editCustomerForm">
+      <label>Customer Name</label>
+      <input id="editCustomerName" required value="${safe(customer.name)}">
+
+      <label>Mobile Number</label>
+      <input id="editCustomerPhone" required maxlength="10" inputmode="numeric" value="${safe(customer.phone)}">
+
+      <button type="submit" class="green">UPDATE CUSTOMER DETAILS</button>
+    </form>
+
+    <hr>
+    <h3>Customer Vehicles (${vehicles.length})</h3>
+    <div id="customerVehicleList">
+      ${vehicles.length ? vehicles.map(v => `
+        <div class="item">
+          <b>${safe(v.registration)}</b><br>
+          Model: ${safe(v.model)}<br>
+          <button onclick="openVehicle('${safe(v.id)}')">VIEW / EDIT VEHICLE</button>
+        </div>
+      `).join("") : "<p>No vehicles linked.</p>"}
+    </div>
+  `;
+
+  $("editCustomerForm").addEventListener("submit", saveCustomerEdit);
+}
+
+// UPDATE CUSTOMER NAME AND MOBILE
+async function saveCustomerEdit(event) {
+  event.preventDefault();
+
+  const customerId = currentCustomerId;
+  const customer = dashboardCustomers.find(c => c.id === customerId);
+  if (!customer) return;
+
+  const name = $("editCustomerName").value.trim();
+  const phone = $("editCustomerPhone").value.trim();
+
+  if (!validPhone(phone)) {
+    alert("Please enter a valid 10-digit mobile number.");
+    return;
+  }
+
+  try {
+    if (phone !== customer.phone) {
+      const phoneQuery = query(
+        collection(db, "customers"),
+        where("phone", "==", phone)
+      );
+      const phoneSnap = await getDocs(phoneQuery);
+
+      if (!phoneSnap.empty && phoneSnap.docs.some(d => d.id !== customerId)) {
+        alert("This mobile number is already linked to another customer.");
+        return;
+      }
+    }
+
+    const batch = writeBatch(db);
+    batch.update(doc(db, "customers", customerId), {
+      name,
+      phone,
+      updatedAt: serverTimestamp()
+    });
+
+    const linkedVehicles = dashboardVehicles.filter(v => v.customerId === customerId);
+
+    linkedVehicles.forEach(v => {
+      batch.update(doc(db, "vehicles", v.id), {
+        customerName: name,
+        customerPhone: phone,
+        updatedAt: serverTimestamp()
+      });
+    });
+
+    await batch.commit();
+
+    alert("Customer details updated successfully!");
+    await loadDashboard();
+
+    const updatedCustomer = dashboardCustomers.find(c => c.id === customerId);
+    renderCustomerDetails(updatedCustomer);
+
+  } catch (error) {
+    alert("Customer update error: " + error.message);
+  }
+}
+
+// OPEN VEHICLE DETAILS
+window.openVehicle = function(vehicleId) {
+  const vehicle = dashboardVehicles.find(v => v.id === vehicleId);
+  if (!vehicle) return alert("Vehicle not found.");
+
+  currentVehicleId = vehicleId;
+  $("dashboardDetails").classList.add("hidden");
+  $("customerDetailsSection").classList.add("hidden");
+  $("vehicleDetailsSection").classList.remove("hidden");
+
+  const customer = dashboardCustomers.find(c => c.id === vehicle.customerId);
+
+  $("vehicleDetailsContent").innerHTML = `
+    <h2>Vehicle Details</h2>
+
+    <div class="item">
+      <b>Vehicle Number:</b> ${safe(vehicle.registration)}<br>
+      <b>Model:</b> ${safe(vehicle.model)}<br>
+      <b>Customer:</b> ${safe(customer?.name || vehicle.customerName)}<br>
+      <b>Mobile:</b> ${safe(customer?.phone || vehicle.customerPhone)}<br>
+      <b>Added:</b> ${safe(formatDate(vehicle.createdAt))}
+    </div>
+
+    <h3>Edit Vehicle Information</h3>
+
+    <form id="editVehicleForm">
+      <label>Vehicle Registration Number</label>
+      <input id="editVehicleRegistration" required value="${safe(vehicle.registration)}">
+
+      <label>Vehicle Model</label>
+      <input id="editVehicleModel" required value="${safe(vehicle.model)}">
+
+      <button type="submit" class="green">UPDATE VEHICLE DETAILS</button>
+    </form>
+
+    <hr>
+    <button onclick="openCustomer('${safe(vehicle.customerId)}')">VIEW CUSTOMER DETAILS</button>
+  `;
+
+  $("editVehicleForm").addEventListener("submit", saveVehicleEdit);
+};
+
+// UPDATE VEHICLE NUMBER AND MODEL
+async function saveVehicleEdit(event) {
+  event.preventDefault();
+
+  const vehicleId = currentVehicleId;
+  const vehicle = dashboardVehicles.find(v => v.id === vehicleId);
+  if (!vehicle) return;
+
+  const registration = normalizeRegistration($("editVehicleRegistration").value);
+  const model = $("editVehicleModel").value.trim();
+
+  if (!registration || !model) {
+    alert("Please enter vehicle number and model.");
+    return;
+  }
+
+  try {
+    if (registration !== vehicle.registration) {
+      const registrationQuery = query(
+        collection(db, "vehicles"),
+        where("registration", "==", registration)
+      );
+      const registrationSnap = await getDocs(registrationQuery);
+
+      if (!registrationSnap.empty &&
+          registrationSnap.docs.some(d => d.id !== vehicleId)) {
+        alert("This vehicle number is already registered.");
+        return;
+      }
+    }
+
+    await updateDoc(doc(db, "vehicles", vehicleId), {
+      registration,
+      model,
+      updatedAt: serverTimestamp()
+    });
+
+    alert("Vehicle details updated successfully!");
+    await loadDashboard();
+
+    window.openVehicle(vehicleId);
+
+  } catch (error) {
+    alert("Vehicle update error: " + error.message);
+  }
+}
+
+// BACK BUTTONS
+window.backToCustomerList = function() {
+  $("customerDetailsSection").classList.add("hidden");
+  $("dashboardDetails").classList.remove("hidden");
+  openDashboardDetail("customers");
+};
+
+window.backToVehicleList = function() {
+  $("vehicleDetailsSection").classList.add("hidden");
+  $("dashboardDetails").classList.remove("hidden");
+  openDashboardDetail("vehicles");
 };
 
 </script>
