@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,7 +19,7 @@ body {
 
 header {
   background: #202020;
-  padding: 24px 18px;
+  padding: 20px 15px;
   border-bottom: 3px solid #ffd000;
   text-align: center;
 }
@@ -26,34 +27,29 @@ header {
 header h1 {
   margin: 5px 0;
   color: #ffd000;
-  font-size: 29px;
+  font-size: 27px;
 }
 
 header p { color: #ddd; }
 
 main {
-  max-width: 480px;
+  max-width: 600px;
   margin: auto;
-  padding: 24px 18px;
-}
-
-.welcome {
-  text-align: center;
-  margin: 25px 0;
+  padding: 20px 15px;
 }
 
 .card {
   background: #222;
   border: 1px solid #444;
   border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 18px;
+  padding: 18px;
+  margin-bottom: 16px;
 }
 
 input {
   width: 100%;
   padding: 14px;
-  margin-top: 12px;
+  margin: 8px 0 12px;
   border: 1px solid #666;
   border-radius: 8px;
   background: #111;
@@ -61,21 +57,29 @@ input {
   font-size: 16px;
 }
 
+label {
+  display: block;
+  margin-top: 10px;
+  color: #ffd000;
+  font-size: 14px;
+  font-weight: bold;
+}
+
 button {
   width: 100%;
-  padding: 15px;
-  margin-top: 12px;
+  padding: 14px;
+  margin-top: 10px;
   border: 0;
   border-radius: 9px;
   background: #ffd000;
   color: #111;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
   cursor: pointer;
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: .6;
   cursor: wait;
 }
 
@@ -91,20 +95,56 @@ button:disabled {
   line-height: 1.6;
 }
 
-#adminLogin, #adminPanel {
+#adminLogin, #adminPanel, #customerSection {
   display: none;
 }
 
-#message {
+#message, #customerMessage {
   color: #ffd000;
   font-size: 14px;
   line-height: 1.6;
-  margin-top: 14px;
   overflow-wrap: anywhere;
 }
 
-.error {
-  color: #ff7777 !important;
+.error { color: #ff7777 !important; }
+.success { color: #75e69a !important; }
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat {
+  background: #303030;
+  padding: 16px 10px;
+  border-radius: 10px;
+  border: 1px solid #444;
+}
+
+.stat strong {
+  display: block;
+  color: #ffd000;
+  font-size: 27px;
+  margin-bottom: 5px;
+}
+
+.stat span {
+  font-size: 13px;
+  color: #ddd;
+}
+
+.customer-item {
+  background: #303030;
+  padding: 13px;
+  border-radius: 9px;
+  margin-top: 10px;
+  border-left: 3px solid #ffd000;
+  overflow-wrap: anywhere;
+}
+
+.customer-item strong {
+  color: #ffd000;
 }
 
 footer {
@@ -126,88 +166,135 @@ footer {
 
 <main>
 
-<div class="welcome">
-  <h2>Welcome to Kuldevi Auto</h2>
-  <p>Your Bike Service Partner</p>
-</div>
-
 <div id="home">
+  <div class="card">
+    <h2>Welcome to Kuldevi Auto</h2>
+    <p class="note">Your Bike Service Partner</p>
+  </div>
 
   <div class="card">
     <h3>Customer Login</h3>
     <p class="note">
-      Login with your registered mobile number
-      and OTP to access your services and bills.
+      Customer mobile OTP login will be activated
+      in the next development step.
     </p>
-    <button onclick="customerNotice()">
-      CUSTOMER LOGIN
-    </button>
+    <button onclick="customerNotice()">CUSTOMER LOGIN</button>
   </div>
 
   <div class="card">
     <h3>Owner Admin</h3>
-    <p class="note">
-      Garage management, customers, bills
-      and payment records.
-    </p>
-    <button class="secondary" onclick="showAdminLogin()">
-      ADMIN LOGIN
-    </button>
+    <p class="note">Garage management and customer records.</p>
+    <button onclick="showAdminLogin()">ADMIN LOGIN</button>
   </div>
-
 </div>
 
 <div id="adminLogin" class="card">
-  <h3>Owner Admin Login</h3>
+  <h2>Owner Admin Login</h2>
 
-  <p class="note">
-    Login using your registered owner email and password.
-  </p>
+  <label>Admin Email</label>
+  <input id="email" type="email" autocomplete="username"
+    placeholder="Admin Email">
 
-  <input
-    id="email"
-    type="email"
-    placeholder="Admin Email"
-    autocomplete="username"
-  >
-
-  <input
-    id="password"
-    type="password"
-    placeholder="Password"
-    autocomplete="current-password"
-  >
+  <label>Password</label>
+  <input id="password" type="password"
+    autocomplete="current-password" placeholder="Password">
 
   <button id="loginButton" onclick="adminLogin()">
     LOGIN SECURELY
   </button>
 
-  <button class="secondary" onclick="goHome()">
-    BACK
-  </button>
-
+  <button class="secondary" onclick="goHome()">BACK</button>
   <p id="message"></p>
 </div>
 
-<div id="adminPanel" class="card">
-  <h2>Welcome, Owner!</h2>
+<div id="adminPanel">
 
-  <p class="note">
-    Your Admin identity has been verified successfully.
-  </p>
+  <div class="card">
+    <h2>Welcome, Owner!</h2>
+    <p class="note">Admin identity verified successfully.</p>
+    <p id="adminEmail"></p>
+    <button class="secondary" onclick="adminLogout()">LOGOUT</button>
+  </div>
 
-  <p id="adminEmail"></p>
+  <div class="card">
+    <h2>Garage Dashboard</h2>
+    <div class="stats">
+      <div class="stat">
+        <strong id="customerCount">0</strong>
+        <span>Total Customers</span>
+      </div>
+      <div class="stat">
+        <strong id="vehicleCount">0</strong>
+        <span>Registered Bikes</span>
+      </div>
+      <div class="stat">
+        <strong>Coming</strong>
+        <span>Pending Bills</span>
+      </div>
+      <div class="stat">
+        <strong>Coming</strong>
+        <span>Service Reminders</span>
+      </div>
+    </div>
+  </div>
 
-  <h3>KULDEVI AUTO ADMIN</h3>
+  <div class="card">
+    <h2>Customer Management</h2>
+    <p class="note">
+      Add a customer and link their vehicle to their account.
+    </p>
 
-  <p class="note">
-    Admin login is active. Garage management features
-    will be added in the next development step.
-  </p>
+    <button onclick="openCustomerSection()">
+      + ADD NEW CUSTOMER
+    </button>
 
-  <button class="secondary" onclick="adminLogout()">
-    LOGOUT
-  </button>
+    <button class="secondary" onclick="loadDashboard()">
+      REFRESH DASHBOARD
+    </button>
+  </div>
+
+  <div id="customerSection" class="card">
+    <h2>New Customer Entry</h2>
+
+    <label>Customer Full Name *</label>
+    <input id="customerName" type="text"
+      placeholder="Enter customer name">
+
+    <label>Mobile Number *</label>
+    <input id="customerPhone" type="tel"
+      inputmode="numeric" maxlength="10"
+      placeholder="10 digit mobile number">
+
+    <label>Vehicle Registration Number *</label>
+    <input id="vehicleNumber" type="text"
+      placeholder="Example: GJ03MS3266"
+      style="text-transform:uppercase">
+
+    <label>Vehicle Model *</label>
+    <input id="vehicleModel" type="text"
+      placeholder="Example: Honda Activa 6G">
+
+    <button id="saveButton" onclick="saveCustomer()">
+      SAVE CUSTOMER
+    </button>
+
+    <button class="secondary" onclick="closeCustomerSection()">
+      CANCEL
+    </button>
+
+    <p id="customerMessage"></p>
+  </div>
+
+  <div class="card">
+    <h2>Customer List</h2>
+    <button class="secondary" onclick="loadDashboard()">
+      REFRESH CUSTOMER LIST
+    </button>
+    <div id="customerList">
+      <p class="note">Loading customer records...</p>
+    </div>
+  </div>
+
 </div>
 
 </main>
@@ -232,7 +319,12 @@ import {
 import {
   getFirestore,
   doc,
-  getDoc
+  getDoc,
+  collection,
+  getDocs,
+  query,
+  where,
+  writeBatch
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -255,9 +347,9 @@ const panel = document.getElementById("adminPanel");
 const message = document.getElementById("message");
 const loginButton = document.getElementById("loginButton");
 
-function showMessage(text, isError = false) {
+function showMessage(text, error = false) {
   message.textContent = text;
-  message.className = isError ? "error" : "";
+  message.className = error ? "error" : "";
 }
 
 function showHome() {
@@ -268,8 +360,8 @@ function showHome() {
 
 function showLogin() {
   home.style.display = "none";
-  panel.style.display = "none";
   loginBox.style.display = "block";
+  panel.style.display = "none";
 }
 
 function showAdminPanel(user) {
@@ -279,6 +371,8 @@ function showAdminPanel(user) {
 
   document.getElementById("adminEmail").textContent =
     "Logged in as: " + (user.email || "");
+
+  loadDashboard();
 }
 
 window.customerNotice = function() {
@@ -300,14 +394,12 @@ async function verifyAdmin(user) {
   const adminSnap = await getDoc(adminRef);
 
   if (!adminSnap.exists()) {
-    throw new Error("Admin record not found. Check admins collection and UID.");
+    throw new Error("Admin record not found.");
   }
 
   if (adminSnap.data().role !== "admin") {
-    throw new Error("Admin permission is missing. Expected role: admin.");
+    throw new Error("Admin permission not found.");
   }
-
-  return true;
 }
 
 window.adminLogin = async function() {
@@ -321,39 +413,29 @@ window.adminLogin = async function() {
 
   loginButton.disabled = true;
   loginButton.textContent = "PLEASE WAIT...";
-  showMessage("Checking your Admin account...");
+  showMessage("Checking Admin account...");
 
   let signedIn = false;
 
   try {
     const result = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
+      auth, email, password
     );
 
     signedIn = true;
-
     await verifyAdmin(result.user);
-
     showAdminPanel(result.user);
 
   } catch (error) {
-    const errorCode = error.code || "unknown-error";
-    const errorMessage = error.message || "Unknown error";
-
     if (signedIn && auth.currentUser) {
       try {
         await signOut(auth);
-      } catch (logoutError) {
-        // Preserve the original error.
-      }
+      } catch (e) {}
     }
 
     showLogin();
-
     showMessage(
-      "LOGIN ERROR: " + errorCode + " | " + errorMessage,
+      "LOGIN ERROR: " + (error.code || error.message),
       true
     );
 
@@ -366,19 +448,184 @@ window.adminLogin = async function() {
 window.adminLogout = async function() {
   try {
     await signOut(auth);
-
     document.getElementById("password").value = "";
     showHome();
+  } catch (error) {
+    alert("Logout error: " + (error.code || error.message));
+  }
+};
+
+window.openCustomerSection = function() {
+  document.getElementById("customerSection").style.display = "block";
+  document.getElementById("customerMessage").textContent = "";
+};
+
+window.closeCustomerSection = function() {
+  document.getElementById("customerSection").style.display = "none";
+};
+
+window.saveCustomer = async function() {
+  if (!auth.currentUser) {
+    alert("Please login again.");
+    showHome();
+    return;
+  }
+
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+  const registration = document.getElementById("vehicleNumber")
+    .value.trim().toUpperCase().replace(/\s+/g, "");
+  const model = document.getElementById("vehicleModel").value.trim();
+
+  const customerMessage = document.getElementById("customerMessage");
+  const saveButton = document.getElementById("saveButton");
+
+  if (!name || !phone || !registration || !model) {
+    customerMessage.textContent = "Please fill all required fields.";
+    customerMessage.className = "error";
+    return;
+  }
+
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    customerMessage.textContent = "Enter a valid 10 digit Indian mobile number.";
+    customerMessage.className = "error";
+    return;
+  }
+
+  saveButton.disabled = true;
+  saveButton.textContent = "SAVING...";
+
+  try {
+    const duplicateQuery = query(
+      collection(db, "vehicles"),
+      where("registration", "==", registration)
+    );
+
+    const duplicateResult = await getDocs(duplicateQuery);
+
+    if (!duplicateResult.empty) {
+      throw new Error("This vehicle registration number is already registered.");
+    }
+
+    const batch = writeBatch(db);
+
+    const customerRef = doc(collection(db, "customers"));
+    const vehicleRef = doc(collection(db, "vehicles"));
+
+    batch.set(customerRef, {
+      name: name,
+      phone: phone,
+      createdAt: new Date().toISOString()
+    });
+
+    batch.set(vehicleRef, {
+      customerId: customerRef.id,
+      customerName: name,
+      customerPhone: phone,
+      registration: registration,
+      model: model,
+      status: "registered",
+      createdAt: new Date().toISOString()
+    });
+
+    await batch.commit();
+
+    customerMessage.textContent = "Customer and vehicle saved successfully!";
+    customerMessage.className = "success";
+
+    document.getElementById("customerName").value = "";
+    document.getElementById("customerPhone").value = "";
+    document.getElementById("vehicleNumber").value = "";
+    document.getElementById("vehicleModel").value = "";
+
+    await loadDashboard();
 
   } catch (error) {
-    showMessage(
-      "Logout error: " + (error.code || error.message),
-      true
+    customerMessage.textContent =
+      "SAVE ERROR: " + (error.code || error.message);
+    customerMessage.className = "error";
+
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "SAVE CUSTOMER";
+  }
+};
+
+window.loadDashboard = async function() {
+  if (!auth.currentUser) return;
+
+  const customerList = document.getElementById("customerList");
+  customerList.textContent = "Loading...";
+
+  try {
+    const customerSnapshot = await getDocs(
+      collection(db, "customers")
     );
+
+    const vehicleSnapshot = await getDocs(
+      collection(db, "vehicles")
+    );
+
+    document.getElementById("customerCount").textContent =
+      customerSnapshot.size;
+
+    document.getElementById("vehicleCount").textContent =
+      vehicleSnapshot.size;
+
+    customerList.replaceChildren();
+
+    if (customerSnapshot.empty) {
+      const empty = document.createElement("p");
+      empty.className = "note";
+      empty.textContent = "No customers added yet.";
+      customerList.appendChild(empty);
+      return;
+    }
+
+    const vehiclesByCustomer = {};
+
+    vehicleSnapshot.forEach((vehicleDoc) => {
+      const vehicle = vehicleDoc.data();
+      if (!vehiclesByCustomer[vehicle.customerId]) {
+        vehiclesByCustomer[vehicle.customerId] = [];
+      }
+      vehiclesByCustomer[vehicle.customerId].push(vehicle);
+    });
+
+    customerSnapshot.forEach((customerDoc) => {
+      const customer = customerDoc.data();
+
+      const item = document.createElement("div");
+      item.className = "customer-item";
+
+      const title = document.createElement("strong");
+      title.textContent = customer.name || "Customer";
+
+      const phone = document.createElement("p");
+      phone.textContent = "Mobile: " + (customer.phone || "");
+
+      item.appendChild(title);
+      item.appendChild(phone);
+
+      const linkedVehicles = vehiclesByCustomer[customerDoc.id] || [];
+
+      linkedVehicles.forEach((vehicle) => {
+        const vehicleInfo = document.createElement("p");
+        vehicleInfo.textContent =
+          "Vehicle: " + (vehicle.registration || "") +
+          " | " + (vehicle.model || "");
+        item.appendChild(vehicleInfo);
+      });
+
+      customerList.appendChild(item);
+    });
+
+  } catch (error) {
+    customerList.textContent =
+      "LOAD ERROR: " + (error.code || error.message);
   }
 };
 
 </script>
-
 </body>
 </html>
