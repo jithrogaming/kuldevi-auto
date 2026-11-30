@@ -95,7 +95,8 @@ button:disabled {
   line-height: 1.6;
 }
 
-#adminLogin, #adminPanel, #customerSection {
+#adminLogin, #adminPanel, #customerSection,
+#dashboardDetails {
   display: none;
 }
 
@@ -115,23 +116,40 @@ button:disabled {
   gap: 10px;
 }
 
-.stat {
-  background: #303030;
+.stat-button {
+  width: 100%;
+  margin: 0;
   padding: 16px 10px;
+  text-align: left;
+  background: #303030;
+  color: white;
+  border: 1px solid #555;
   border-radius: 10px;
-  border: 1px solid #444;
+  min-height: 105px;
 }
 
-.stat strong {
+.stat-button:active {
+  background: #444;
+  transform: scale(.98);
+}
+
+.stat-button strong {
   display: block;
   color: #ffd000;
   font-size: 27px;
-  margin-bottom: 5px;
+  margin-bottom: 7px;
 }
 
-.stat span {
+.stat-button span {
   font-size: 13px;
   color: #ddd;
+}
+
+.stat-button small {
+  display: block;
+  color: #aaa;
+  font-size: 11px;
+  margin-top: 7px;
 }
 
 .customer-item {
@@ -144,6 +162,20 @@ button:disabled {
 }
 
 .customer-item strong {
+  color: #ffd000;
+}
+
+.detail-item {
+  background: #303030;
+  padding: 14px;
+  border-radius: 9px;
+  margin-top: 10px;
+  border-left: 3px solid #ffd000;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.detail-item strong {
   color: #ffd000;
 }
 
@@ -218,23 +250,38 @@ footer {
 
   <div class="card">
     <h2>Garage Dashboard</h2>
+    <p class="note">Tap any box to view its details.</p>
+
     <div class="stats">
-      <div class="stat">
+
+      <button class="stat-button"
+        onclick="openDashboardDetail('customers')">
         <strong id="customerCount">0</strong>
         <span>Total Customers</span>
-      </div>
-      <div class="stat">
+        <small>Tap to view customer list</small>
+      </button>
+
+      <button class="stat-button"
+        onclick="openDashboardDetail('vehicles')">
         <strong id="vehicleCount">0</strong>
         <span>Registered Bikes</span>
-      </div>
-      <div class="stat">
+        <small>Tap to view vehicle list</small>
+      </button>
+
+      <button class="stat-button"
+        onclick="openDashboardDetail('bills')">
         <strong>Coming</strong>
         <span>Pending Bills</span>
-      </div>
-      <div class="stat">
+        <small>Tap to view feature details</small>
+      </button>
+
+      <button class="stat-button"
+        onclick="openDashboardDetail('reminders')">
         <strong>Coming</strong>
         <span>Service Reminders</span>
-      </div>
+        <small>Tap to view feature details</small>
+      </button>
+
     </div>
   </div>
 
@@ -250,6 +297,17 @@ footer {
 
     <button class="secondary" onclick="loadDashboard()">
       REFRESH DASHBOARD
+    </button>
+  </div>
+
+  <div id="dashboardDetails" class="card">
+    <h2 id="detailTitle">Details</h2>
+    <p id="detailDescription" class="note"></p>
+
+    <div id="detailList"></div>
+
+    <button class="secondary" onclick="closeDashboardDetail()">
+      BACK TO DASHBOARD
     </button>
   </div>
 
@@ -346,6 +404,9 @@ const loginBox = document.getElementById("adminLogin");
 const panel = document.getElementById("adminPanel");
 const message = document.getElementById("message");
 const loginButton = document.getElementById("loginButton");
+
+let dashboardCustomers = [];
+let dashboardVehicles = [];
 
 function showMessage(text, error = false) {
   message.textContent = text;
@@ -458,10 +519,138 @@ window.adminLogout = async function() {
 window.openCustomerSection = function() {
   document.getElementById("customerSection").style.display = "block";
   document.getElementById("customerMessage").textContent = "";
+  document.getElementById("customerSection").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 };
 
 window.closeCustomerSection = function() {
   document.getElementById("customerSection").style.display = "none";
+};
+
+function addDetailItem(container, title, lines) {
+  const item = document.createElement("div");
+  item.className = "detail-item";
+
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+  item.appendChild(heading);
+
+  lines.forEach((line) => {
+    const paragraph = document.createElement("p");
+    paragraph.style.margin = "5px 0";
+    paragraph.textContent = line;
+    item.appendChild(paragraph);
+  });
+
+  container.appendChild(item);
+}
+
+window.openDashboardDetail = function(type) {
+  const detailBox = document.getElementById("dashboardDetails");
+  const title = document.getElementById("detailTitle");
+  const description = document.getElementById("detailDescription");
+  const list = document.getElementById("detailList");
+
+  list.replaceChildren();
+  detailBox.style.display = "block";
+
+  if (type === "customers") {
+    title.textContent = "Total Customers";
+    description.textContent =
+      "All customers registered in Kuldevi Auto.";
+
+    if (dashboardCustomers.length === 0) {
+      description.textContent = "No customers registered yet.";
+    }
+
+    dashboardCustomers.forEach((customer) => {
+      const linkedVehicles = dashboardVehicles.filter(
+        vehicle => vehicle.customerId === customer.id
+      );
+
+      const vehicleNames = linkedVehicles.map(
+        vehicle => vehicle.registration + " (" + vehicle.model + ")"
+      );
+
+      addDetailItem(
+        list,
+        customer.name || "Customer",
+        [
+          "Mobile: " + (customer.phone || "Not available"),
+          "Vehicles: " + (vehicleNames.join(", ") || "No vehicle linked")
+        ]
+      );
+    });
+  }
+
+  else if (type === "vehicles") {
+    title.textContent = "Registered Bikes";
+    description.textContent =
+      "All vehicles registered in Kuldevi Auto.";
+
+    if (dashboardVehicles.length === 0) {
+      description.textContent = "No vehicles registered yet.";
+    }
+
+    dashboardVehicles.forEach((vehicle) => {
+      addDetailItem(
+        list,
+        vehicle.registration || "Vehicle",
+        [
+          "Model: " + (vehicle.model || "Not available"),
+          "Customer: " + (vehicle.customerName || "Not available"),
+          "Mobile: " + (vehicle.customerPhone || "Not available"),
+          "Status: " + (vehicle.status || "Registered")
+        ]
+      );
+    });
+  }
+
+  else if (type === "bills") {
+    title.textContent = "Pending Bills";
+    description.textContent =
+      "Billing System is not active yet. No bill records are being counted at this stage.";
+
+    addDetailItem(
+      list,
+      "Billing Feature: Coming Soon",
+      [
+        "Bill creation will be added in a future development phase.",
+        "Pending amount and payment details will appear here after billing is implemented."
+      ]
+    );
+  }
+
+  else if (type === "reminders") {
+    title.textContent = "Service Reminders";
+    description.textContent =
+      "45-Day Service Reminder System is not active yet.";
+
+    addDetailItem(
+      list,
+      "Reminder Feature: Coming Soon",
+      [
+        "Eligible service records will be used to create reminders.",
+        "Customer name, mobile number, vehicle number and previous service date will appear here after implementation."
+      ]
+    );
+  }
+
+  detailBox.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+};
+
+window.closeDashboardDetail = function() {
+  document.getElementById("dashboardDetails").style.display = "none";
+
+  document.getElementById("adminPanel").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 };
 
 window.saveCustomer = async function() {
@@ -487,7 +676,8 @@ window.saveCustomer = async function() {
   }
 
   if (!/^[6-9]\d{9}$/.test(phone)) {
-    customerMessage.textContent = "Enter a valid 10 digit Indian mobile number.";
+    customerMessage.textContent =
+      "Enter a valid 10 digit Indian mobile number.";
     customerMessage.className = "error";
     return;
   }
@@ -504,7 +694,9 @@ window.saveCustomer = async function() {
     const duplicateResult = await getDocs(duplicateQuery);
 
     if (!duplicateResult.empty) {
-      throw new Error("This vehicle registration number is already registered.");
+      throw new Error(
+        "This vehicle registration number is already registered."
+      );
     }
 
     const batch = writeBatch(db);
@@ -530,7 +722,8 @@ window.saveCustomer = async function() {
 
     await batch.commit();
 
-    customerMessage.textContent = "Customer and vehicle saved successfully!";
+    customerMessage.textContent =
+      "Customer and vehicle saved successfully!";
     customerMessage.className = "success";
 
     document.getElementById("customerName").value = "";
@@ -566,15 +759,25 @@ window.loadDashboard = async function() {
       collection(db, "vehicles")
     );
 
+    dashboardCustomers = customerSnapshot.docs.map((item) => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    dashboardVehicles = vehicleSnapshot.docs.map((item) => ({
+      id: item.id,
+      ...item.data()
+    }));
+
     document.getElementById("customerCount").textContent =
-      customerSnapshot.size;
+      dashboardCustomers.length;
 
     document.getElementById("vehicleCount").textContent =
-      vehicleSnapshot.size;
+      dashboardVehicles.length;
 
     customerList.replaceChildren();
 
-    if (customerSnapshot.empty) {
+    if (dashboardCustomers.length === 0) {
       const empty = document.createElement("p");
       empty.className = "note";
       empty.textContent = "No customers added yet.";
@@ -582,19 +785,7 @@ window.loadDashboard = async function() {
       return;
     }
 
-    const vehiclesByCustomer = {};
-
-    vehicleSnapshot.forEach((vehicleDoc) => {
-      const vehicle = vehicleDoc.data();
-      if (!vehiclesByCustomer[vehicle.customerId]) {
-        vehiclesByCustomer[vehicle.customerId] = [];
-      }
-      vehiclesByCustomer[vehicle.customerId].push(vehicle);
-    });
-
-    customerSnapshot.forEach((customerDoc) => {
-      const customer = customerDoc.data();
-
+    dashboardCustomers.forEach((customer) => {
       const item = document.createElement("div");
       item.className = "customer-item";
 
@@ -607,7 +798,9 @@ window.loadDashboard = async function() {
       item.appendChild(title);
       item.appendChild(phone);
 
-      const linkedVehicles = vehiclesByCustomer[customerDoc.id] || [];
+      const linkedVehicles = dashboardVehicles.filter(
+        vehicle => vehicle.customerId === customer.id
+      );
 
       linkedVehicles.forEach((vehicle) => {
         const vehicleInfo = document.createElement("p");
