@@ -1,812 +1,966 @@
+```html
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kuldevi Auto | Admin Panel</title>
+<title>Kuldevi Auto - Customer Panel</title>
 
 <style>
+:root{
+ --bg:#f2f3f5;--card:#ffffff;--item:#f7f7f7;--text:#222222;
+ --muted:#666666;--border:#dddddd;--yellow:#ffd000;--input:#ffffff;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f2f3f5;color:#222;font-family:Arial,sans-serif}
-header{background:#171717;color:white;text-align:center;padding:20px 12px;border-bottom:5px solid #f5c400}
-header h1{margin:5px 0;color:#f5c400}
-header p{margin:5px}
-main{max-width:950px;margin:auto;padding:15px}
-.card{background:white;border-radius:12px;padding:17px;margin:14px 0;box-shadow:0 2px 9px #00000012}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:85px}
+header{position:relative;width:100%;max-width:950px;margin:0 auto;height:130px;background:var(--card);text-align:center;padding:10px 14px;border-bottom:4px solid var(--yellow);overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center}
+header .header-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+header .header-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.45);padding:6px 16px;border-radius:14px}
+header h1{margin:4px 0;color:var(--yellow);font-size:25px}
+header p{margin:4px 0 0;color:#fff}
+main{max-width:950px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;margin:12px 0}
 h2,h3{margin-top:5px}
-input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccc;border-radius:7px;font-size:15px}
-button{padding:11px 15px;border:0;border-radius:7px;background:#f5c400;color:#171717;font-weight:bold;cursor:pointer;margin:4px 2px}
-button.dark{background:#222;color:white}
-button.red{background:#c62828;color:white}
-button.green{background:#168342;color:white}
-button:disabled{opacity:.5}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat-button{background:#222;color:white;text-align:left;padding:18px;min-height:100px;width:100%;margin:0}
-.stat-button strong{display:block;font-size:28px;color:#f5c400;margin-bottom:8px}
-.item{border:1px solid #ddd;padding:13px;border-radius:8px;margin:9px 0;background:#fff}
-.item button{margin-top:8px}
-.muted{color:#666;font-size:13px}
-.hidden{display:none!important}
-.error{color:#c62828}
-.success{color:#168342}
-hr{border:0;border-top:1px solid #ddd;margin:17px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid var(--border);border-radius:7px;font-size:15px;background:var(--input);color:var(--text)}
+textarea{min-height:85px}
 label{font-weight:bold;font-size:14px}
-footer{text-align:center;padding:20px;color:#666;font-size:13px}
-@media(max-width:500px){.grid{grid-template-columns:1fr 1fr}.stat-button{padding:13px;font-size:13px}}
+button{padding:12px 14px;border:0;border-radius:8px;background:var(--yellow);color:#171717;font-weight:bold;cursor:pointer;margin:4px 2px}
+button.dark{background:#333;color:white}
+button.green{background:#168342;color:white}
+button.red{background:#c62828;color:white}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.error{color:#ff5252}
+.success{color:#24b76b}
+hr{border:0;border-top:1px solid var(--border);margin:17px 0}
+.item{background:var(--item);border:1px solid var(--border);padding:13px;border-radius:9px;margin:9px 0}
+.item strong,.page-title{color:#b58900}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tag{display:inline-block;padding:4px 8px;border-radius:5px;background:#444;color:white;font-size:11px}
+.repair-status{display:inline-block;margin:4px 0;padding:5px 10px;border-radius:6px;background:#333;color:var(--yellow);font-weight:bold}
+.dash-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.dash-ring{border:2px solid #b58900;border-radius:999px;padding:3px;background:transparent}
+.dash-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 18px;margin:0;color:#222;background:#ffffff;font-size:16px;font-weight:bold;border-radius:999px;border:0;transition:transform .1s ease}
+.dash-btn:active{transform:scale(0.97)}
+.dash-left{display:flex;align-items:center;gap:12px}
+.dash-icon{width:24px;text-align:center;font-size:18px;line-height:1}
+.dash-count{min-width:28px;text-align:right;font-size:18px;color:#b58900;font-weight:bold}
+.dash-arrow{color:var(--muted);font-size:18px;line-height:1}
+.notebook-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:9px;background:var(--card)}
+.notebook-table{width:100%;min-width:520px;border-collapse:collapse;background-color:var(--card)}
+.notebook-table th,.notebook-table td{padding:10px;text-align:left;border-bottom:1px solid var(--border)}
+.notebook-table th{background:var(--item);color:#b58900}
+.live-entry-row{cursor:pointer}
+.live-entry-row:hover{background:color-mix(in srgb,var(--yellow) 12%,var(--item))!important}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:repeat(2,1fr);background:var(--card);border-top:2px solid var(--yellow);padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
+.nav-btn{background:transparent;color:var(--text);margin:0;padding:7px 2px;font-size:11px;min-width:0}
+.nav-btn span{display:block;font-size:20px;margin-bottom:4px}
+.nav-btn.active{color:var(--yellow)}
+@media(max-width:500px){main{padding:9px}.card{padding:13px}}
 </style>
 </head>
-
 <body>
 
 <header>
-  <div style="font-size:24px">કુળદેવી ઓટો</div>
-  <h1>KULDEVI AUTO</h1>
-  <p>Your Bike, Our Care</p>
+ <img id="headerGarageLogo" class="header-bg hidden" alt="Garage Header">
+ <div class="header-content">
+  <h1><button type="button" id="refreshAppBtn" onclick="location.reload()" style="background:rgba(17,17,17,0.75);color:var(--yellow);border:2px solid #e53935;border-radius:999px;padding:7px 22px;font-size:22px;font-weight:bold;box-shadow:0 0 0 3px rgba(229,57,53,0.28);margin:4px 0">KULDEVI AUTO</button></h1>
+  <p id="customerWelcomeText" class="hidden">Welcome</p>
+ </div>
 </header>
 
 <main>
+ <div id="upcomingHolidayBanner" class="item hidden" style="border-color:var(--yellow)"></div>
 
-<!-- LOGIN -->
-<section id="loginSection" class="card">
-  <h2>Owner Admin Login</h2>
-  <label>Email Address</label>
-  <input id="loginEmail" type="email" placeholder="Admin email">
-  <label>Password</label>
-  <input id="loginPassword" type="password" placeholder="Password">
-  <button id="loginButton" class="dark">LOGIN</button>
-  <p id="loginMessage" class="muted"></p>
-</section>
+ <!-- MOBILE OTP LOGIN -->
+ <section id="customerLoginSection" class="card">
+  <h2 class="page-title">Customer Login (Mobile OTP)</h2>
+  <p class="muted">App open karne ke liye apna mobile number OTP se verify karein.</p>
+  <label>Mobile Number (+91)</label>
+  <input id="otpPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
+  <div id="recaptcha-container" style="margin:6px 0"></div>
+  <button type="button" id="sendOtpBtn" class="green" style="width:100%">SEND OTP</button>
 
-<!-- ADMIN PANEL -->
-<section id="adminSection" class="hidden">
-
-  <div class="card">
-    <h2>Welcome, Owner!</h2>
-    <p class="muted">Admin identity verified successfully.</p>
-    <p id="adminEmail"></p>
-    <button id="logoutButton" class="red">LOGOUT</button>
+  <div id="otpVerifyBox" class="hidden" style="margin-top:12px">
+   <label>Enter 6-Digit OTP</label>
+   <input id="otpCode" type="text" maxlength="6" inputmode="numeric" placeholder="6-digit OTP">
+   <button type="button" id="verifyOtpBtn" class="green" style="width:100%">VERIFY OTP &amp; LOGIN</button>
+   <button type="button" id="resetOtpBtn" class="dark" style="width:100%;margin-top:6px">CHANGE MOBILE NUMBER</button>
   </div>
+  <p id="otpMessage" class="muted" aria-live="polite"></p>
+ </section>
 
-  <section id="dashboardSection">
-    <div class="card">
-      <h2>Garage Dashboard</h2>
-      <p class="muted">Tap any box to view its details.</p>
+ <!-- LOGGED-IN CUSTOMER APP -->
+ <section id="customerAppSection" class="hidden">
 
-      <div class="grid">
-        <button class="stat-button" onclick="openDashboardDetail('customers')">
-          <strong id="customerCount">0</strong>
-          Total Customers
-          <br><small>Tap to view customer list</small>
-        </button>
-
-        <button class="stat-button" onclick="openDashboardDetail('vehicles')">
-          <strong id="vehicleCount">0</strong>
-          Registered Bikes
-          <br><small>Tap to view vehicle list</small>
-        </button>
-
-        <button class="stat-button" onclick="openDashboardDetail('bills')">
-          <strong>Coming</strong>
-          Pending Bills
-          <br><small>Tap to view feature details</small>
-        </button>
-
-        <button class="stat-button" onclick="openDashboardDetail('reminders')">
-          <strong>Coming</strong>
-          Service Reminders
-          <br><small>Tap to view feature details</small>
-        </button>
-      </div>
+  <!-- CUSTOMER HOME -->
+  <section id="customerHomePage" class="page hidden">
+   <div id="homeRequestStatusMsg" class="item hidden" style="border-color:#24b76b;background:color-mix(in srgb,#168342 20%,var(--item))" aria-live="polite"></div>
+   <div class="dash-list">
+    <div class="dash-ring">
+     <button class="dash-btn" onclick="openCustomerPage('garageRequestsPage')">
+      <span class="dash-left"><span class="dash-icon">🔔</span><span>Garage Request</span></span>
+      <span style="display:flex;align-items:center;gap:6px"><span id="garageStatusPill" class="tag hidden"></span><strong id="garageRequestCount" class="dash-count">0</strong></span>
+     </button>
     </div>
-
-    <div class="card">
-      <h2>Customer Management</h2>
-      <p class="muted">Add a new customer and link their vehicle.</p>
-
-      <form id="newCustomerForm">
-        <label>Customer Full Name</label>
-        <input id="newName" required placeholder="Customer name">
-
-        <label>Mobile Number</label>
-        <input id="newPhone" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
-
-        <label>Vehicle Registration Number</label>
-        <input id="newRegistration" required placeholder="Example: GJ03MS3266">
-
-        <label>Vehicle Model</label>
-        <input id="newModel" required placeholder="Example: Ather 450X">
-
-        <button type="submit" class="green">SAVE NEW CUSTOMER</button>
-      </form>
-      <p id="newCustomerMessage"></p>
+    <div class="dash-ring">
+     <button class="dash-btn" onclick="openCustomerPage('yourRequestsPage')">
+      <span class="dash-left"><span class="dash-icon">📤</span><span>Your Request</span></span>
+      <span style="display:flex;align-items:center;gap:6px"><span id="yourStatusPill" class="tag hidden"></span><strong id="yourRequestCount" class="dash-count">0</strong></span>
+     </button>
     </div>
-
-    <div class="card">
-      <h2>Add Another Vehicle</h2>
-      <p class="muted">An existing customer can have multiple vehicles.</p>
-
-      <form id="addVehicleForm">
-        <label>Select Customer</label>
-        <select id="vehicleCustomerSelect" required>
-          <option value="">Select customer</option>
-        </select>
-
-        <label>Vehicle Registration Number</label>
-        <input id="extraRegistration" required placeholder="Vehicle number">
-
-        <label>Vehicle Model</label>
-        <input id="extraModel" required placeholder="Vehicle model">
-
-        <button type="submit" class="green">ADD VEHICLE</button>
-      </form>
-      <p id="addVehicleMessage"></p>
+    <div class="dash-ring">
+     <button class="dash-btn" onclick="openCustomerPage('trackingPage')">
+      <span class="dash-left"><span class="dash-icon">🔍</span><span>Track</span></span>
+      <span class="dash-arrow">›</span>
+     </button>
     </div>
+    <div class="dash-ring">
+     <button class="dash-btn" onclick="sendInstantRequest('repairing','Repair Token Request')">
+      <span class="dash-left"><span class="dash-icon">🔧</span><span>Repair Token Request</span></span>
+      <span class="dash-arrow">›</span>
+     </button>
+    </div>
+    <div class="dash-ring">
+     <button class="dash-btn" onclick="sendInstantRequest('service','Service Token Request')">
+      <span class="dash-left"><span class="dash-icon">🛠️</span><span>Service Token Request</span></span>
+      <span class="dash-arrow">›</span>
+     </button>
+    </div>
+    <div class="dash-ring">
+     <button class="dash-btn" onclick="sendInstantRequest('home_service','Home Service Request')">
+      <span class="dash-left"><span class="dash-icon">🏠</span><span>Home Service Request</span></span>
+      <span class="dash-arrow">›</span>
+     </button>
+    </div>
+    <div class="dash-ring">
+     <button class="dash-btn" onclick="openBreakdownPage()">
+      <span class="dash-left"><span class="dash-icon">🚨</span><span>Breakdown / Towing Request</span></span>
+      <span class="dash-arrow">›</span>
+     </button>
+    </div>
+    <div class="dash-ring">
+     <button class="dash-btn" onclick="openCustomerPage('customerBillsPage')">
+      <span class="dash-left"><span class="dash-icon">📑</span><span>Bill Details (Old / New) All</span></span>
+      <span class="dash-arrow">›</span>
+     </button>
+    </div>
+   </div>
   </section>
 
-  <!-- DASHBOARD DETAILS -->
-  <section id="dashboardDetails" class="card hidden">
-    <button class="dark" onclick="closeDashboardDetail()">← BACK TO DASHBOARD</button>
-    <div id="dashboardDetailContent"></div>
+  <!-- 1A. GARAGE REQUESTS INBOX (FROM GARAGE TO CUSTOMER) -->
+  <section id="garageRequestsPage" class="card page hidden">
+   <button type="button" class="dark" onclick="openCustomerPage('customerHomePage')">← HOME</button>
+   <h2 class="page-title">Garage Request (Aane Wali Requests)</h2>
+   <div id="garageRequestDetailView" class="item hidden"></div>
+   <div id="garageSentRequestsList"></div>
   </section>
 
-  <!-- CUSTOMER DETAILS -->
-  <section id="customerDetailsSection" class="card hidden">
-    <button class="dark" onclick="backToCustomerList()">← BACK TO CUSTOMER LIST</button>
-    <div id="customerDetailsContent"></div>
+  <!-- 1B. YOUR REQUESTS (SENT BY CUSTOMER) -->
+  <section id="yourRequestsPage" class="card page hidden">
+   <button type="button" class="dark" onclick="openCustomerPage('customerHomePage')">← HOME</button>
+   <h2 class="page-title">Your Request (Bheji Gayi Requests)</h2>
+   <div id="yourRequestDetailView" class="item hidden"></div>
+   <div id="yourSentRequestsList"></div>
   </section>
 
-  <!-- VEHICLE DETAILS -->
-  <section id="vehicleDetailsSection" class="card hidden">
-    <button class="dark" onclick="backToVehicleList()">← BACK TO VEHICLE LIST</button>
-    <div id="vehicleDetailsContent"></div>
+  <!-- 2. TRACK PAGE -->
+  <section id="trackingPage" class="card page hidden">
+   <button type="button" class="dark" onclick="openCustomerPage('customerHomePage')">← HOME</button>
+   <h2 class="page-title">Track Your Vehicle Repair</h2>
+   <form id="trackingForm">
+    <label>Vehicle Registration Number</label>
+    <input id="trackingRegistration" required maxlength="13" placeholder="GJ-03-HQ-7291">
+    <label>Registered Mobile Number</label>
+    <input id="trackingPhone" required inputmode="numeric" maxlength="10" readonly>
+    <button type="submit" class="green" style="width:100%">CHECK LIVE STATUS</button>
+   </form>
+   <p id="trackingMessage" class="muted" aria-live="polite"></p>
+   <div id="trackingResult" class="item hidden" aria-live="polite"></div>
   </section>
 
-</section>
+  <!-- 6. BREAKDOWN / TOWING REQUEST (ONLY THIS NEEDS LIVE LOCATION / LINK) -->
+  <section id="breakdownPage" class="card page hidden">
+   <button type="button" class="dark" onclick="openCustomerPage('customerHomePage')">← HOME</button>
+   <h2 class="page-title">Breakdown / Towing Request</h2>
+   <p class="muted">Apni live location fetch karein ya Google Maps / WhatsApp location link paste karein.</p>
+   <label>Live Location / Location Link <span class="error">*</span></label>
+   <input id="breakdownLocation" required placeholder="https://maps.google.com/?q=...">
+   <button type="button" class="dark" onclick="detectLocationInto('breakdownLocation','breakdownMessage')">📍 Get Live Location</button>
+
+   <label>Note (Optional)</label>
+   <input id="breakdownNote" placeholder="e.g. Tyre puncture, starting band, towing chahiye">
+
+   <button type="button" class="green" style="width:100%;margin-top:8px" onclick="submitBreakdownRequest(true)">🚨 SEND (APP + WHATSAPP)</button>
+   <button type="button" class="dark" style="width:100%;margin-top:6px" onclick="submitBreakdownRequest(false)">📱 SEND IN APP ONLY</button>
+   <p id="breakdownMessage" class="muted" aria-live="polite"></p>
+  </section>
+
+  <!-- 7. BILL DETAILS (OLD / NEW) ALL -->
+  <section id="customerBillsPage" class="card page hidden">
+   <button type="button" class="dark" onclick="openCustomerPage('customerHomePage')">← HOME</button>
+   <h2 class="page-title">Bill Details (Old / New)</h2>
+   <div id="customerBillDetailView" class="hidden"></div>
+   <div id="customerBillsList"></div>
+  </section>
+
+  <!-- PROFILE PAGE (CUSTOMER FORM + GARAGE INFO + THEME + LOGOUT) -->
+  <section id="customerProfilePage" class="card page">
+   <h2 class="page-title">Customer Form / Profile</h2>
+   <p class="muted">Apni details save karein—save karne ke baad aap Home screen par pahunch jayenge.</p>
+   <form id="customerProfileForm">
+    <label>Customer Name <span class="error">*</span></label>
+    <input id="profName" required placeholder="Apna pura naam likhein">
+
+    <label>Mobile Number <span class="error">*</span></label>
+    <input id="profPhone" required maxlength="10" inputmode="numeric" readonly>
+
+    <label>Vehicle Number <span class="error">*</span></label>
+    <input id="profReg" required maxlength="13" placeholder="GJ-03-HQ-7291">
+
+    <label>Vehicle Model</label>
+    <input id="profModel" placeholder="e.g. Activa, Splendor, Shine">
+
+    <label>Real Address</label>
+    <textarea id="profAddress" placeholder="Ghar / Dukan ka pura address likhein"></textarea>
+
+    <label>Live Location</label>
+    <input id="profLiveLocation" placeholder="Live GPS location link">
+    <button type="button" class="dark" onclick="detectLocationInto('profLiveLocation','profileMessage')">📍 Get Live Location</button>
+
+    <button type="submit" class="green" style="width:100%;margin-top:10px">SAVE &amp; CONTINUE</button>
+   </form>
+   <p id="profileMessage" class="muted" aria-live="polite"></p>
+
+   <hr>
+   <h3>Garage Details</h3>
+   <div id="customerGarageInfo" class="item"></div>
+
+
+   <hr>
+   <h3>Account</h3>
+   <p id="loggedInPhoneText" class="muted"></p>
+   <button type="button" id="customerLogoutBtn" class="red">LOGOUT</button>
+  </section>
+
+ </section>
+ <div id="rowActionBackdrop" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:998" onclick="closeRowActionSheet()"></div>
+ <div id="rowActionSheet" class="card hidden" style="position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:min(92vw,360px);z-index:999;border:2px solid var(--yellow);margin:0;box-shadow:0 8px 28px #000c">
+  <div class="row" style="margin-bottom:8px"><strong id="rowActionTitle" style="color:var(--yellow)">Options</strong><button type="button" class="dark" style="padding:5px 10px" onclick="closeRowActionSheet()">×</button></div>
+  <div id="rowActionButtons" style="display:flex;flex-direction:column;gap:6px"></div>
+ </div>
 </main>
 
-<footer>
-  KULDEVI AUTO | Manharpur-1, Rajkot<br>
-  Contact: 8866972211
-</footer>
+<nav id="customerBottomNav" class="bottom-nav hidden">
+ <button class="nav-btn active" data-page="customerHomePage" onclick="openCustomerPage('customerHomePage')"><span>⌂</span>Home</button>
+ <button class="nav-btn" data-page="customerProfilePage" onclick="openCustomerPage('customerProfilePage')"><span>👤</span>Profile</button>
+</nav>
 
 <script type="module">
-
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
+ getAuth,RecaptchaVerifier,signInWithPhoneNumber,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
 import {
-  getFirestore,
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  query,
-  where,
-  writeBatch,
-  updateDoc,
-  serverTimestamp
+ getFirestore,collection,doc,getDoc,getDocs,query,where,onSnapshot,
+ updateDoc,addDoc,deleteDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyD7JFenIYvZXsfwgrdwcbznKpi21qDTFT4",
-  authDomain: "kuldevi-auto.firebaseapp.com",
-  projectId: "kuldevi-auto",
-  storageBucket: "kuldevi-auto.firebasestorage.app",
-  messagingSenderId: "364408770573",
-  appId: "1:364408770573:web:3e2f9f6ac2d6b959930544",
-  measurementId: "G-LDNHVFL3F8"
+const firebaseConfig={
+ apiKey:"AIzaSyD7JFenIYvZXsfwgrdwcbznKpi21qDTFT4",
+ authDomain:"kuldevi-auto.firebaseapp.com",
+ projectId:"kuldevi-auto",
+ storageBucket:"kuldevi-auto.firebasestorage.app",
+ messagingSenderId:"364408770573",
+ appId:"1:364408770573:web:3e2f9f6ac2d6b959930544",
+ measurementId:"G-LDNHVFL3F8"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-let dashboardCustomers = [];
-let dashboardVehicles = [];
-let currentCustomerId = null;
-let currentVehicleId = null;
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const num=n=>Number(n||0);
+const normalize=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"").trim();
+const validPhone=v=>/^[6-9]\d{9}$/.test(v);
 
-const $ = id => document.getElementById(id);
-
-function safe(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c]);
 }
-
-function showMessage(id, message, success=false) {
-  const element = $(id);
-  element.textContent = message;
-  element.className = success ? "success" : "error";
+function message(id,text,ok=false){
+ $(id).textContent=text;
+ $(id).className=ok?"success":"error";
 }
-
-function hideAllDetails() {
-  $("dashboardDetails").classList.add("hidden");
-  $("customerDetailsSection").classList.add("hidden");
-  $("vehicleDetailsSection").classList.add("hidden");
-}
-
-function showDashboard() {
-  hideAllDetails();
-  $("dashboardSection").classList.remove("hidden");
-}
-
-function normalizeRegistration(value) {
-  return value.toUpperCase().replace(/\s+/g, "").trim();
-}
-
-function validPhone(value) {
-  return /^[6-9]\d{9}$/.test(value);
-}
-
-function formatDate(value) {
-  if (!value) return "Not available";
-  try {
-    const date = typeof value.toDate === "function"
-      ? value.toDate()
-      : new Date(value);
-    if (isNaN(date.getTime())) return "Not available";
-    return date.toLocaleString("en-IN");
-  } catch {
-    return "Not available";
+function formatVehicleNumber(value){
+ const raw=String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ const groups=[/[A-Z]/,/[0-9]/,/[A-Z]/,/[0-9]/];
+ const limits=[2,2,2,4];
+ const parts=[];let index=0;
+ for(let group=0;group<groups.length;group++){
+  let part="";
+  while(index<raw.length&&part.length<limits[group]){
+   const char=raw[index++];
+   if(groups[group].test(char))part+=char;
   }
+  if(part)parts.push(part);
+ }
+ return parts.join("-");
+}
+function formatDate(v){
+ if(!v)return "Not available";
+ const d=typeof v.toDate==="function"?v.toDate():new Date(v);
+ return isNaN(d.getTime())?"Not available":d.toLocaleString("en-IN");
+}
+function repairStatusName(status){
+ const labels={waiting:"0. Waiting (Garage / Helper reaching)",repair_started:"1. Repair Start",half_repair:"2. Complete Soon",complete_soon:"2. Complete Soon",repair_completed:"3. Complete",complete:"3. Complete"};
+ return labels[status]||labels.waiting;
+}
+function requestTypeName(request){
+ const kind=String(request.requestType||request.serviceType||request.type||"").toLowerCase().replace(/[\s-]+/g,"_");
+ if(kind.includes("breakdown"))return "Breakdown / Towing Request";
+ if(kind.includes("home"))return "Home Service Request";
+ if(kind.includes("repair"))return "Repair Token Request";
+ if(kind.includes("payment"))return "Payment Request";
+ if(kind.includes("visit")||kind.includes("customer"))return "Visit Request";
+ return "Service Token Request";
 }
 
-// ADMIN LOGIN
-$("loginButton").addEventListener("click", async () => {
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
 
-  if (!email || !password) {
-    showMessage("loginMessage", "Please enter email and password.");
-    return;
-  }
+// NAVIGATION
+window.openCustomerPage=function(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ document.querySelectorAll(".nav-btn").forEach(b=>{
+  const isHomeSub=["customerHomePage","garageRequestsPage","yourRequestsPage","trackingPage","breakdownPage","customerBillsPage"].includes(id);
+  b.classList.toggle("active",b.dataset.page===id||(b.dataset.page==="customerHomePage"&&isHomeSub));
+ });
+ if(id==="customerHomePage")loadCustomerRequestCounts();
+ if(id==="garageRequestsPage")loadGarageRequestsPage();
+ if(id==="yourRequestsPage")loadYourRequestsPage();
+ if(id==="trackingPage")checkLiveRepairStatus();
+ if(id==="customerBillsPage")loadCustomerBills();
+};
 
-  $("loginButton").disabled = true;
-  $("loginMessage").textContent = "Checking login...";
-
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    showMessage("loginMessage", "Login failed: " + error.message);
-  } finally {
-    $("loginButton").disabled = false;
-  }
+// VEHICLE NUMBER FORMATTING
+["profReg","trackingRegistration"].forEach(id=>{
+ const input=$(id);
+ input.maxLength=13;
+ input.addEventListener("input",()=>{input.value=formatVehicleNumber(input.value)});
 });
 
-// VERIFY ADMIN ACCOUNT
-async function verifyAdmin(user) {
-  try {
-    const adminRef = doc(db, "admins", user.uid);
-    const adminSnap = await getDoc(adminRef);
+// MOBILE OTP AUTH
+let confirmationResult=null,recaptchaVerifier=null,currentCustomerId=null,currentVehicleId=null,loggedPhone="";
+function setupRecaptcha(){
+ if(recaptchaVerifier)return;
+ recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
+}
+$("sendOtpBtn").addEventListener("click",async()=>{
+ const phone=$("otpPhone").value.trim();
+ if(!validPhone(phone))return message("otpMessage","Valid 10-digit mobile number enter karein.");
+ $("sendOtpBtn").disabled=true;
+ $("otpMessage").textContent="OTP bheja ja raha hai...";
+ $("otpMessage").className="muted";
+ try{
+  setupRecaptcha();
+  confirmationResult=await signInWithPhoneNumber(auth,"+91"+phone,recaptchaVerifier);
+  $("otpVerifyBox").classList.remove("hidden");
+  message("otpMessage","OTP bhej diya gaya hai! 6-digit OTP enter karein.",true);
+ }catch(err){
+  message("otpMessage","OTP error: "+err.message);
+  if(recaptchaVerifier){recaptchaVerifier.clear();recaptchaVerifier=null;}
+ }finally{
+  $("sendOtpBtn").disabled=false;
+ }
+});
+$("verifyOtpBtn").addEventListener("click",async()=>{
+ const code=$("otpCode").value.trim();
+ if(!confirmationResult)return message("otpMessage","Pehle SEND OTP dabayein.");
+ if(!/^\d{6}$/.test(code))return message("otpMessage","6-digit OTP enter karein.");
+ $("verifyOtpBtn").disabled=true;
+ $("otpMessage").textContent="OTP verify ho raha hai...";
+ $("otpMessage").className="muted";
+ try{
+  await confirmationResult.confirm(code);
+ }catch(err){
+  message("otpMessage","Galat OTP: "+err.message);
+ }finally{
+  $("verifyOtpBtn").disabled=false;
+ }
+});
+$("resetOtpBtn").addEventListener("click",()=>{
+ confirmationResult=null;
+ $("otpVerifyBox").classList.add("hidden");
+ $("otpCode").value="";
+ $("otpMessage").textContent="";
+ if(recaptchaVerifier){recaptchaVerifier.clear();recaptchaVerifier=null;}
+});
+$("customerLogoutBtn").addEventListener("click",async()=>{
+ if(confirm("Kya aap logout karna chahte hain?"))await signOut(auth);
+});
 
-    if (!adminSnap.exists() || adminSnap.data().role !== "admin") {
-      await signOut(auth);
-      showMessage("loginMessage", "Admin permission not found.");
-      return;
+async function prefillLoggedCustomer(cleanPhone){
+ loggedPhone=cleanPhone;
+ $("profPhone").value=cleanPhone;
+ $("trackingPhone").value=cleanPhone;
+ $("loggedInPhoneText").textContent="Logged in Mobile: +91 "+cleanPhone;
+ let hasSavedProfile=false;
+ try{
+  const cSnap=await getDocs(query(collection(db,"customers"),where("phone","==",cleanPhone)));
+  if(!cSnap.empty){
+   const cDoc=cSnap.docs[0];
+   const cData=cDoc.data();
+   currentCustomerId=cDoc.id;
+   if(cData.name){
+    $("profName").value=cData.name;
+    hasSavedProfile=true;
+   }
+   if(cData.address)$("profAddress").value=cData.address;
+   if(cData.liveLocation)$("profLiveLocation").value=cData.liveLocation;
+   const vSnap=await getDocs(query(collection(db,"vehicles"),where("customerPhone","==",cleanPhone)));
+   if(!vSnap.empty){
+    const vDoc=vSnap.docs[0];
+    const vData=vDoc.data();
+    currentVehicleId=vDoc.id;
+    if(vData.registration){
+     const formatted=formatVehicleNumber(vData.registration);
+     $("profReg").value=formatted;
+     $("trackingRegistration").value=formatted;
     }
-
-    $("loginSection").classList.add("hidden");
-    $("adminSection").classList.remove("hidden");
-    $("adminEmail").textContent = "Logged in as: " + user.email;
-
-    await loadDashboard();
-
-  } catch (error) {
-    showMessage("loginMessage", "ADMIN VERIFICATION ERROR: " + error.message);
-    await signOut(auth);
+    if(vData.model)$("profModel").value=vData.model;
+   }
   }
+ }catch(e){console.error("Customer prefill:",e)}
+ return hasSavedProfile;
 }
 
-onAuthStateChanged(auth, async user => {
-  if (user) {
-    await verifyAdmin(user);
-  } else {
-    $("loginSection").classList.remove("hidden");
-    $("adminSection").classList.add("hidden");
-  }
+onAuthStateChanged(auth,async user=>{
+ if(user&&user.phoneNumber){
+  const cleanPhone=user.phoneNumber.replace(/^\+91/,"").replace(/\D/g,"").slice(-10);
+  $("customerLoginSection").classList.add("hidden");
+  $("customerAppSection").classList.remove("hidden");
+  $("customerBottomNav").classList.remove("hidden");
+  $("customerWelcomeText").classList.remove("hidden");
+  const hasSavedProfile=await prefillLoggedCustomer(cleanPhone);
+  openCustomerPage(hasSavedProfile?"customerHomePage":"customerProfilePage");
+ }else{
+  currentCustomerId=null;currentVehicleId=null;loggedPhone="";
+  $("customerLoginSection").classList.remove("hidden");
+  $("customerAppSection").classList.add("hidden");
+  $("customerBottomNav").classList.add("hidden");
+  $("customerWelcomeText").classList.add("hidden");
+ }
 });
 
-$("logoutButton").addEventListener("click", async () => {
-  await signOut(auth);
+// SAVE CUSTOMER FORM -> HIDE INTO PROFILE & OPEN HOME
+$("customerProfileForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const name=$("profName").value.trim();
+ const phone=$("profPhone").value.trim();
+ const registration=normalize($("profReg").value);
+ const model=$("profModel").value.trim();
+ const address=$("profAddress").value.trim();
+ const liveLocation=$("profLiveLocation").value.trim();
+ if(!name)return message("profileMessage","Customer Name enter karein.");
+ if(!validPhone(phone))return message("profileMessage","Valid 10-digit Mobile Number enter karein.");
+ if(!registration)return message("profileMessage","Vehicle Number enter karein.");
+ try{
+  if(currentCustomerId){
+   await updateDoc(doc(db,"customers",currentCustomerId),{
+    name,phone,address,liveLocation,updatedAt:serverTimestamp()
+   });
+  }else{
+   const ref=await addDoc(collection(db,"customers"),{
+    name,phone,address,liveLocation,blocked:false,
+    createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+   });
+   currentCustomerId=ref.id;
+  }
+  let matchedV=null;
+  try{
+   const existingVSnap=await getDocs(query(collection(db,"vehicles"),where("customerPhone","==",phone)));
+   matchedV=existingVSnap.docs.find(d=>normalize(d.data().registration)===registration)||null;
+  }catch(readErr){}
+  if(matchedV){
+   currentVehicleId=matchedV.id;
+   await updateDoc(doc(db,"vehicles",currentVehicleId),{
+    customerId:currentCustomerId,customerName:name,customerPhone:phone,
+    registration,model,updatedAt:serverTimestamp()
+   });
+  }else if(currentVehicleId){
+   await updateDoc(doc(db,"vehicles",currentVehicleId),{
+    customerId:currentCustomerId,customerName:name,customerPhone:phone,
+    registration,model,updatedAt:serverTimestamp()
+   });
+  }else{
+   const vRef=await addDoc(collection(db,"vehicles"),{
+    customerId:currentCustomerId,customerName:name,customerPhone:phone,
+    registration,model,status:"registered",
+    createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+   });
+   currentVehicleId=vRef.id;
+  }
+  $("trackingRegistration").value=formatVehicleNumber(registration);
+  message("profileMessage","Customer details save ho gayi hain!",true);
+  openCustomerPage("customerHomePage");
+ }catch(err){
+  message("profileMessage","Save karne me error: "+err.message);
+ }
 });
 
-// LOAD CUSTOMER AND VEHICLE DATA
-async function loadDashboard() {
-  try {
-    const customerSnap = await getDocs(collection(db, "customers"));
-    const vehicleSnap = await getDocs(collection(db, "vehicles"));
-
-    dashboardCustomers = customerSnap.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    dashboardVehicles = vehicleSnap.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    $("customerCount").textContent = dashboardCustomers.length;
-    $("vehicleCount").textContent = dashboardVehicles.length;
-
-    fillCustomerSelect();
-    renderCustomerList();
-    renderVehicleList();
-
-  } catch (error) {
-    alert("Dashboard loading error: " + error.message);
-  }
+// 1A & 1B. SEPARATE COUNTS & PAGES FOR GARAGE REQUEST (RECEIVED) vs YOUR REQUEST (SENT)
+let customerReqUnsub=null;
+function reqStatusMeta(status){
+ const st=String(status||"pending").toLowerCase();
+ if(st==="accepted")return {label:"Accepted",bg:"#168342",color:"#fff",msg:"✅ Aapki request ACCEPT ho gayi hai! Aapka vehicle Live Garage me add ho gaya hai."};
+ if(st==="waiting")return {label:"Waiting",bg:"#ffd000",color:"#111",msg:"⏳ Aapki request WAITING me hai. Garage jald hi aapka number lagayega."};
+ if(st==="rejected")return {label:"Rejected",bg:"#c62828",color:"#fff",msg:"❌ Ye request abhi accept nahi ho saki (Rejected). Adhik jankari ke liye garage par call karein."};
+ if(st==="seen")return {label:"Seen",bg:"#168342",color:"#fff",msg:"👀 Garage ne aapki request dekh li hai."};
+ return {label:"Pending",bg:"#444",color:"#fff",msg:"🕒 Request bhej di gayi hai, garage ke reply ka intezar hai."};
 }
-
-function fillCustomerSelect() {
-  const select = $("vehicleCustomerSelect");
-  select.innerHTML = '<option value="">Select customer</option>';
-
-  dashboardCustomers.forEach(customer => {
-    select.innerHTML += `
-      <option value="${safe(customer.id)}">
-        ${safe(customer.name)} - ${safe(customer.phone)}
-      </option>`;
+function updateStatusPill(elId,list){
+ const pill=$(elId);
+ if(!list.length){pill.classList.add("hidden");return;}
+ const sorted=[...list].sort((a,b)=>(b.updatedAt?.toMillis?.()||b.createdAt?.toMillis?.()||0)-(a.updatedAt?.toMillis?.()||a.createdAt?.toMillis?.()||0));
+ const latest=sorted[0];
+ const meta=reqStatusMeta(latest.status);
+ pill.textContent=meta.label;
+ pill.style.background=meta.bg;
+ pill.style.color=meta.color;
+ pill.classList.remove("hidden");
+}
+function startCustomerRequestsListener(){
+ if(customerReqUnsub){customerReqUnsub();customerReqUnsub=null;}
+ if(!loggedPhone)return;
+ const q=query(collection(db,"customerRequests"),where("phone","==",loggedPhone));
+ customerReqUnsub=onSnapshot(q,snap=>{
+  const all=snap.docs.map(d=>({id:d.id,...d.data()}));
+  garageReqCache=all.filter(r=>r.sentBy!=="customer").sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  yourReqCache=all.filter(r=>r.sentBy==="customer").sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  $("garageRequestCount").textContent=garageReqCache.length;
+  $("yourRequestCount").textContent=yourReqCache.length;
+  updateStatusPill("garageStatusPill",garageReqCache);
+  updateStatusPill("yourStatusPill",yourReqCache);
+  if(!$("garageRequestsPage").classList.contains("hidden")&&$("garageRequestDetailView").classList.contains("hidden")){
+   renderRequestsNotebookTable(garageReqCache,$("garageSentRequestsList"),$("garageRequestDetailView"),"garage");
+  }
+  if(!$("yourRequestsPage").classList.contains("hidden")&&$("yourRequestDetailView").classList.contains("hidden")){
+   renderRequestsNotebookTable(yourReqCache,$("yourSentRequestsList"),$("yourRequestDetailView"),"your");
+  }
+ },e=>console.error("Requests listener:",e));
+}
+async function loadCustomerRequestCounts(){
+ startCustomerRequestsListener();
+}
+let garageReqCache=[],yourReqCache=[],rowLongPressTimer=null,rowLongPressed=false;
+window.closeRowActionSheet=function(){
+ $("rowActionBackdrop").classList.add("hidden");
+ $("rowActionSheet").classList.add("hidden");
+};
+window.openRowActionSheet=function(title,buttonsHtml){
+ $("rowActionTitle").textContent=title;
+ $("rowActionButtons").innerHTML=buttonsHtml;
+ $("rowActionBackdrop").classList.remove("hidden");
+ $("rowActionSheet").classList.remove("hidden");
+ if(navigator.vibrate)navigator.vibrate(30);
+};
+function bindRowLongPress(container,selector,onShortClick,onLongPress){
+ container.querySelectorAll(selector).forEach(el=>{
+  el.addEventListener("pointerdown",e=>{
+   if(e.target.closest("button"))return;
+   rowLongPressed=false;
+   clearTimeout(rowLongPressTimer);
+   rowLongPressTimer=setTimeout(()=>{
+    rowLongPressed=true;
+    onLongPress(el);
+   },550);
   });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(rowLongPressTimer)));
+  el.addEventListener("click",e=>{
+   if(e.target.closest("button"))return;
+   if(rowLongPressed){rowLongPressed=false;e.preventDefault();e.stopPropagation();return;}
+   onShortClick(el);
+  });
+ });
+}
+function renderRequestsNotebookTable(list,listEl,detailEl,mode){
+ detailEl.classList.add("hidden");
+ listEl.classList.remove("hidden");
+ if(!list.length){
+  listEl.innerHTML=mode==="garage"?"<p>Garage ki taraf se abhi koi request nahi aayi hai.</p>":"<p>Aapne abhi tak koi request nahi bheji hai.</p>";
+  return;
+ }
+ listEl.innerHTML=`<div class="notebook-wrap"><table class="notebook-table">
+  <thead><tr><th>Kram</th><th>Name</th><th>Vehicle Number</th><th>Request Type</th><th>Date &amp; Time</th></tr></thead>
+  <tbody>${list.map((r,i)=>{
+   const meta=reqStatusMeta(r.status);
+   return `<tr class="live-entry-row req-table-row" data-id="${safe(r.id)}">
+   <td>${i+1}</td>
+   <td><b>${safe(r.customerName||"Customer")}</b><br><span class="tag" style="background:${meta.bg};color:${meta.color}">${meta.label}</span></td>
+   <td>${safe(formatVehicleNumber(r.registration)||r.registration||"—")}</td>
+   <td>${safe(requestTypeName(r))}</td>
+   <td style="white-space:nowrap">${safe(formatDate(r.createdAt||r.updatedAt))}</td>
+  </tr>`;}).join("")}</tbody>
+ </table></div>`;
+ bindRowLongPress(listEl,".req-table-row",
+  el=>openCustomerRequestDetail(el.dataset.id,mode),
+  el=>{
+   const r=list.find(x=>x.id===el.dataset.id);
+   if(!r)return;
+   openRowActionSheet(requestTypeName(r),`
+    <button type="button" class="red" onclick="closeRowActionSheet();deleteCustomerRequest('${safe(r.id)}','${mode}')">DELETE REQUEST</button>
+   `);
+  }
+ );
+}
+window.openCustomerRequestDetail=async function(id,mode){
+ const list=mode==="garage"?garageReqCache:yourReqCache;
+ const r=list.find(x=>x.id===id);
+ if(!r)return;
+ const meta=reqStatusMeta(r.status);
+ let liveInfoHtml="";
+ if(String(r.status||"").toLowerCase()==="accepted"&&r.registration){
+  try{
+   const ls=await getDocs(query(collection(db,"liveEntries"),where("registration","==",normalize(r.registration)),where("customerPhone","==",loggedPhone)));
+   if(!ls.empty){
+    const entries=ls.docs.map(d=>d.data()).sort((a,b)=>new Date(b.entryAt||0)-new Date(a.entryAt||0));
+    const le=entries[0];
+    liveInfoHtml=`<div class="item" style="border-color:#24b76b;margin-top:8px">
+     <div><b>Live Garage Status:</b> <span class="repair-status">${le.status!=="in_garage"?"Delivered":le.repairStatus==="waiting"?"In Customer Hand":"In Garage"}</span></div>
+     <div><b>Repair Stage:</b> <span class="repair-status">${safe(repairStatusName(le.repairStatus))}</span></div>
+     <div><b>Admit Time:</b> ${safe(formatDate(le.entryAt))}</div>
+     <button type="button" class="green" style="margin-top:6px" onclick="openCustomerPage('trackingPage')">🔍 LIVE TRACK DEKHEIN</button>
+    </div>`;
+   }
+  }catch(e){}
+ }
+ const listEl=$(mode==="garage"?"garageSentRequestsList":"yourSentRequestsList");
+ const detailEl=$(mode==="garage"?"garageRequestDetailView":"yourRequestDetailView");
+ listEl.classList.add("hidden");
+ detailEl.innerHTML=`
+  <button type="button" class="dark" onclick="closeCustomerRequestDetail('${mode}')">← BACK</button>
+  <h3 style="margin-top:10px">${safe(requestTypeName(r))}</h3>
+  <div class="item" style="border-color:${meta.bg};margin:8px 0">
+   <div><b>Status:</b> <span class="tag" style="background:${meta.bg};color:${meta.color};font-size:13px">${meta.label}</span></div>
+   <div style="margin-top:6px">${meta.msg}</div>
+  </div>
+  ${liveInfoHtml}
+  <div><b>Name:</b> ${safe(r.customerName||"Customer")}</div>
+  <div><b>Mobile:</b> ${safe(r.phone||"—")}</div>
+  <div><b>Vehicle Number:</b> ${safe(formatVehicleNumber(r.registration)||r.registration||"—")}${r.model?` (${safe(r.model)})`:""}</div>
+  <div><b>Date &amp; Time:</b> ${safe(formatDate(r.createdAt||r.updatedAt))}</div>
+  ${(r.serviceLocation||r.address)?`<div><b>Location / Address:</b> ${safe(r.serviceLocation||r.address)}</div>`:""}
+  <hr>
+  <div><b>Details:</b><br>${safe(r.message||"")}</div>
+  <div style="margin-top:12px"><button type="button" class="red" onclick="deleteCustomerRequest('${safe(r.id)}','${mode}')">DELETE</button></div>`;
+ detailEl.classList.remove("hidden");
+};
+window.closeCustomerRequestDetail=function(mode){
+ const listEl=$(mode==="garage"?"garageSentRequestsList":"yourSentRequestsList");
+ const detailEl=$(mode==="garage"?"garageRequestDetailView":"yourRequestDetailView");
+ detailEl.classList.add("hidden");
+ listEl.classList.remove("hidden");
+};
+window.deleteCustomerRequest=async function(id,mode){
+ if(!confirm("Kya aap is request ko hatana chahte hain?"))return;
+ try{
+  await deleteDoc(doc(db,"customerRequests",id));
+  if(mode==="garage")await loadGarageRequestsPage();
+  else await loadYourRequestsPage();
+  await loadCustomerRequestCounts();
+ }catch(e){alert("Delete karne me error: "+e.message)}
+};
+async function loadGarageRequestsPage(){
+ const el=$("garageSentRequestsList"),dEl=$("garageRequestDetailView");
+ if(!loggedPhone){el.innerHTML="<p>Please login first.</p>";return;}
+ el.innerHTML='<p class="muted">Loading garage requests...</p>';
+ try{
+  const snap=await getDocs(query(collection(db,"customerRequests"),where("phone","==",loggedPhone)));
+  garageReqCache=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.sentBy!=="customer");
+  garageReqCache.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  $("garageRequestCount").textContent=garageReqCache.length;
+  garageReqCache.forEach(r=>{
+   if(!r.customerSeen)updateDoc(doc(db,"customerRequests",r.id),{customerSeen:true,status:"seen",updatedAt:serverTimestamp()}).catch(()=>{});
+  });
+  renderRequestsNotebookTable(garageReqCache,el,dEl,"garage");
+ }catch(e){el.textContent="Error loading garage requests: "+e.message}
+}
+async function loadYourRequestsPage(){
+ const el=$("yourSentRequestsList"),dEl=$("yourRequestDetailView");
+ if(!loggedPhone){el.innerHTML="<p>Please login first.</p>";return;}
+ el.innerHTML='<p class="muted">Loading your requests...</p>';
+ try{
+  const snap=await getDocs(query(collection(db,"customerRequests"),where("phone","==",loggedPhone)));
+  yourReqCache=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.sentBy==="customer");
+  yourReqCache.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  $("yourRequestCount").textContent=yourReqCache.length;
+  renderRequestsNotebookTable(yourReqCache,el,dEl,"your");
+ }catch(e){el.textContent="Error loading your requests: "+e.message}
 }
 
-// CREATE NEW CUSTOMER AND VEHICLE
-$("newCustomerForm").addEventListener("submit", async event => {
-  event.preventDefault();
+function showCustomerThankYou(title){
+ const box=$("homeRequestStatusMsg");
+ box.innerHTML=`<strong>✅ ${safe(title)} Bhej Di Gayi Hai!</strong><br><span>🙏 Dhanyavaad! Garage aapse bahut hi jaldi sampark karega. Thanks!</span>`;
+ box.classList.remove("hidden");
+}
 
-  const name = $("newName").value.trim();
-  const phone = $("newPhone").value.trim();
-  const registration = normalizeRegistration($("newRegistration").value);
-  const model = $("newModel").value.trim();
-
-  if (!validPhone(phone)) {
-    showMessage("newCustomerMessage", "Enter a valid 10-digit Indian mobile number.");
-    return;
+// 3, 4, 5. DIRECT 1-TAP REQUEST (APP + WHATSAPP + AUTO THANK-YOU MESSAGE)
+window.sendInstantRequest=async function(reqType,title){
+ const name=$("profName").value.trim()||"Customer";
+ const phone=$("profPhone").value.trim()||loggedPhone;
+ const registration=normalize($("profReg").value);
+ const model=$("profModel").value.trim();
+ const address=$("profAddress").value.trim();
+ const liveLoc=$("profLiveLocation").value.trim();
+ if(!name||!registration||!validPhone(phone)){
+  alert("Pehle Profile me apna Name aur Vehicle Number save karein.");
+  openCustomerPage("customerProfilePage");
+  return;
+ }
+ const garagePhone=String(garageSettings.phone||"8866972211").replace(/\D/g,"");
+ const popup=validPhone(garagePhone)?window.open("about:blank","_blank"):null;
+ const regFormatted=formatVehicleNumber(registration);
+ const msg=`${title} — Name: ${name}, Mobile: ${phone}, Vehicle: ${regFormatted}${model?" ("+model+")":""}${address?", Address: "+address:""}${liveLoc?", Location: "+liveLoc:""}`;
+ const autoReply="🙏 Dhanyavaad! Garage aapse bahut hi jaldi sampark karega. Thanks!";
+ try{
+  await addDoc(collection(db,"customerRequests"),{
+   type:reqType,requestType:reqType,serviceType:reqType,purpose:reqType,
+   sentBy:"customer",autoReply,
+   customerId:currentCustomerId||null,
+   customerName:name,phone,registration,model,
+   serviceLocation:liveLoc||address,address,
+   message:msg,status:"pending",customerSeen:false,
+   createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+  });
+  if(popup){
+   const waText=`Namaste Kuldevi Auto, mujhe *${title}* chahiye.\nName: ${name}\nMobile: ${phone}\nVehicle: ${regFormatted}${model?" ("+model+")":""}${address?"\nAddress: "+address:""}${liveLoc?"\nLocation: "+liveLoc:""}`;
+   popup.location.href=`https://wa.me/91${garagePhone}?text=${encodeURIComponent(waText)}`;
   }
+  showCustomerThankYou(title);
+  await loadCustomerRequestCounts();
+ }catch(err){
+  if(popup)popup.close();
+  alert("Request bhejne me error: "+err.message);
+ }
+};
 
-  try {
-    const phoneQuery = query(
-      collection(db, "customers"),
-      where("phone", "==", phone)
-    );
-    const phoneSnap = await getDocs(phoneQuery);
-
-    if (!phoneSnap.empty) {
-      showMessage("newCustomerMessage", "This mobile number already exists. Use Add Another Vehicle for this customer.");
-      return;
-    }
-
-    const vehicleQuery = query(
-      collection(db, "vehicles"),
-      where("registration", "==", registration)
-    );
-    const vehicleSnap = await getDocs(vehicleQuery);
-
-    if (!vehicleSnap.empty) {
-      showMessage("newCustomerMessage", "This vehicle registration number already exists.");
-      return;
-    }
-
-    const customerRef = doc(collection(db, "customers"));
-    const vehicleRef = doc(collection(db, "vehicles"));
-    const batch = writeBatch(db);
-
-    batch.set(customerRef, {
-      name,
-      phone,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-
-    batch.set(vehicleRef, {
-      customerId: customerRef.id,
-      customerName: name,
-      customerPhone: phone,
-      registration,
-      model,
-      status: "registered",
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-
-    await batch.commit();
-
-    $("newCustomerForm").reset();
-    showMessage("newCustomerMessage", "Customer and vehicle saved successfully!", true);
-    await loadDashboard();
-
-  } catch (error) {
-    showMessage("newCustomerMessage", "Save error: " + error.message);
+// 6. BREAKDOWN / TOWING REQUEST (LIVE LOCATION / LINK)
+window.openBreakdownPage=function(){
+ $("breakdownMessage").textContent="";
+ $("breakdownLocation").value=$("profLiveLocation").value||"";
+ $("breakdownNote").value="";
+ openCustomerPage("breakdownPage");
+};
+window.submitBreakdownRequest=async function(withWhatsApp){
+ const location=$("breakdownLocation").value.trim();
+ if(!location)return message("breakdownMessage","Kripya Live Location fetch karein ya location link paste karein.");
+ const name=$("profName").value.trim()||"Customer";
+ const phone=$("profPhone").value.trim()||loggedPhone;
+ const registration=normalize($("profReg").value);
+ const model=$("profModel").value.trim();
+ const note=$("breakdownNote").value.trim();
+ const regFormatted=formatVehicleNumber(registration);
+ const garagePhone=String(garageSettings.phone||"8866972211").replace(/\D/g,"");
+ const popup=(withWhatsApp&&validPhone(garagePhone))?window.open("about:blank","_blank"):null;
+ const msg=`Breakdown / Towing Request — Location: ${location}${note?" | Note: "+note:""}`;
+ const autoReply="🙏 Dhanyavaad! Garage aapse bahut hi jaldi sampark karega. Thanks!";
+ try{
+  await addDoc(collection(db,"customerRequests"),{
+   type:"breakdown",requestType:"breakdown",serviceType:"breakdown",purpose:"breakdown",
+   sentBy:"customer",autoReply,
+   customerId:currentCustomerId||null,
+   customerName:name,phone,registration,model,
+   serviceLocation:location,address:location,
+   message:msg,status:"pending",customerSeen:false,
+   createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+  });
+  if(popup){
+   const waText=`🚨 *Breakdown / Towing Request* — Kuldevi Auto\nName: ${name}\nMobile: ${phone}\nVehicle: ${regFormatted}${model?" ("+model+")":""}\nLive Location: ${location}${note?"\nNote: "+note:""}`;
+   popup.location.href=`https://wa.me/91${garagePhone}?text=${encodeURIComponent(waText)}`;
   }
+  message("breakdownMessage","🙏 Dhanyavaad! Aapki Breakdown / Towing Request bhej di gayi hai. Garage aapse bahut hi jaldi sampark karega. Thanks!",true);
+  await loadCustomerRequestCounts();
+ }catch(err){
+  if(popup)popup.close();
+  message("breakdownMessage","Error: "+err.message);
+ }
+};
+
+// GARAGE SETTINGS & HOLIDAYS
+let garageSettings={name:"Kuldevi Auto",phone:"8866972211",address:"Manharpur-1, Rajkot",pan:"",shopLicence:"",associationNumber:"",logo:""};
+async function loadPublicGarageData(){
+ try{
+  const [gSnap,hSnap]=await Promise.all([
+   getDoc(doc(db,"settings","garage")),
+   getDocs(collection(db,"holidays"))
+  ]);
+  if(gSnap.exists()){
+   const x=gSnap.data();
+   garageSettings={
+    name:x.name||"",phone:x.phone||"",address:x.address||"",
+    pan:x.pan||"",shopLicence:x.shopLicence||"",
+    associationNumber:x.associationNumber||"",logo:x.logo||""
+   };
+  }
+  const headerLogo=$("headerGarageLogo");
+  if(garageSettings.logo){
+   headerLogo.src=garageSettings.logo;
+   headerLogo.classList.remove("hidden");
+  }
+  const rows=[];
+  if(garageSettings.logo)rows.push(`<img src="${garageSettings.logo}" alt="Garage Logo" style="max-height:60px;max-width:160px;object-fit:contain;border-radius:6px;margin-bottom:8px;display:block">`);
+  if(garageSettings.name)rows.push(`<div><b>${safe(garageSettings.name)}</b></div>`);
+  if(garageSettings.phone)rows.push(`<div><b>Mobile:</b> <a href="tel:${safe(garageSettings.phone)}" style="color:var(--yellow)">${safe(garageSettings.phone)}</a></div>`);
+  if(garageSettings.address)rows.push(`<div><b>Address:</b> ${safe(garageSettings.address)}</div>`);
+  if(garageSettings.pan)rows.push(`<div><b>PAN Card:</b> ${safe(garageSettings.pan)}</div>`);
+  if(garageSettings.shopLicence)rows.push(`<div><b>Shop Licence:</b> ${safe(garageSettings.shopLicence)}</div>`);
+  if(garageSettings.associationNumber)rows.push(`<div><b>Association No:</b> ${safe(garageSettings.associationNumber)}</div>`);
+  $("customerGarageInfo").innerHTML=rows.length?rows.join(""):"<p>Garage details not available.</p>";
+
+  const todayStr=new Date().toISOString().slice(0,10);
+  const upcoming=hSnap.docs.map(d=>d.data()).filter(h=>h.date&&h.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date));
+  if(upcoming.length){
+   const next=upcoming[0];
+   const parts=next.date.split("-");
+   const label=parts.length===3?`${parts[2]}/${parts[1]}/${parts[0]}`:next.date;
+   $("upcomingHolidayBanner").innerHTML=`📅 <strong>Garage Holiday Alert:</strong> ${safe(label)}${next.reason?" — "+safe(next.reason):""}`;
+   $("upcomingHolidayBanner").classList.remove("hidden");
+  }
+ }catch(e){console.error("Public data load error:",e)}
+}
+loadPublicGarageData();
+
+// GEOLOCATION
+window.detectLocationInto=function(inputId,msgId){
+ if(!navigator.geolocation)return alert("Aapke browser me location support nahi hai.");
+ if(msgId){$(msgId).textContent="Live location fetch ho rahi hai...";$(msgId).className="muted";}
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const lat=pos.coords.latitude.toFixed(6),lng=pos.coords.longitude.toFixed(6);
+  $(inputId).value=`https://maps.google.com/?q=${lat},${lng}`;
+  if(msgId)message(msgId,"Live location add ho gayi hai!",true);
+ },err=>{
+  alert("Location nahi mil saki: "+err.message);
+  if(msgId)message(msgId,"Location nahi mil saki: "+err.message);
+ },{enableHighAccuracy:true,timeout:10000});
+};
+
+// 2. LIVE TRACKING
+let trackingUnsub=null;
+function checkLiveRepairStatus(){
+ const reg=normalize($("trackingRegistration").value);
+ const phone=$("trackingPhone").value.trim();
+ if(reg&&validPhone(phone))runLiveTrackQuery(reg,phone);
+}
+function runLiveTrackQuery(registration,phone){
+ if(trackingUnsub){trackingUnsub();trackingUnsub=null}
+ $("trackingMessage").textContent="Live status check ho raha hai...";
+ const liveQ=query(collection(db,"liveEntries"),where("registration","==",registration),where("customerPhone","==",phone));
+ trackingUnsub=onSnapshot(liveQ,snap=>{
+  if(snap.empty){
+   $("trackingResult").classList.add("hidden");
+   return message("trackingMessage","Is vehicle ke liye abhi koi active garage entry nahi mili.");
+  }
+  const entries=snap.docs.map(d=>({id:d.id,...d.data()}));
+  entries.sort((a,b)=>new Date(b.entryAt||b.createdAt?.toDate?.()||0)-new Date(a.entryAt||a.createdAt?.toDate?.()||0));
+  const entry=entries[0];
+  const inGarage=entry.status==="in_garage";
+  $("trackingMessage").textContent="";
+  $("trackingResult").classList.remove("hidden");
+  $("trackingResult").innerHTML=`
+   <h3>${safe(formatVehicleNumber(entry.registration)||registration)}${entry.model?" — "+safe(entry.model):""}</h3>
+   <div><b>Garage Status:</b> <span class="repair-status">${!inGarage?"Delivered":entry.repairStatus==="waiting"?"In Customer Hand":"In Garage"}</span></div>
+   <div><b>Repair Progress:</b> <span class="repair-status">${safe(repairStatusName(entry.repairStatus))}</span></div>
+   <div><b>Work:</b> ${safe(entry.work||"Not specified")}</div>
+   <div><b>Admit Date &amp; Time:</b> ${safe(formatDate(entry.entryAt))}</div>
+   ${entry.exitAt?`<div><b>Delivery Date &amp; Time:</b> ${safe(formatDate(entry.exitAt))}</div>`:""}`;
+ },err=>{
+  message("trackingMessage","Status load karne me error: "+err.message);
+ });
+}
+$("trackingForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const registration=normalize($("trackingRegistration").value);
+ const phone=$("trackingPhone").value.trim();
+ if(!registration)return message("trackingMessage","Valid vehicle number enter karein.");
+ if(!validPhone(phone))return message("trackingMessage","Registered 10-digit mobile number enter karein.");
+ runLiveTrackQuery(registration,phone);
 });
 
-// ADD VEHICLE TO EXISTING CUSTOMER
-$("addVehicleForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const customerId = $("vehicleCustomerSelect").value;
-  const registration = normalizeRegistration($("extraRegistration").value);
-  const model = $("extraModel").value.trim();
-
-  if (!customerId) {
-    showMessage("addVehicleMessage", "Please select a customer.");
-    return;
-  }
-
-  try {
-    const customer = dashboardCustomers.find(c => c.id === customerId);
-    if (!customer) throw new Error("Customer not found.");
-
-    const existingQuery = query(
-      collection(db, "vehicles"),
-      where("registration", "==", registration)
-    );
-    const existingSnap = await getDocs(existingQuery);
-
-    if (!existingSnap.empty) {
-      showMessage("addVehicleMessage", "This vehicle number is already registered.");
-      return;
-    }
-
-    const vehicleRef = doc(collection(db, "vehicles"));
-
-    await writeBatch(db).set; // no action, batch is created below
-
-    const batch = writeBatch(db);
-    batch.set(vehicleRef, {
-      customerId,
-      customerName: customer.name,
-      customerPhone: customer.phone,
-      registration,
-      model,
-      status: "registered",
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-
-    await batch.commit();
-
-    $("addVehicleForm").reset();
-    showMessage("addVehicleMessage", "Vehicle added successfully!", true);
-    await loadDashboard();
-
-  } catch (error) {
-    showMessage("addVehicleMessage", "Vehicle save error: " + error.message);
-  }
-});
-
-// DASHBOARD DETAIL BUTTONS
-window.openDashboardDetail = function(type) {
-  $("dashboardSection").classList.add("hidden");
-  hideAllDetails();
-  $("dashboardDetails").classList.remove("hidden");
-
-  const content = $("dashboardDetailContent");
-
-  if (type === "customers") {
-    content.innerHTML = `
-      <h2>Customer List</h2>
-      <input id="customerSearch" placeholder="Search name or mobile number">
-      <div id="customerList"></div>`;
-    renderCustomerList();
-    $("customerSearch").addEventListener("input", renderCustomerList);
-  }
-
-  if (type === "vehicles") {
-    content.innerHTML = `
-      <h2>Registered Vehicle List</h2>
-      <input id="vehicleSearch" placeholder="Search vehicle number or model">
-      <div id="vehicleList"></div>`;
-    renderVehicleList();
-    $("vehicleSearch").addEventListener("input", renderVehicleList);
-  }
-
-  if (type === "bills") {
-    content.innerHTML = `
-      <h2>Pending Bills</h2>
-      <p>Billing System is not active yet. No bill records are being counted.</p>
-      <p><b>Billing Feature: Coming Soon</b></p>
-      <p>Bill creation, pending amounts and payment details will appear here after billing is implemented.</p>`;
-  }
-
-  if (type === "reminders") {
-    content.innerHTML = `
-      <h2>Service Reminders</h2>
-      <p>45-Day Service Reminder System is not active yet.</p>
-      <p><b>Reminder Feature: Coming Soon</b></p>`;
-  }
-};
-
-window.closeDashboardDetail = function() {
-  $("dashboardDetails").classList.add("hidden");
-  $("dashboardSection").classList.remove("hidden");
-};
-
-// CUSTOMER LIST
-function renderCustomerList() {
-  const list = $("customerList");
-  if (!list) return;
-
-  const search = ($("customerSearch")?.value || "").toLowerCase().trim();
-
-  const filtered = dashboardCustomers.filter(c =>
-    String(c.name || "").toLowerCase().includes(search) ||
-    String(c.phone || "").includes(search)
-  );
-
-  if (!filtered.length) {
-    list.innerHTML = "<p>No customers found.</p>";
-    return;
-  }
-
-  list.innerHTML = filtered.map(c => {
-    const vehicles = dashboardVehicles.filter(v => v.customerId === c.id);
-
-    return `
-      <div class="item">
-        <b>${safe(c.name)}</b><br>
-        Mobile: ${safe(c.phone)}<br>
-        Vehicles: ${vehicles.length}
-        <br>
-        <button onclick="openCustomer('${safe(c.id)}')">VIEW CUSTOMER DETAILS</button>
-      </div>`;
-  }).join("");
+// 7. BILL DETAILS (OLD / NEW) ALL
+let customerBillsCache=[];
+async function loadCustomerBills(){
+ const listEl=$("customerBillsList");
+ const detailEl=$("customerBillDetailView");
+ detailEl.classList.add("hidden");
+ listEl.classList.remove("hidden");
+ if(!loggedPhone){listEl.innerHTML="<p>Please login first.</p>";return;}
+ listEl.innerHTML='<p class="muted">Bills load ho rahe hain...</p>';
+ try{
+  const snap=await getDocs(query(collection(db,"bills"),where("customerPhone","==",loggedPhone)));
+  customerBillsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  customerBillsCache.sort((a,b)=>{
+   const at=a.updatedAt?.toMillis?.()||new Date(a.deliveryAt||a.admissionAt||0).getTime()||0;
+   const bt=b.updatedAt?.toMillis?.()||new Date(b.deliveryAt||b.admissionAt||0).getTime()||0;
+   return bt-at;
+  });
+  listEl.innerHTML=customerBillsCache.length?`<div class="notebook-wrap"><table class="notebook-table">
+   <thead><tr><th>No.</th><th>Bill No.</th><th>Vehicle</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead>
+   <tbody>${customerBillsCache.map((b,i)=>`<tr class="live-entry-row" onclick="openCustomerBillDetail('${safe(b.id)}')">
+    <td>${i+1}</td><td><b>${safe(b.billNumber||"—")}</b></td>
+    <td>${safe(formatVehicleNumber(b.registration)||b.registration)}</td>
+    <td>${money(b.total)}</td><td>${money(b.paid)}</td><td>${money(b.balance)}</td>
+   </tr>`).join("")}</tbody></table></div>`:"<p>Abhi koi bill nahi mila.</p>";
+ }catch(e){listEl.textContent="Bills load error: "+e.message}
 }
-
-// VEHICLE LIST
-function renderVehicleList() {
-  const list = $("vehicleList");
-  if (!list) return;
-
-  const search = ($("vehicleSearch")?.value || "").toLowerCase().trim();
-
-  const filtered = dashboardVehicles.filter(v =>
-    String(v.registration || "").toLowerCase().includes(search) ||
-    String(v.model || "").toLowerCase().includes(search) ||
-    String(v.customerName || "").toLowerCase().includes(search)
-  );
-
-  if (!filtered.length) {
-    list.innerHTML = "<p>No vehicles found.</p>";
-    return;
-  }
-
-  list.innerHTML = filtered.map(v => `
-    <div class="item">
-      <b>${safe(v.registration)}</b><br>
-      Model: ${safe(v.model)}<br>
-      Customer: ${safe(v.customerName)}
-      <br>
-      <button onclick="openVehicle('${safe(v.id)}')">VIEW VEHICLE DETAILS</button>
-    </div>
-  `).join("");
-}
-
-// OPEN CUSTOMER DETAILS
-window.openCustomer = function(customerId) {
-  const customer = dashboardCustomers.find(c => c.id === customerId);
-  if (!customer) return alert("Customer not found.");
-
-  currentCustomerId = customerId;
-  $("dashboardDetails").classList.add("hidden");
-  $("customerDetailsSection").classList.remove("hidden");
-
-  renderCustomerDetails(customer);
+window.openCustomerBillDetail=function(id){
+ const b=customerBillsCache.find(x=>x.id===id);
+ if(!b)return;
+ const items=b.items||[];
+ const payments=b.payments||[];
+ const g=garageSettings;
+ const gParts=[];
+ if(g.phone)gParts.push(`Mo: ${safe(g.phone)}`);
+ if(g.address)gParts.push(`Add: ${safe(g.address)}`);
+ if(g.pan)gParts.push(`PAN: ${safe(g.pan)}`);
+ if(g.shopLicence)gParts.push(`Shop Licence: ${safe(g.shopLicence)}`);
+ if(g.associationNumber)gParts.push(`Association No: ${safe(g.associationNumber)}`);
+ $("customerBillsList").classList.add("hidden");
+ $("customerBillDetailView").innerHTML=`
+  <button type="button" class="dark" onclick="closeCustomerBillDetail()">← BACK TO ALL BILLS</button>
+  <div class="item" style="margin-top:10px">
+   ${g.logo?`<img src="${g.logo}" alt="Logo" style="max-height:48px;max-width:140px;object-fit:contain;margin-bottom:6px;display:block">`:""}
+   <strong style="font-size:18px">${safe(g.name||"Kuldevi Auto")}</strong>
+   ${gParts.length?`<div class="muted" style="font-size:12px;margin-top:4px">${gParts.join(" | ")}</div>`:""}
+  </div>
+  <div class="item">
+   <div class="row"><b>Bill No</b><strong>${safe(b.billNumber||"—")}</strong></div>
+   <div><b>Customer:</b> ${safe(b.customerName||"")}</div>
+   <div><b>Mobile:</b> ${safe(b.customerPhone||"")}</div>
+   <div><b>Vehicle:</b> ${safe(formatVehicleNumber(b.registration)||b.registration||"")}${b.model?` (${safe(b.model)})`:""}</div>
+   <div><b>Admit Date:</b> ${safe(formatDate(b.admissionAt))}</div>
+   <div><b>Delivery Date:</b> ${safe(formatDate(b.deliveryAt))}</div>
+   <div><b>Status:</b> ${safe(b.status||"")}</div>
+   ${b.paymentDueDate?`<div><b>Payment Due Date:</b> <strong style="color:var(--yellow)">${safe(b.paymentDueDate)}</strong></div>`:""}
+  </div>
+  <div class="notebook-wrap"><table class="notebook-table">
+   <thead><tr><th>No</th><th>Items</th><th>Rate</th><th>Qty</th><th>Total</th></tr></thead>
+   <tbody>${items.map((it,i)=>`<tr><td>${i+1}</td><td>${safe(it.description)}</td><td>${money(it.rate)}</td><td>${safe(it.quantity??1)}</td><td>${money(it.total)}</td></tr>`).join("")}</tbody>
+  </table></div>
+  <div class="item">
+   <div class="row">Total <strong>${money(b.total)}</strong></div>
+   <div class="row">Paid <b>${money(b.paid)}</b></div>
+   <div class="row">Balance <strong>${money(b.balance)}</strong></div>
+  </div>
+  ${payments.length?`<div class="notebook-wrap"><table class="notebook-table"><thead><tr><th>No</th><th>Date</th><th>Mode</th><th>Amount</th></tr></thead><tbody>${payments.map((p,i)=>`<tr><td>${i+1}</td><td>${safe(formatDate(p.date))}</td><td>${safe(p.method||"")}</td><td>${money(p.amount)}</td></tr>`).join("")}</tbody></table></div>`:""}`;
+ $("customerBillDetailView").classList.remove("hidden");
 };
-
-function renderCustomerDetails(customer) {
-  const vehicles = dashboardVehicles.filter(v => v.customerId === customer.id);
-
-  $("customerDetailsContent").innerHTML = `
-    <h2>Customer Details</h2>
-
-    <div class="item">
-      <b>Customer Name:</b> ${safe(customer.name)}<br>
-      <b>Mobile Number:</b> ${safe(customer.phone)}<br>
-      <b>Registration Date:</b> ${safe(formatDate(customer.createdAt))}
-    </div>
-
-    <h3>Edit Customer Information</h3>
-    <form id="editCustomerForm">
-      <label>Customer Name</label>
-      <input id="editCustomerName" required value="${safe(customer.name)}">
-
-      <label>Mobile Number</label>
-      <input id="editCustomerPhone" required maxlength="10" inputmode="numeric" value="${safe(customer.phone)}">
-
-      <button type="submit" class="green">UPDATE CUSTOMER DETAILS</button>
-    </form>
-
-    <hr>
-    <h3>Customer Vehicles (${vehicles.length})</h3>
-    <div id="customerVehicleList">
-      ${vehicles.length ? vehicles.map(v => `
-        <div class="item">
-          <b>${safe(v.registration)}</b><br>
-          Model: ${safe(v.model)}<br>
-          <button onclick="openVehicle('${safe(v.id)}')">VIEW / EDIT VEHICLE</button>
-        </div>
-      `).join("") : "<p>No vehicles linked.</p>"}
-    </div>
-  `;
-
-  $("editCustomerForm").addEventListener("submit", saveCustomerEdit);
-}
-
-// UPDATE CUSTOMER NAME AND MOBILE
-async function saveCustomerEdit(event) {
-  event.preventDefault();
-
-  const customerId = currentCustomerId;
-  const customer = dashboardCustomers.find(c => c.id === customerId);
-  if (!customer) return;
-
-  const name = $("editCustomerName").value.trim();
-  const phone = $("editCustomerPhone").value.trim();
-
-  if (!validPhone(phone)) {
-    alert("Please enter a valid 10-digit mobile number.");
-    return;
-  }
-
-  try {
-    if (phone !== customer.phone) {
-      const phoneQuery = query(
-        collection(db, "customers"),
-        where("phone", "==", phone)
-      );
-      const phoneSnap = await getDocs(phoneQuery);
-
-      if (!phoneSnap.empty && phoneSnap.docs.some(d => d.id !== customerId)) {
-        alert("This mobile number is already linked to another customer.");
-        return;
-      }
-    }
-
-    const batch = writeBatch(db);
-    batch.update(doc(db, "customers", customerId), {
-      name,
-      phone,
-      updatedAt: serverTimestamp()
-    });
-
-    const linkedVehicles = dashboardVehicles.filter(v => v.customerId === customerId);
-
-    linkedVehicles.forEach(v => {
-      batch.update(doc(db, "vehicles", v.id), {
-        customerName: name,
-        customerPhone: phone,
-        updatedAt: serverTimestamp()
-      });
-    });
-
-    await batch.commit();
-
-    alert("Customer details updated successfully!");
-    await loadDashboard();
-
-    const updatedCustomer = dashboardCustomers.find(c => c.id === customerId);
-    renderCustomerDetails(updatedCustomer);
-
-  } catch (error) {
-    alert("Customer update error: " + error.message);
-  }
-}
-
-// OPEN VEHICLE DETAILS
-window.openVehicle = function(vehicleId) {
-  const vehicle = dashboardVehicles.find(v => v.id === vehicleId);
-  if (!vehicle) return alert("Vehicle not found.");
-
-  currentVehicleId = vehicleId;
-  $("dashboardDetails").classList.add("hidden");
-  $("customerDetailsSection").classList.add("hidden");
-  $("vehicleDetailsSection").classList.remove("hidden");
-
-  const customer = dashboardCustomers.find(c => c.id === vehicle.customerId);
-
-  $("vehicleDetailsContent").innerHTML = `
-    <h2>Vehicle Details</h2>
-
-    <div class="item">
-      <b>Vehicle Number:</b> ${safe(vehicle.registration)}<br>
-      <b>Model:</b> ${safe(vehicle.model)}<br>
-      <b>Customer:</b> ${safe(customer?.name || vehicle.customerName)}<br>
-      <b>Mobile:</b> ${safe(customer?.phone || vehicle.customerPhone)}<br>
-      <b>Added:</b> ${safe(formatDate(vehicle.createdAt))}
-    </div>
-
-    <h3>Edit Vehicle Information</h3>
-
-    <form id="editVehicleForm">
-      <label>Vehicle Registration Number</label>
-      <input id="editVehicleRegistration" required value="${safe(vehicle.registration)}">
-
-      <label>Vehicle Model</label>
-      <input id="editVehicleModel" required value="${safe(vehicle.model)}">
-
-      <button type="submit" class="green">UPDATE VEHICLE DETAILS</button>
-    </form>
-
-    <hr>
-    <button onclick="openCustomer('${safe(vehicle.customerId)}')">VIEW CUSTOMER DETAILS</button>
-  `;
-
-  $("editVehicleForm").addEventListener("submit", saveVehicleEdit);
+window.closeCustomerBillDetail=function(){
+ $("customerBillDetailView").classList.add("hidden");
+ $("customerBillsList").classList.remove("hidden");
 };
-
-// UPDATE VEHICLE NUMBER AND MODEL
-async function saveVehicleEdit(event) {
-  event.preventDefault();
-
-  const vehicleId = currentVehicleId;
-  const vehicle = dashboardVehicles.find(v => v.id === vehicleId);
-  if (!vehicle) return;
-
-  const registration = normalizeRegistration($("editVehicleRegistration").value);
-  const model = $("editVehicleModel").value.trim();
-
-  if (!registration || !model) {
-    alert("Please enter vehicle number and model.");
-    return;
-  }
-
-  try {
-    if (registration !== vehicle.registration) {
-      const registrationQuery = query(
-        collection(db, "vehicles"),
-        where("registration", "==", registration)
-      );
-      const registrationSnap = await getDocs(registrationQuery);
-
-      if (!registrationSnap.empty &&
-          registrationSnap.docs.some(d => d.id !== vehicleId)) {
-        alert("This vehicle number is already registered.");
-        return;
-      }
-    }
-
-    await updateDoc(doc(db, "vehicles", vehicleId), {
-      registration,
-      model,
-      updatedAt: serverTimestamp()
-    });
-
-    alert("Vehicle details updated successfully!");
-    await loadDashboard();
-
-    window.openVehicle(vehicleId);
-
-  } catch (error) {
-    alert("Vehicle update error: " + error.message);
-  }
-}
-
-// BACK BUTTONS
-window.backToCustomerList = function() {
-  $("customerDetailsSection").classList.add("hidden");
-  $("dashboardDetails").classList.remove("hidden");
-  openDashboardDetail("customers");
-};
-
-window.backToVehicleList = function() {
-  $("vehicleDetailsSection").classList.add("hidden");
-  $("dashboardDetails").classList.remove("hidden");
-  openDashboardDetail("vehicles");
-};
-
 </script>
 </body>
 </html>
+```
