@@ -1,0 +1,2937 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuldevi Auto</title>
+
+<style>
+:root{
+ --bg:#111;--card:#202020;--item:#292929;--text:#fff;
+ --muted:#aaa;--border:#444;--yellow:#ffd000;--input:#292929;
+}
+body.light{
+ --bg:#f2f3f5;--card:#fff;--item:#f4f4f4;--text:#222;
+ --muted:#666;--border:#ddd;--input:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:85px}
+header{position:relative;width:100%;max-width:950px;margin:0 auto;height:130px;background:var(--card);text-align:center;padding:10px 14px;border-bottom:4px solid var(--yellow);overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center}
+header .header-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+header .header-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.45);padding:6px 16px;border-radius:14px}
+header h1{margin:4px 0;color:var(--yellow);font-size:25px}
+header p{margin:4px 0 0;color:#fff}
+main{max-width:950px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;margin:12px 0}
+h2,h3{margin-top:5px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid var(--border);border-radius:7px;font-size:15px;background:var(--input);color:var(--text)}
+textarea{min-height:85px}
+label{font-weight:bold;font-size:14px}
+button{padding:12px 14px;border:0;border-radius:8px;background:var(--yellow);color:#171717;font-weight:bold;cursor:pointer;margin:4px 2px}
+button.dark{background:#333;color:white}
+button.red{background:#c62828;color:white}
+button.green{background:#168342;color:white}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.error{color:#ff5252}
+.success{color:#24b76b}
+hr{border:0;border-top:1px solid var(--border);margin:17px 0}
+.wide{width:100%;text-align:left;padding:19px;margin:6px 0;color:white;background:linear-gradient(90deg,#171717,#555);font-size:16px;border-radius:10px}
+body.light .wide{background:linear-gradient(90deg,#444,#aaa);color:white}
+.dash-list{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.dash-ring{border:2px solid #b58900;border-radius:999px;padding:3px;background:transparent}
+.dash-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 18px;margin:0;color:white;background:linear-gradient(90deg,#171717,#555);font-size:16px;font-weight:bold;border-radius:999px;border:0;transition:transform .1s ease}
+.dash-btn:active{transform:scale(0.97)}
+body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
+.dash-left{display:flex;align-items:center;gap:12px}
+.dash-icon{width:24px;text-align:center;font-size:18px;line-height:1}
+.dash-count{min-width:28px;text-align:right;font-size:18px;color:var(--yellow);font-weight:bold}
+.dash-arrow{color:var(--muted);font-size:18px;line-height:1}
+.top-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.small-btn{width:100%;min-height:65px;background:var(--card);color:var(--text);border:1px solid var(--yellow)}
+.item{background:var(--item);border:1px solid var(--border);padding:13px;border-radius:9px;margin:9px 0}
+.item strong,.page-title{color:var(--yellow)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.amount{font-size:21px;color:var(--yellow);font-weight:bold}
+.tag{display:inline-block;padding:4px 8px;border-radius:5px;background:#444;color:white;font-size:11px}
+.repair-status{display:inline-block;margin:6px 0;padding:5px 9px;border-radius:6px;background:#333;color:var(--yellow);font-weight:bold}
+.repair-status-select{width:auto;min-width:190px;margin:6px 4px 6px 0;padding:9px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:repeat(2,1fr);background:var(--card);border-top:2px solid var(--yellow);padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
+.nav-btn{background:transparent;color:var(--text);margin:0;padding:7px 2px;font-size:11px;min-width:0}
+.nav-btn span{display:block;font-size:20px;margin-bottom:4px}
+.nav-btn.active{color:var(--yellow)}
+ .bill-box{background:var(--item);padding:14px;border-radius:10px;margin:10px 0}
+.bill-table-wrap{overflow-x:auto;margin:10px 0}
+.bill-table{width:100%;border-collapse:collapse;min-width:760px;background:var(--card)}
+.bill-table th,.bill-table td{border:1px solid var(--border);padding:9px;text-align:left}
+.bill-table th{background:var(--item);color:var(--yellow)}
+.bill-table input{margin:0;min-width:70px;padding:9px}
+.bill-table select{margin:0;min-width:160px;padding:9px}
+.stock-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.stock-summary .item{margin:0;text-align:center}
+.stock-summary strong{display:block;color:var(--yellow);font-size:20px;margin-top:5px}
+.stock-table-wrap{overflow-x:auto;margin:12px 0}
+.stock-table{width:100%;border-collapse:collapse;min-width:560px;background:var(--card)}
+.stock-table th,.stock-table td{border:1px solid var(--border);padding:11px;text-align:left}
+.stock-table th{background:var(--item);color:var(--yellow);white-space:nowrap}
+.stock-table tbody tr:nth-child(even){background:var(--item)}
+.stock-table td.number{text-align:right;white-space:nowrap}
+.stock-table tfoot{font-weight:bold;background:var(--item)}
+.stock-table tfoot td:last-child{color:var(--yellow)}
+.notebook-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:9px;background:var(--card)}
+.notebook-table{width:100%;min-width:640px;border-collapse:collapse;background-color:var(--card);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 42px,var(--border) 43px)}
+.notebook-table th,.notebook-table td{padding:12px 10px;height:44px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--border)}
+.notebook-table th{height:auto;background:var(--item);color:var(--yellow);white-space:nowrap}
+.notebook-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--item) 65%,transparent)}
+.notebook-table .row-actions{white-space:nowrap}
+.notebook-table .row-actions button{padding:8px;margin:2px}
+.live-entry-row{cursor:pointer}
+.live-entry-row:hover{background:color-mix(in srgb,var(--yellow) 12%,var(--item))!important}
+.live-entry-details td{height:auto;white-space:normal;background:var(--card)}
+.notebook-table input,.notebook-table select{margin:0}
+.bill-table .item-description{min-width:180px}
+.bill-table .item-type{min-width:110px}
+.bill-table .item-catalog{min-width:180px}
+.bill-summary{max-width:400px;margin-left:auto}
+.customer-menu-wrap,.customer-action-wrap{position:relative}
+.customer-menu{position:absolute;z-index:20;top:100%;left:6px;right:6px;background:var(--card);border:1px solid var(--yellow);border-radius:9px;padding:7px;box-shadow:0 5px 18px #0008}
+.customer-menu button{display:block;width:100%;text-align:left;margin:3px 0}
+.customer-action-wrap{margin:9px 0}
+.customer-action-wrap .item{margin:0}
+.customer-entry{display:block;width:100%;text-align:left;background:transparent;color:var(--text);font-size:16px;margin:0;padding:4px 0}
+.customer-action-menu{top:auto;bottom:calc(100% - 8px)}
+.customer-action-hint{display:block;margin-top:7px}
+@media(max-width:500px){main{padding:9px}.card{padding:13px}.nav-btn{font-size:10px}}
+</style>
+</head>
+
+<body>
+
+<header>
+ <img id="headerGarageLogo" class="header-bg hidden" alt="Garage Header">
+ <div class="header-content">
+  <h1><button type="button" id="refreshAppBtn" onclick="location.reload()" style="background:rgba(17,17,17,0.75);color:var(--yellow);border:2px solid #e53935;border-radius:999px;padding:7px 22px;font-size:22px;font-weight:bold;box-shadow:0 0 0 3px rgba(229,57,53,0.28);margin:4px 0">KULDEVI AUTO</button></h1>
+  <p id="welcomeText" class="hidden">Welcome</p>
+ </div>
+</header>
+
+<main>
+
+<!-- OWNER LOGIN -->
+<section id="loginSection" class="card">
+ <h2>Owner Login</h2>
+ <label>Email Address</label>
+ <input id="loginEmail" type="email" placeholder="Admin email">
+ <label>Password</label>
+ <input id="loginPassword" type="password" placeholder="Password">
+ <button id="loginButton" class="dark">LOGIN</button>
+ <p id="loginMessage" class="muted"></p>
+</section>
+
+<!-- CUSTOMER LIVE REPAIR TRACKING -->
+<section id="customerTrackingSection" class="card">
+ <button id="trackingHomeBackBtn" type="button" class="dark hidden" onclick="goHome()">← HOME</button>
+ <h2>Track Your Vehicle Repair</h2>
+ <p class="muted">Live repair progress dekhne ke liye vehicle number aur registered mobile number enter karein.</p>
+ <form id="trackingForm">
+  <label>Vehicle Registration Number</label>
+  <input id="trackingRegistration" required maxlength="13" placeholder="GJ03HQ7291">
+  <label>Registered Mobile Number</label>
+  <input id="trackingPhone" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+  <button type="submit" class="green">CHECK LIVE STATUS</button>
+ </form>
+ <div id="trackingResult" class="item hidden" aria-live="polite"></div>
+ <p id="trackingMessage" class="muted" aria-live="polite"></p>
+ <div id="customerGarageInfo" class="item hidden" style="margin-top:12px"></div>
+</section>
+
+<section id="adminSection" class="hidden">
+
+<!-- HOME -->
+<section id="homePage">
+ <div class="dash-list">
+  <div class="dash-ring">
+   <button class="dash-btn" onclick="openPage('livePage')">
+    <span class="dash-left"><span class="dash-icon">🟡</span><span>Live</span></span>
+    <strong id="liveTodayCount" class="dash-count">0</strong>
+   </button>
+  </div>
+  <div class="dash-ring">
+   <button class="dash-btn" onclick="openPage('servicePage')">
+    <span class="dash-left"><span class="dash-icon">🔔</span><span>Request</span></span>
+    <strong id="serviceRequestCount" class="dash-count">0</strong>
+   </button>
+  </div>
+  <div class="dash-ring">
+   <button id="customerListButton" class="dash-btn" type="button" onclick="openPage('customerPage')">
+    <span class="dash-left"><span class="dash-icon">👥</span><span>Customer List</span></span>
+    <span class="dash-arrow">›</span>
+   </button>
+  </div>
+  <div class="dash-ring">
+   <button class="dash-btn" onclick="openPage('businessPage')">
+    <span class="dash-left"><span class="dash-icon">📑</span><span>Bill</span></span>
+    <span class="dash-arrow">›</span>
+   </button>
+  </div>
+  <div class="dash-ring">
+   <button class="dash-btn" onclick="openPage('stockPage')">
+    <span class="dash-left"><span class="dash-icon">📦</span><span>Stock List</span></span>
+    <span class="dash-arrow">›</span>
+   </button>
+  </div>
+  <div class="dash-ring">
+   <button class="dash-btn" onclick="openPage('labourPage')">
+    <span class="dash-left"><span class="dash-icon">🛠️</span><span>Charges List</span></span>
+    <span class="dash-arrow">›</span>
+   </button>
+  </div>
+  <div class="dash-ring">
+   <button class="dash-btn" onclick="openPage('customerTrackingSection')">
+    <span class="dash-left"><span class="dash-icon">🔍</span><span>Track</span></span>
+    <span class="dash-arrow">›</span>
+   </button>
+  </div>
+  <div class="dash-ring">
+   <button class="dash-btn" onclick="openPage('holidayPage')">
+    <span class="dash-left"><span class="dash-icon">📅</span><span>Holiday</span></span>
+    <span id="nextHolidayBadge" class="dash-arrow">›</span>
+   </button>
+  </div>
+ </div>
+</section>
+
+<!-- LIVE TODAY -->
+<section id="livePage" class="page hidden">
+ <div class="card">
+  <div id="liveListView">
+   <button class="dark" onclick="goHome()">← HOME</button>
+   <h2 class="page-title">Live</h2>
+   <button class="green" onclick="showLiveEntryForm()">＋ ADD NEW ENTRY</button>
+
+   <div id="liveEntryForm" class="item hidden">
+    <h3>New Vehicle Entry</h3>
+    <form id="manualEntryForm">
+     <label>Entry Type</label>
+     <select id="entryType">
+      <option value="walkin">Offline / Walk-in</option>
+      <option value="online">Online Booking</option>
+     </select>
+
+     <label>Customer Name</label>
+     <input id="entryName" required placeholder="Customer name">
+
+     <label>Mobile Number</label>
+     <input id="entryPhone" maxlength="10" inputmode="numeric" placeholder="Mobile number">
+
+     <label>Vehicle Registration Number</label>
+     <input id="entryRegistration" required placeholder="GJ03MS3266">
+     <p id="entryCustomerMatch" class="muted"></p>
+
+     <label>Vehicle Model</label>
+     <input id="entryModel" placeholder="Vehicle model">
+
+     <label>Customer Address</label>
+     <input id="entryAddress" placeholder="Customer address">
+
+     <label>Work / Reason</label>
+     <textarea id="entryWork" placeholder="Service, repair, checking etc."></textarea>
+
+     <label>Admission Date & Time</label>
+     <input id="entryTime" type="datetime-local" required>
+
+     <button type="submit" class="green">SAVE ENTRY</button>
+     <button type="button" class="dark" onclick="hideLiveEntryForm()">CANCEL</button>
+    </form>
+    <p id="entryMessage" class="muted"></p>
+   </div>
+
+   <input id="liveSearch" placeholder="Search customer, mobile or vehicle number">
+   <div id="liveList"></div>
+  </div>
+
+  <div id="liveBillView" class="hidden">
+   <button type="button" class="dark" onclick="closeLiveBillView()">← BACK TO LIVE</button>
+   <div id="liveBillHeader" class="bill-box" style="border:1px solid var(--yellow);margin-top:10px"></div>
+   <p id="liveBillStatusMsg" class="muted"></p>
+
+   <div class="bill-table-wrap notebook-wrap">
+    <table class="bill-table notebook-table">
+     <thead><tr><th>No</th><th>Items</th><th>Rate</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+     <tbody id="liveBillItemsBody"></tbody>
+     <tfoot>
+      <tr><td colspan="4" style="text-align:right"><b>Total</b></td><td colspan="2"><strong id="liveBillItemsTotal" style="color:var(--yellow)">₹0</strong></td></tr>
+     </tfoot>
+    </table>
+   </div>
+
+   <div style="margin-top:10px">
+    <button type="button" class="dark" onclick="toggleLiveAddItemPicker()">Add item</button>
+    <div id="liveAddItemPicker" class="item hidden">
+     <label>Select Category</label>
+     <select id="liveAddItemCategory" onchange="populateLiveItemCatalog()">
+      <option value="">-- Choose Parts or Charges --</option>
+      <option value="parts">1. Parts (Stock List)</option>
+      <option value="charges">2. Charges (Labour &amp; Rate Set)</option>
+     </select>
+     <div id="liveAddItemCatalogWrap" class="hidden">
+      <label id="liveAddItemCatalogLabel">Select Item</label>
+      <select id="liveAddItemCatalog" onchange="selectLiveCatalogItem()"></select>
+     </div>
+     <button type="button" class="dark" onclick="addLiveBillItemRow();toggleLiveAddItemPicker(false)">＋ Manual Item</button>
+    </div>
+   </div>
+
+   <div style="margin-top:8px">
+    <button type="button" class="dark" onclick="toggleLivePaymentPanel()">Payment</button>
+    <div id="livePaymentPanel" class="item hidden">
+     <div id="liveBillPaymentHistory"></div>
+     <label>Payment Mode</label>
+     <select id="livePayMode">
+      <option value="Offline">Offline (Cash)</option>
+      <option value="Online">Online</option>
+     </select>
+     <label>Payment Type</label>
+     <select id="livePayType">
+      <option value="Advance Payment">Advance Payment</option>
+      <option value="Online/Offline Payment">Online / Offline Payment</option>
+      <option value="Closer Payment">Closer Payment</option>
+     </select>
+     <label>Amount (₹)</label>
+     <input id="livePayAmount" type="number" min="0" step="0.01" value="0">
+     <label>Payment Date &amp; Time</label>
+     <input id="livePayDate" type="datetime-local">
+     <button type="button" class="green" onclick="addLivePaymentEntry()">＋ ADD PAYMENT</button>
+    </div>
+    <div id="liveBillSummaryBox" class="bill-box" style="margin-top:8px">
+     <div class="row">Items Total <b id="liveBillGrandTotal">₹0</b></div>
+     <div class="row">Total Paid <b id="liveBillPaidTotal">₹0</b></div>
+     <div class="row">Balance (Baki) <strong id="liveBillBalance" style="color:var(--yellow)">₹0</strong></div>
+    </div>
+   </div>
+
+   <div style="margin-top:8px">
+    <button type="button" class="dark" onclick="toggleLiveDatePanel()">Date</button>
+    <div id="liveDatePanel" class="item hidden">
+     <label>Customer Balance Promise / Due Date</label>
+     <input id="livePaymentDueDate" type="date">
+     <p id="liveDueDateInfo" class="muted"></p>
+     <button type="button" class="green" onclick="notifyCustomerDueDate()">SEND NOTIFICATION (WHATSAPP)</button>
+    </div>
+   </div>
+
+   <div class="row" style="margin-top:14px">
+    <button type="button" id="liveSaveBillBtn" class="dark" disabled onclick="saveLiveVehicleBill()">Save</button>
+    <button type="button" id="liveDeliverBtn" class="dark" disabled onclick="deliverLiveVehicle()">Delivery</button>
+   </div>
+   <p id="liveBillSaveMsg" class="muted"></p>
+  </div>
+ </div>
+</section>
+
+<!-- CUSTOMER AND VEHICLE ENTRY -->
+<section id="addCustomerPage" class="page hidden">
+ <div class="card">
+  <button class="dark" onclick="goHome()">← HOME</button>
+  <h2 class="page-title">Add Customer</h2>
+  <div class="item">
+   <h3>Add New Customer</h3>
+   <form id="newCustomerForm">
+    <label>Customer Name</label>
+    <input id="newName" required>
+    <label>Mobile Number</label>
+    <input id="newPhone" required inputmode="numeric" maxlength="10">
+    <label>Address</label>
+    <input id="newAddress" placeholder="Customer address">
+    <h3>Vehicle Details</h3>
+    <div id="newCustomerVehicles">
+     <div class="new-vehicle-row item">
+      <label>Vehicle Number</label>
+      <input class="new-vehicle-registration" required placeholder="GJ03MS3266" maxlength="13">
+      <label>Vehicle Model</label>
+      <input class="new-vehicle-model" required>
+      <button type="button" class="red remove-new-vehicle" onclick="removeNewCustomerVehicle(this)">REMOVE VEHICLE</button>
+     </div>
+    </div>
+    <p id="newCustomerMatch" class="muted"></p>
+    <button type="button" class="dark" onclick="addNewCustomerVehicle()">＋ ADD VEHICLE</button>
+    <label style="display:flex;align-items:center;gap:8px;margin:5px 0 13px">
+     <input id="newCustomerVisitRequest" type="checkbox" style="width:auto;margin:0">
+     Create a garage visit request for this customer
+    </label>
+    <button class="green" type="submit">SAVE NEW CUSTOMER</button>
+   </form>
+   <p id="newCustomerMessage" class="muted"></p>
+  </div>
+ </div>
+</section>
+
+<!-- SERVICE REQUEST -->
+<section id="servicePage" class="page hidden">
+ <div class="card">
+  <button class="dark" onclick="goHome()">← HOME</button>
+  <h2 class="page-title">Request</h2>
+  <button type="button" class="green" onclick="toggleAddRequestForm()">＋ ADD REQUEST</button>
+  <div id="addRequestFormWrap" class="item hidden">
+   <h3>Send New Request</h3>
+   <form id="addRequestForm">
+    <label>Customer Name</label>
+    <input id="newReqName" required placeholder="Customer name">
+    <label>Mobile Number</label>
+    <input id="newReqPhone" required maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
+    <label>Vehicle Number</label>
+    <input id="newReqReg" maxlength="13" placeholder="GJ03MS3266 (optional)">
+    <label>Request Type</label>
+    <select id="newReqType">
+     <option value="service">Service Request</option>
+     <option value="breakdown">Breakdown Service</option>
+     <option value="home_service">Home Service</option>
+     <option value="repairing">Repairing</option>
+     <option value="garage_visit">Visit Request</option>
+     <option value="payment">Payment Request</option>
+    </select>
+    <label>Message / Details</label>
+    <textarea id="newReqMessage" placeholder="Optional message (auto-fills if empty)"></textarea>
+    <button type="submit" class="green">SEND &amp; SAVE REQUEST</button>
+    <button type="button" class="dark" onclick="toggleAddRequestForm(false)">CANCEL</button>
+   </form>
+   <p id="addRequestMessage" class="muted"></p>
+  </div>
+  <div id="requestDetails" class="item hidden"></div>
+  <div id="serviceList"></div>
+ </div>
+</section>
+
+
+
+<!-- CUSTOMER LIST -->
+<section id="customerPage" class="page hidden">
+ <div class="card">
+  <button class="dark" onclick="goHome()">← HOME</button>
+  <h2 class="page-title">Customer List</h2>
+  <button class="green" onclick="openPage('addCustomerPage')">＋ ADD CUSTOMER</button>
+  <input id="customerSearch" placeholder="Search customer, mobile or vehicle">
+  <select id="customerSort" aria-label="Sort customers">
+   <option value="alpha_asc">Sort: Name (A → Z)</option>
+   <option value="alpha_desc">Sort: Name (Z → A)</option>
+   <option value="time_desc">Sort: Time (Newest First)</option>
+   <option value="time_asc">Sort: Time (Oldest First)</option>
+  </select>
+  <div id="customerList"></div>
+ </div>
+</section>
+
+<!-- CUSTOMER DETAILS -->
+<section id="customerDetailsPage" class="page hidden">
+ <div class="card">
+  <button class="dark" onclick="openPage('customerPage')">← BACK</button>
+  <div id="customerDetailsContent"></div>
+ </div>
+</section>
+
+<!-- STOCK -->
+<section id="stockPage" class="page hidden">
+ <div class="card">
+  <button class="dark" onclick="goHome()">← HOME</button>
+  <h2 class="page-title">Stock List</h2>
+  <form id="stockForm">
+   <label>Part / Item Name</label>
+   <input id="stockName" required>
+   <label>Quantity</label>
+   <input id="stockQty" type="number" min="0" step="0.01" required>
+   <label>Rate</label>
+   <input id="stockRate" type="number" min="0" required>
+   <button type="submit" class="green">SAVE STOCK</button>
+  </form>
+  <select id="stockSort" aria-label="Sort parts">
+   <option value="alpha_asc">Sort: Name (A → Z)</option>
+   <option value="alpha_desc">Sort: Name (Z → A)</option>
+   <option value="time_desc">Sort: Time (Newest First)</option>
+   <option value="time_asc">Sort: Time (Oldest First)</option>
+  </select>
+  <div id="stockList"></div>
+ </div>
+</section>
+
+<!-- CHARGES LIST -->
+<section id="labourPage" class="page hidden">
+ <div class="card">
+  <button class="dark" onclick="goHome()">← HOME</button>
+  <h2 class="page-title">Charges List</h2>
+  <form id="labourForm">
+   <label>Charge / Work Name</label>
+   <input id="labourName" required placeholder="e.g. General Service">
+   <label>Rate (₹)</label>
+   <input id="labourRate" type="number" min="0" step="0.01" required>
+   <button type="submit" class="green">SAVE CHARGE</button>
+  </form>
+  <select id="labourSort" aria-label="Sort charges">
+   <option value="alpha_asc">Sort: Name (A → Z)</option>
+   <option value="alpha_desc">Sort: Name (Z → A)</option>
+   <option value="time_desc">Sort: Time (Newest First)</option>
+   <option value="time_asc">Sort: Time (Oldest First)</option>
+  </select>
+  <div id="labourList"></div>
+ </div>
+</section>
+
+<!-- HOLIDAY -->
+<section id="holidayPage" class="page hidden">
+ <div class="card">
+  <button class="dark" onclick="goHome()">← HOME</button>
+  <h2 class="page-title">Holiday</h2>
+  <label>Holiday Date</label>
+  <input type="date" id="holidayDate">
+  <label>Reason</label>
+  <input id="holidayReason">
+  <button onclick="saveHoliday()">SAVE HOLIDAY</button>
+  <div id="holidayList"></div>
+ </div>
+</section>
+
+
+
+<!-- BUSINESS DETAILS -->
+<section id="businessPage" class="page hidden">
+ <div class="card">
+  <button class="dark" onclick="goHome()">← BACK</button>
+  <h2 class="page-title">Bill</h2>
+  <button class="green" onclick="showCreateBill()">＋ CREATE NEW BILL</button>
+  <div id="businessTotals"></div>
+  <input id="billSearch" placeholder="Search bill, customer or vehicle">
+  <select id="billSort" aria-label="Sort bills">
+   <option value="time_desc">Sort: Time (Newest First)</option>
+   <option value="time_asc">Sort: Time (Oldest First)</option>
+   <option value="alpha_asc">Sort: Name (A → Z)</option>
+   <option value="alpha_desc">Sort: Name (Z → A)</option>
+  </select>
+  <div id="businessBillList"></div>
+ </div>
+</section>
+
+<!-- CREATE BILL -->
+<section id="createBillPage" class="page hidden">
+ <div class="card">
+  <button class="dark" onclick="openPage('businessPage')">← BACK</button>
+  <h2 class="page-title">Create New Bill</h2>
+  <form id="createBillForm">
+   <label>Select Customer</label>
+   <select id="billCustomer" required></select>
+   <label>Select Vehicle</label>
+   <select id="billVehicle" required></select>
+   <div class="bill-box">
+    <label>Customer Name</label>
+    <input id="billCustomerName" required>
+    <label>Mobile Number</label>
+    <input id="billCustomerPhone" maxlength="10" inputmode="numeric" placeholder="Mobile number">
+    <label>Vehicle Number</label>
+    <input id="billVehicleNumber" maxlength="13" placeholder="Vehicle number">
+    <label>Date & Time</label>
+    <input id="billAdmission" type="datetime-local" required>
+   </div>
+   <label>Bill Items</label>
+   <div class="bill-table-wrap notebook-wrap">
+    <table class="bill-table notebook-table">
+     <thead><tr><th>Kram</th><th>Stock / Labour</th><th>Vigat</th><th>Rate (₹)</th><th>Qty</th><th>Total (₹)</th><th></th></tr></thead>
+     <tbody id="billItemsBody"></tbody>
+    </table>
+   </div>
+   <button type="button" class="dark" onclick="addBillItemRow()">＋ ADD ITEM</button>
+   <div class="bill-summary item">
+    <div class="row">Items Total <b id="billItemsTotal">₹0</b></div>
+   </div>
+   <label>Discount</label>
+   <input id="billDiscount" type="number" min="0" value="0">
+   <label>Payment Received</label>
+   <input id="billPaid" type="number" min="0" value="0">
+   <div class="item">
+    <label>Repair Status (Customer Live Status)</label>
+    <div id="billRepairButtons" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+     <button type="button" class="green bill-repair-btn" data-status="repair_started" onclick="setBillRepairStatus('repair_started')">1. Repair Start</button>
+     <button type="button" class="dark bill-repair-btn" data-status="half_repair" onclick="setBillRepairStatus('half_repair')">2. Complete Soon</button>
+     <button type="button" class="dark bill-repair-btn" data-status="repair_completed" onclick="setBillRepairStatus('repair_completed')">3. Complete</button>
+    </div>
+   </div>
+   <button id="saveBillBtn" class="green" type="submit">SAVE BILL</button>
+  </form>
+  <p id="createBillMessage" class="muted"></p>
+  <div id="billDeliverySection" class="item hidden">
+   <h3>Delivery Option</h3>
+   <label>Delivery Date & Time</label>
+   <input id="billDelivery" type="datetime-local">
+   <button type="button" class="green" onclick="confirmBillDelivery()">MARK DELIVERED</button>
+   <button type="button" class="dark" onclick="finishBillWithoutDelivery()">KEEP IN GARAGE / VIEW BILL</button>
+  </div>
+ </div>
+</section>
+
+<!-- BILL DETAILS -->
+<section id="billDetailsPage" class="page hidden">
+ <div class="card">
+  <button class="dark" onclick="openPage('businessPage')">← BACK</button>
+  <div id="billDetailsContent"></div>
+ </div>
+</section>
+
+<!-- BILL UPDATE -->
+<section id="updateBillPage" class="page hidden">
+ <div class="card">
+  <button class="dark" onclick="backToBill()">← BACK TO BILL</button>
+  <h2 class="page-title">Update Existing Bill</h2>
+  <form id="updateBillForm">
+   <label>Bill Items</label>
+   <div class="bill-table-wrap notebook-wrap">
+    <table class="bill-table notebook-table">
+     <thead><tr><th>Kram</th><th>Stock / Labour</th><th>Vigat</th><th>Rate (₹)</th><th>Qty</th><th>Total (₹)</th><th></th></tr></thead>
+     <tbody id="updateBillItemsBody"></tbody>
+    </table>
+   </div>
+   <button type="button" class="dark" onclick="addUpdateBillItemRow()">＋ ADD ITEM</button>
+   <div class="bill-summary item"><div class="row">Items Total <b id="updateBillItemsTotal">₹0</b></div></div>
+   <label>Discount</label>
+   <input id="updateDiscount" type="number" min="0" value="0">
+   <label>Customer Name (for this bill only)</label>
+   <input id="updateCustomerName" required>
+   <label>Total Payment Received (including previous payment)</label>
+   <input id="updatePaid" type="number" min="0" step="0.01" value="0">
+   <label>Re-Entry Date & Time</label>
+   <input id="updateAdmission" type="datetime-local">
+   <label>Delivery Date & Time</label>
+   <input id="updateDelivery" type="datetime-local">
+   <button type="submit" class="green">SAVE BILL UPDATE</button>
+  </form>
+  <p id="updateBillMessage" class="muted"></p>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settingsPage" class="page hidden">
+ <div class="card">
+  <h2 class="page-title">Settings</h2>
+
+  <h3>Account / Login</h3>
+  <p id="settingsAccount" class="muted"></p>
+  <button id="settingsLogoutButton" class="red">LOGOUT</button>
+
+  <hr>
+  <h3>Appearance / Theme</h3>
+  <button onclick="setTheme('dark')" class="dark">🌙 Dark Theme</button>
+  <button onclick="setTheme('light')">☀️ Light Theme</button>
+
+  <hr>
+  <h3>Garage Details</h3>
+  <label>Garage Name</label>
+  <input id="garageName" value="Kuldevi Auto">
+  <label>Mobile Number</label>
+  <input id="garagePhone" value="8866972211">
+  <label>Address</label>
+  <input id="garageAddress" value="Manharpur-1, Rajkot">
+  <label>PAN Card</label>
+  <input id="garagePan" placeholder="Optional">
+  <label>Shop Licence</label>
+  <input id="garageShopLicence" placeholder="Optional">
+  <label>Association Number</label>
+  <input id="garageAssociationNumber" placeholder="Optional">
+  <label>Garage Logo (Upload Image)</label>
+  <input id="garageLogoFile" type="file" accept="image/*">
+  <input id="garageLogo" type="hidden">
+  <div id="garageLogoPreviewWrap" class="hidden" style="margin:6px 0 12px">
+   <img id="garageLogoPreview" alt="Logo Preview" style="max-height:80px;max-width:200px;border-radius:8px;border:1px solid var(--border);object-fit:contain;display:block;margin-bottom:6px">
+   <button type="button" class="red" onclick="clearGarageLogo()">REMOVE LOGO</button>
+  </div>
+  <button onclick="saveGarageSettings()">SAVE GARAGE DETAILS</button>
+  <p id="settingsMessage" class="muted"></p>
+ </div>
+</section>
+
+</section>
+<div id="rowActionBackdrop" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:998" onclick="closeRowActionSheet()"></div>
+<div id="rowActionSheet" class="card hidden" style="position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:min(92vw,360px);z-index:999;border:2px solid var(--yellow);margin:0;box-shadow:0 8px 28px #000c">
+ <div class="row" style="margin-bottom:8px"><strong id="rowActionTitle" style="color:var(--yellow)">Options</strong><button type="button" class="dark" style="padding:5px 10px" onclick="closeRowActionSheet()">×</button></div>
+ <div id="rowActionButtons" style="display:flex;flex-direction:column;gap:6px"></div>
+</div>
+</main>
+
+<nav id="bottomNav" class="bottom-nav hidden">
+ <button class="nav-btn active" data-page="homePage" onclick="openPage('homePage')"><span>⌂</span>Home</button>
+ <button class="nav-btn" data-page="settingsPage" onclick="openPage('settingsPage')"><span>⚙</span>Setting</button>
+</nav>
+
+<script type="module">
+
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+ getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+ getFirestore,collection,doc,getDoc,getDocs,query,where,onSnapshot,
+ writeBatch,updateDoc,addDoc,deleteDoc,serverTimestamp,setDoc,runTransaction
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyD7JFenIYvZXsfwgrdwcbznKpi21qDTFT4",
+ authDomain:"kuldevi-auto.firebaseapp.com",
+ projectId:"kuldevi-auto",
+ storageBucket:"kuldevi-auto.firebasestorage.app",
+ messagingSenderId:"364408770573",
+ appId:"1:364408770573:web:3e2f9f6ac2d6b959930544",
+ measurementId:"G-LDNHVFL3F8"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+let customers=[],vehicles=[],bills=[],liveEntries=[],stockItems=[],labourItems=[],rateItems=[];
+let garageSettings={name:"Kuldevi Auto",phone:"8866972211",address:"Manharpur-1, Rajkot",pan:"",shopLicence:"",associationNumber:"",logo:""};
+let currentBillId=null,currentCustomerId=null,currentLiveBillEntry=null;
+
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const num=n=>Number(n||0);
+const normalize=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"").trim();
+function formatVehicleNumber(value){
+ const raw=String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ const groups=[/[A-Z]/,/[0-9]/,/[A-Z]/,/[0-9]/];
+ const limits=[2,2,2,4];
+ const parts=[];let index=0;
+ for(let group=0;group<groups.length;group++){
+  let part="";
+  while(index<raw.length&&part.length<limits[group]){
+   const char=raw[index++];
+   if(groups[group].test(char))part+=char;
+  }
+  if(part)parts.push(part);
+ }
+ return parts.join("-");
+}
+["entryRegistration","trackingRegistration"].forEach(id=>{
+ const input=$(id);
+ input.maxLength=13;
+ input.addEventListener("input",()=>{input.value=formatVehicleNumber(input.value)});
+});
+function bindNewVehicleRegistration(input){
+ input.maxLength=13;
+ input.addEventListener("input",()=>{
+  input.value=formatVehicleNumber(input.value);
+  autofillNewCustomerDetails();
+ });
+}
+bindNewVehicleRegistration(document.querySelector(".new-vehicle-registration"));
+$("newPhone").addEventListener("input",autofillNewCustomerDetails);
+window.addNewCustomerVehicle=function(){
+ const row=document.createElement("div");
+ row.className="new-vehicle-row item";
+ row.innerHTML=`<label>Vehicle Number</label><input class="new-vehicle-registration" required placeholder="GJ03MS3266" maxlength="13"><label>Vehicle Model</label><input class="new-vehicle-model" required><button type="button" class="red remove-new-vehicle">REMOVE VEHICLE</button>`;
+ row.querySelector(".remove-new-vehicle").addEventListener("click",()=>removeNewCustomerVehicle(row.querySelector(".remove-new-vehicle")));
+ bindNewVehicleRegistration(row.querySelector(".new-vehicle-registration"));
+ $("newCustomerVehicles").appendChild(row);
+};
+window.removeNewCustomerVehicle=function(button){
+ const rows=$("newCustomerVehicles").querySelectorAll(".new-vehicle-row");
+ if(rows.length===1){
+  rows[0].querySelector(".new-vehicle-registration").value="";
+  rows[0].querySelector(".new-vehicle-model").value="";
+  return;
+ }
+ button.closest(".new-vehicle-row").remove();
+};
+function resetNewCustomerVehicleRows(){
+ $("newCustomerVehicles").innerHTML=`<div class="new-vehicle-row item"><label>Vehicle Number</label><input class="new-vehicle-registration" required placeholder="GJ03MS3266" maxlength="13"><label>Vehicle Model</label><input class="new-vehicle-model" required><button type="button" class="red remove-new-vehicle">REMOVE VEHICLE</button></div>`;
+ const row=$("newCustomerVehicles").firstElementChild;
+ row.querySelector(".remove-new-vehicle").addEventListener("click",()=>removeNewCustomerVehicle(row.querySelector(".remove-new-vehicle")));
+ bindNewVehicleRegistration(row.querySelector(".new-vehicle-registration"));
+}
+const validPhone=v=>/^[6-9]\d{9}$/.test(v);
+let newCustomerMatchId=null;
+function autofillNewCustomerDetails(){
+ const rows=[...$("newCustomerVehicles").querySelectorAll(".new-vehicle-row")];
+ const matchedVehicles=rows.map(row=>vehicles.find(vehicle=>normalize(vehicle.registration)===normalize(row.querySelector(".new-vehicle-registration").value))).filter(Boolean);
+ const vehicleOwners=matchedVehicles.map(vehicle=>customers.find(customer=>customer.id===vehicle.customerId)).filter(Boolean);
+ const phone=$("newPhone").value.trim();
+ const phoneOwner=customers.find(customer=>customer.phone===phone);
+ const owners=[...new Set([...vehicleOwners,...(phoneOwner?[phoneOwner]:[])])];
+ const hint=$("newCustomerMatch"),submit=$("newCustomerForm").querySelector('button[type="submit"]');
+ if(owners.length>1){
+  hint.textContent="Mobile number and vehicle number match different customers. Check the details before saving.";
+  hint.className="error";submit.textContent="CHECK CUSTOMER DETAILS";return;
+ }
+ const customer=owners[0];
+ if(!customer){
+  newCustomerMatchId=null;
+  hint.textContent="";hint.className="muted";submit.textContent="SAVE NEW CUSTOMER";return;
+ }
+ if(customer.id!==newCustomerMatchId){
+  $("newName").value=customer.name||"";
+  $("newPhone").value=customer.phone||"";
+  $("newAddress").value=customer.address||"";
+  matchedVehicles.forEach((vehicle,index)=>{
+   if(vehicle.customerId===customer.id)rows[index].querySelector(".new-vehicle-model").value=vehicle.model||"";
+  });
+  newCustomerMatchId=customer.id;
+ }
+ hint.textContent=`Existing customer found: ${customer.name} (${customer.phone}). Saving will update this customer, not create a duplicate.`;
+ hint.className="success";submit.textContent="UPDATE EXISTING CUSTOMER";
+}
+
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[c]);
+}
+function message(id,text,ok=false){
+ $(id).textContent=text;
+ $(id).className=ok?"success":"error";
+}
+function nowLocal(){
+ const d=new Date();
+ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+function dateValue(v){
+ if(!v)return null;
+ const d=new Date(v);
+ return isNaN(d.getTime())?null:d.toISOString();
+}
+function formatDate(v){
+ if(!v)return "Not available";
+ const d=typeof v.toDate==="function"?v.toDate():new Date(v);
+ return isNaN(d.getTime())?"Not available":d.toLocaleString("en-IN");
+}
+function itemTimeMs(v){
+ if(!v)return 0;
+ if(typeof v.toMillis==="function")return v.toMillis();
+ const d=new Date(v);
+ return isNaN(d.getTime())?0:d.getTime();
+}
+function sortByMode(arr,mode,getName,getTime){
+ const copy=[...arr];
+ copy.sort((a,b)=>{
+  if(mode==="alpha_asc")return String(getName(a)||"").localeCompare(String(getName(b)||""),undefined,{sensitivity:"base"});
+  if(mode==="alpha_desc")return String(getName(b)||"").localeCompare(String(getName(a)||""),undefined,{sensitivity:"base"});
+  if(mode==="time_asc")return getTime(a)-getTime(b);
+  return getTime(b)-getTime(a);
+ });
+ return copy;
+}
+
+// THEME
+window.setTheme=function(theme){
+ document.body.classList.toggle("light",theme==="light");
+ localStorage.setItem("kuldeviTheme",theme);
+};
+setTheme(localStorage.getItem("kuldeviTheme")||"dark");
+
+// NAVIGATION
+window.openPage=function(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+ $("homePage").classList.add("hidden");
+ if(!$("adminSection").classList.contains("hidden"))$("customerTrackingSection").classList.add("hidden");
+ $(id).classList.remove("hidden");
+ document.querySelectorAll(".nav-btn").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===id);
+ });
+ if(id==="homePage")loadHomeCounts();
+ if(id==="businessPage")loadBills();
+ if(id==="customerPage")renderCustomers();
+ if(id==="livePage"){if($("liveListView")){$("liveListView").classList.remove("hidden");$("liveBillView").classList.add("hidden");}loadLiveEntries();}
+ if(id==="servicePage")loadRequests();
+ if(id==="stockPage")loadStock();
+ if(id==="labourPage")loadLabour();
+ if(id==="holidayPage")loadHolidays();
+ if(id==="settingsPage")loadGarageSettings();
+};
+window.goHome=()=>openPage("homePage");
+
+function closeCustomerActionMenus(){
+ document.querySelectorAll(".customer-action-menu").forEach(menu=>menu.classList.add("hidden"));
+}
+let rowLongPressTimer=null,rowLongPressed=false;
+window.closeRowActionSheet=function(){
+ $("rowActionBackdrop").classList.add("hidden");
+ $("rowActionSheet").classList.add("hidden");
+};
+window.openRowActionSheet=function(title,buttonsHtml){
+ $("rowActionTitle").textContent=title;
+ $("rowActionButtons").innerHTML=buttonsHtml;
+ $("rowActionBackdrop").classList.remove("hidden");
+ $("rowActionSheet").classList.remove("hidden");
+ if(navigator.vibrate)navigator.vibrate(30);
+};
+function bindRowLongPress(container,selector,onShortClick,onLongPress){
+ container.querySelectorAll(selector).forEach(el=>{
+  el.addEventListener("pointerdown",e=>{
+   if(e.target.closest("button"))return;
+   rowLongPressed=false;
+   clearTimeout(rowLongPressTimer);
+   rowLongPressTimer=setTimeout(()=>{
+    rowLongPressed=true;
+    onLongPress(el);
+   },550);
+  });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(rowLongPressTimer)));
+  el.addEventListener("click",e=>{
+   if(e.target.closest("button"))return;
+   if(rowLongPressed){rowLongPressed=false;e.preventDefault();e.stopPropagation();return;}
+   onShortClick(el);
+  });
+ });
+}
+
+
+// LOGIN
+$("loginButton").addEventListener("click",async()=>{
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
+ if(!email||!password)return message("loginMessage","Enter email and password.");
+ $("loginButton").disabled=true;
+ $("loginMessage").textContent="Checking login...";
+ try{await signInWithEmailAndPassword(auth,email,password)}
+ catch(e){message("loginMessage","Login failed: "+e.message)}
+ finally{$("loginButton").disabled=false}
+});
+
+async function verifyAdmin(user){
+ try{
+  const snap=await getDoc(doc(db,"admins",user.uid));
+  if(!snap.exists()||snap.data().role!=="admin"){
+   await signOut(auth);
+   message("loginMessage","Admin permission not found.");
+   return;
+  }
+  $("loginSection").classList.add("hidden");
+  $("customerTrackingSection").classList.add("hidden");
+  $("trackingHomeBackBtn").classList.remove("hidden");
+  $("adminSection").classList.remove("hidden");
+  $("bottomNav").classList.remove("hidden");
+  $("welcomeText").classList.remove("hidden");
+  $("settingsAccount").textContent="Logged in as: "+user.email;
+  openPage("homePage");
+  await loadDashboard();
+ }catch(e){
+  message("loginMessage","Admin verification error: "+e.message);
+  await signOut(auth);
+ }
+}
+onAuthStateChanged(auth,user=>{
+ if(user)verifyAdmin(user);
+ else{
+  $("loginSection").classList.remove("hidden");
+  $("customerTrackingSection").classList.remove("hidden");
+  $("trackingHomeBackBtn").classList.add("hidden");
+  $("adminSection").classList.add("hidden");
+  $("bottomNav").classList.add("hidden");
+  $("welcomeText").classList.add("hidden");
+ }
+});
+$("settingsLogoutButton").addEventListener("click",async()=>{
+ if(confirm("Are you sure you want to logout?"))await signOut(auth);
+});
+
+// LOAD CUSTOMERS / VEHICLES
+async function loadDashboard(){
+ try{
+  const [cs,vs,ss,ls,rs]=await Promise.all([
+   getDocs(collection(db,"customers")),
+   getDocs(collection(db,"vehicles")),
+   getDocs(collection(db,"stock")),
+   getDocs(collection(db,"labour")),
+   getDocs(collection(db,"rates"))
+  ]);
+  customers=cs.docs.map(d=>({id:d.id,...d.data()}));
+  vehicles=vs.docs.map(d=>({id:d.id,...d.data()}));
+  stockItems=ss.docs.map(d=>({id:d.id,...d.data()}));
+  labourItems=ls.docs.map(d=>({id:d.id,...d.data()}));
+  rateItems=rs.docs.map(d=>({id:d.id,...d.data()}));
+  fillCustomerSelects();
+  await Promise.all([loadHomeCounts(),loadGarageSettings()]);
+ }catch(e){alert("Loading error: "+e.message)}
+}
+function fillCustomerSelects(){
+ const opts=customers.map(c=>`<option value="${safe(c.id)}">${safe(c.name)} - ${safe(c.phone)}</option>`).join("");
+ $("billCustomer").innerHTML='<option value="">Select customer</option>'+opts;
+}
+function findCustomerForVehicle(registration){
+ const key=normalize(registration);
+ const vehicle=vehicles.find(item=>normalize(item.registration)===key);
+ return vehicle?{customer:customers.find(item=>item.id===vehicle.customerId),vehicle}:null;
+}
+function autofillLiveEntryCustomer(){
+ const match=findCustomerForVehicle($("entryRegistration").value);
+ const phoneOwner=customers.find(customer=>customer.phone===$("entryPhone").value.trim());
+ const customer=match?.customer||phoneOwner;
+ const hint=$("entryCustomerMatch");
+ if(!customer){hint.textContent="";hint.className="muted";return}
+ $("entryName").value=customer.name||"";
+ $("entryPhone").value=customer.phone||"";
+ $("entryAddress").value=customer.address||"";
+ if(match?.vehicle)$("entryModel").value=match.vehicle.model||"";
+ hint.textContent=match?.customer?"Vehicle match found — saved customer details filled automatically.":"Mobile match found — saved customer details filled automatically.";
+ hint.className="success";
+}
+$("entryRegistration").addEventListener("change",autofillLiveEntryCustomer);
+$("entryRegistration").addEventListener("blur",autofillLiveEntryCustomer);
+$("entryPhone").addEventListener("input",autofillLiveEntryCustomer);
+
+async function loadHomeCounts(){
+ try{
+  const [liveSnap,requestSnap,holidaySnap]=await Promise.all([
+   getDocs(collection(db,"liveEntries")),
+   getDocs(collection(db,"customerRequests")),
+   getDocs(collection(db,"holidays"))
+  ]);
+  const liveCount=liveSnap.docs.filter(d=>d.data().status==="in_garage").length;
+  const serviceCount=requestSnap.docs.filter(d=>(d.data().status||"pending")==="pending").length;
+  $("liveTodayCount").textContent=liveCount;
+  $("serviceRequestCount").textContent=serviceCount;
+  const todayStr=new Date().toISOString().slice(0,10);
+  const upcoming=holidaySnap.docs.map(d=>d.data()).filter(h=>h.date&&h.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date));
+  const badge=$("nextHolidayBadge");
+  if(upcoming.length){
+   const next=upcoming[0];
+   const parts=next.date.split("-");
+   const label=parts.length===3?`${parts[2]}/${parts[1]}/${parts[0]}`:next.date;
+   badge.innerHTML=`<span class="tag" style="background:var(--yellow);color:#171717;font-weight:bold;font-size:12px">${safe(label)}${next.reason?" · "+safe(next.reason):""}</span>`;
+  }else{
+   badge.textContent="›";
+  }
+ }catch(e){console.error("Unable to load home counts:",e)}
+}
+
+// NEW CUSTOMER
+$("newCustomerForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const name=$("newName").value.trim(),phone=$("newPhone").value.trim();
+ const address=$("newAddress").value.trim();
+ const vehicleRows=[...$("newCustomerVehicles").querySelectorAll(".new-vehicle-row")];
+ const newVehicles=vehicleRows.map(row=>({
+  registration:normalize(row.querySelector(".new-vehicle-registration").value),
+  model:row.querySelector(".new-vehicle-model").value.trim()
+ }));
+ if(!validPhone(phone))return message("newCustomerMessage","Enter valid mobile number.");
+ if(!newVehicles.length||newVehicles.some(v=>!v.registration||!v.model))return message("newCustomerMessage","Enter vehicle number and model for every vehicle.");
+   const registrations=newVehicles.map(v=>v.registration);
+  if(new Set(registrations).size!==registrations.length)return message("newCustomerMessage","Duplicate vehicle number in this form.");
+  try{
+   const [phoneSnap,...vehicleSnaps]=await Promise.all([
+    getDocs(query(collection(db,"customers"),where("phone","==",phone))),
+    ...registrations.map(registration=>getDocs(query(collection(db,"vehicles"),where("registration","==",registration))))
+   ]);
+   const matchedVehicleDocs=vehicleSnaps.map(snap=>snap.docs[0]||null);
+   const owners=matchedVehicleDocs.map(snap=>snap?.data().customerId).filter(Boolean);
+   const phoneOwner=phoneSnap.docs[0]||null;
+   if(phoneOwner)owners.push(phoneOwner.id);
+   const ownerIds=[...new Set(owners)];
+   if(ownerIds.length>1)return message("newCustomerMessage","Mobile number and vehicle number belong to different customers. Please check the details.");
+   const existingCustomerId=ownerIds[0]||null;
+   if(vehicleSnaps.some(snap=>snap.docs.some(vehicle=>vehicle.data().customerId!==existingCustomerId)))return message("newCustomerMessage","One or more vehicle numbers belong to a different customer.");
+   const batch=writeBatch(db);
+   let customerRef;
+   if(existingCustomerId){
+    customerRef=doc(db,"customers",existingCustomerId);
+    batch.update(customerRef,{name,phone,address,updatedAt:serverTimestamp()});
+    newVehicles.forEach((vehicle,index)=>{
+     const existingVehicle=matchedVehicleDocs[index];
+     if(existingVehicle){
+      batch.update(doc(db,"vehicles",existingVehicle.id),{
+       customerId:existingCustomerId,customerName:name,customerPhone:phone,
+       registration:vehicle.registration,model:vehicle.model,updatedAt:serverTimestamp()
+      });
+     }else{
+      const vehicleRef=doc(collection(db,"vehicles"));
+      batch.set(vehicleRef,{
+       customerId:existingCustomerId,customerName:name,customerPhone:phone,
+       registration:vehicle.registration,model:vehicle.model,status:"registered",
+       createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+      });
+     }
+    });
+   }else{
+    customerRef=doc(collection(db,"customers"));
+    batch.set(customerRef,{name,phone,address,blocked:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    newVehicles.forEach(vehicle=>{
+     const vehicleRef=doc(collection(db,"vehicles"));
+     batch.set(vehicleRef,{
+      customerId:customerRef.id,customerName:name,customerPhone:phone,
+      registration:vehicle.registration,model:vehicle.model,status:"registered",
+      createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+     });
+    });
+   }
+   if($("newCustomerVisitRequest").checked){
+   const requestRef=doc(collection(db,"customerRequests"));
+   const firstVehicle=newVehicles[0];
+   batch.set(requestRef,{
+    type:"customer",requestType:"garage_visit",purpose:"garage_visit",
+    customerId:customerRef.id,customerName:name,phone,
+    registration:firstVehicle.registration,model:firstVehicle.model,
+    status:"pending",createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+   });
+  }
+  await batch.commit();
+  const createdVisitRequest=$("newCustomerVisitRequest").checked;
+  const updatedExisting=Boolean(existingCustomerId);
+  $("newCustomerForm").reset();
+  newCustomerMatchId=null;
+  resetNewCustomerVehicleRows();
+  $("newCustomerMatch").textContent="";
+  $("newCustomerForm").querySelector('button[type="submit"]').textContent="SAVE NEW CUSTOMER";
+  message("newCustomerMessage",updatedExisting?"Existing customer and vehicle details updated successfully!":createdVisitRequest?"Customer, vehicles and garage visit request saved successfully!":"Customer and vehicles saved successfully!",true);
+  await loadDashboard();
+ }catch(e){message("newCustomerMessage",e.message)}
+});
+
+// CUSTOMER LIST
+function renderCustomers(){
+ const s=($("customerSearch").value||"").toLowerCase().trim();
+ const filtered=customers.filter(c=>{
+  const customerVehicles=vehicles.filter(v=>v.customerId===c.id);
+  return [c.name,c.phone,...customerVehicles.map(v=>v.registration)].some(value=>String(value||"").toLowerCase().includes(s));
+ });
+ const list=sortByMode(filtered,$("customerSort").value,c=>c.name,c=>itemTimeMs(c.updatedAt||c.createdAt));
+ $("customerList").innerHTML=list.length?`<div class="notebook-wrap"><table class="notebook-table">
+  <thead><tr><th>No.</th><th>Customer Name</th><th>Mobile</th><th>Vehicle Number(s)</th><th>Status</th></tr></thead>
+  <tbody>${list.map((c,index)=>`<tr class="live-entry-row customer-row" data-id="${safe(c.id)}"><td>${index+1}</td>
+   <td><b>${safe(c.name)}</b></td>
+   <td>${safe(c.phone||"—")}</td><td>${safe(vehicles.filter(v=>v.customerId===c.id).map(v=>v.registration).join(", ")||"—")}</td>
+   <td>${c.blocked?"Blocked":"Active"}</td></tr>`).join("")}</tbody></table></div>`:"<p>No customers found.</p>";
+ bindRowLongPress($("customerList"),".customer-row",
+  el=>openCustomer(el.dataset.id),
+  el=>{
+   const c=customers.find(x=>x.id===el.dataset.id);
+   if(!c)return;
+   openRowActionSheet(c.name||"Customer",`
+    <button type="button" class="green" onclick="closeRowActionSheet();openCustomer('${safe(c.id)}')">RE-EDIT</button>
+    <button type="button" class="dark" onclick="closeRowActionSheet();customerListAction('${safe(c.id)}','service')">SERVICE REQUEST</button>
+    <button type="button" class="dark" onclick="closeRowActionSheet();customerListAction('${safe(c.id)}','visit')">VISIT REQUEST</button>
+    <button type="button" class="dark" onclick="closeRowActionSheet();customerListAction('${safe(c.id)}','payment')">PAYMENT REQUEST</button>
+    <button type="button" class="dark" onclick="closeRowActionSheet();customerListAction('${safe(c.id)}','bill')">EDIT BILL</button>
+    <button type="button" class="dark" onclick="closeRowActionSheet();customerListAction('${safe(c.id)}','block')">${c.blocked?'UNBLOCK':'BLOCK'}</button>
+    <button type="button" class="red" onclick="closeRowActionSheet();deleteCustomerRecord('${safe(c.id)}')">DELETE</button>
+   `);
+  }
+ );
+}
+window.deleteCustomerRecord=async function(id){
+ const c=customers.find(x=>x.id===id);
+ if(!c||!confirm(`Delete customer "${c.name}" and their vehicles?`))return;
+ try{
+  const batch=writeBatch(db);
+  batch.delete(doc(db,"customers",id));
+  vehicles.filter(v=>v.customerId===id).forEach(v=>batch.delete(doc(db,"vehicles",v.id)));
+  await batch.commit();
+  await loadDashboard();
+  renderCustomers();
+ }catch(e){alert("Delete error: "+e.message)}
+};
+window.openCustomerFromList=function(id){
+ if(customerActionLongPressed){customerActionLongPressed=false;return}
+ openCustomer(id);
+};
+$("customerSearch").addEventListener("input",renderCustomers);
+$("customerSort").addEventListener("change",renderCustomers);
+
+window.openCustomer=function(id){
+ const c=customers.find(x=>x.id===id);
+ if(!c)return;
+ currentCustomerId=id;
+ const vs=vehicles.filter(v=>v.customerId===id);
+ $("customerDetailsContent").innerHTML=`
+ <h2>${safe(c.name)}</h2>
+ Mobile: ${safe(c.phone)}<br>
+ Address: ${safe(c.address||"Not provided")}
+ <h3>Edit Customer &amp; Vehicles</h3>
+ <label>Name</label><input id="editName" value="${safe(c.name)}">
+ <label>Mobile</label><input id="editPhone" value="${safe(c.phone)}">
+ <label>Address</label><input id="editAddress" value="${safe(c.address||"")}" placeholder="Customer address">
+ <h3>Vehicle Details</h3>
+ <div class="notebook-wrap"><table class="notebook-table"><thead><tr><th>No.</th><th>Vehicle Number</th><th>Model</th><th></th></tr></thead><tbody id="editVehiclesBody">${vs.map((v,i)=>`<tr><td>${i+1}</td><td><input class="edit-vehicle-registration" data-vehicle-id="${safe(v.id)}" value="${safe(formatVehicleNumber(v.registration)||v.registration)}" maxlength="13" aria-label="Vehicle number"></td><td><input class="edit-vehicle-model" data-vehicle-id="${safe(v.id)}" value="${safe(v.model||"")}" aria-label="Vehicle model"></td><td></td></tr>`).join("")}</tbody></table></div>
+ <button type="button" class="dark" onclick="addCustomerDetailVehicle()">＋ ADD VEHICLE</button>
+ <button class="green" onclick="saveCustomerEdit()">SAVE ALL DETAILS</button>`;
+ document.querySelectorAll(".edit-vehicle-registration").forEach(input=>input.addEventListener("input",()=>{input.value=formatVehicleNumber(input.value)}));
+ openPage("customerDetailsPage");
+};
+window.addCustomerDetailVehicle=function(){
+ const tbody=$("editVehiclesBody");
+ if(!tbody)return;
+ const row=document.createElement("tr");
+ row.className="new-edit-vehicle-row";
+ row.innerHTML=`<td>${tbody.querySelectorAll("tr").length+1}</td><td><input class="new-edit-vehicle-registration" placeholder="GJ03MS3266" maxlength="13" aria-label="New vehicle number"></td><td><input class="new-edit-vehicle-model" placeholder="Vehicle model" aria-label="New vehicle model"></td><td><button type="button" class="red" onclick="this.closest('tr').remove()">×</button></td>`;
+ row.querySelector(".new-edit-vehicle-registration").addEventListener("input",e=>{e.target.value=formatVehicleNumber(e.target.value)});
+ tbody.appendChild(row);
+};
+window.customerListAction=async function(id,action){
+ closeCustomerActionMenus();
+ const c=customers.find(x=>x.id===id);
+ if(!c)return;
+ if(action==="details"){openCustomer(id);return}
+ if(action==="block"){
+  currentCustomerId=id;
+  await toggleBlockCustomer();
+  return;
+ }
+ if(action==="bill"){
+  try{
+   await loadBills();
+   const customerBills=bills.filter(b=>b.customerId===c.id||(!b.customerId&&b.customerPhone===c.phone));
+   if(!customerBills.length)return alert("No bills found for this customer.");
+   let selected=customerBills[0];
+   if(customerBills.length>1){
+    const choices=customerBills.map((b,i)=>`${i+1}. ${b.billNumber||"Bill"} — ${money(b.total)}`).join("\\n");
+    const answer=prompt("Choose a bill number to edit:\\n"+choices,"1");
+    if(answer===null)return;
+    const index=Number(answer)-1;
+    if(!Number.isInteger(index)||index<0||index>=customerBills.length)return alert("Invalid bill selection.");
+    selected=customerBills[index];
+   }
+   editBill(selected.id);
+  }catch(e){alert("Unable to load customer bills: "+e.message)}
+  return;
+ }
+ await sendCustomerWhatsAppRequest(c,action);
+};
+function buildRequestMessage(type,{name="Customer",registration="",pending=0,isNewCustomer=false}={}){
+ const regDisplay=registration?formatVehicleNumber(registration):"";
+ const regText=regDisplay?"vehicle "+regDisplay:"vehicle";
+ const pendingText=pending>0?" ₹"+Number(pending).toLocaleString("en-IN"):"";
+ if(type==="service"){
+  return `Namaste ${name}, Kuldevi Auto (Manharpur-1, Rajkot) se aapke ${regText} ki regular service ka samay ho gaya hai. Aap hamari online app par aasani se Online Booking kar sakte hain aur live repair status bhi dekh sakte hain. Contact: 8866972211.`;
+ }
+ if(type==="visit"||type==="garage_visit"){
+  if(isNewCustomer){
+   return `Namaste ${name}, Kuldevi Auto (Manharpur-1, Rajkot) me aapka swagat hai! Aap apne ${regText} ki servicing, checking ya repairing ke liye hamare garage par visit kar sakte hain, ya hamari online app se sidha Online Booking aur live status track kar sakte hain. Contact: 8866972211. Dhanyavaad!`;
+  }
+  return `Namaste ${name}, Kuldevi Auto (Manharpur-1, Rajkot) aapko aapke ${regText} ke check-up/service ke liye garage visit karne ka nivedan karta hai. Aap hamari app par Online Booking bhi kar sakte hain. Contact: 8866972211. Dhanyavaad.`;
+ }
+ if(type==="payment"){
+  return `Namaste ${name}, Kuldevi Auto (Manharpur-1, Rajkot) me aapke ${regText} ka${pendingText} payment baki hai. Kripya jald se jald Cash ya Online payment clear karein (aap online app me apna bill aur status bhi dekh sakte hain). Contact: 8866972211. Dhanyavaad.`;
+ }
+ if(type==="breakdown"){
+  return `Namaste ${name}, Kuldevi Auto (Manharpur-1, Rajkot) se aapke ${regText} ki breakdown help ke liye team ready hai. Kripya online app ya WhatsApp par apni live location share karein. Call: 8866972211.`;
+ }
+ if(type==="home_service"){
+  return `Namaste ${name}, Kuldevi Auto (Manharpur-1, Rajkot) se aapke ${regText} ki home service online booking receive ho gayi hai. Kripya apna address aur time confirm karein. Call: 8866972211.`;
+ }
+ return `Namaste ${name}, Kuldevi Auto (Manharpur-1, Rajkot) se aapke ${regText} ki repairing ke liye aap hamari online app se Online Booking aur live repair status track kar sakte hain. Call/WhatsApp: 8866972211. Dhanyavaad.`;
+}
+async function sendCustomerWhatsAppRequest(c,type){
+ const phone=String(c.phone||"").replace(/\D/g,"");
+ if(!validPhone(phone))return alert("Customer ke liye valid 10-digit mobile number nahi hai.");
+ const customerVehicle=vehicles.find(v=>v.customerId===c.id);
+ const registration=customerVehicle?.registration||"";
+ const customerBills=bills.filter(b=>b.customerId===c.id||(!b.customerId&&b.customerPhone===c.phone));
+ const pending=customerBills.reduce((sum,b)=>sum+num(b.balance),0);
+ const text=buildRequestMessage(type,{name:c.name,registration,pending,isNewCustomer:false});
+ const popup=window.open("about:blank","_blank");
+ if(!popup)return alert("WhatsApp kholne ke liye pop-ups allow karein.");
+ try{
+  await addDoc(collection(db,"customerRequests"),{
+   type:type==="visit"?"customer":type,
+   requestType:type==="visit"?"garage_visit":type,
+   purpose:type==="visit"?"garage_visit":type,
+   customerId:c.id,customerName:c.name,phone:c.phone,
+   registration,model:customerVehicle?.model||"",message:text,
+   status:"pending",createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+  });
+  popup.location.href=`https://wa.me/91${phone}?text=${encodeURIComponent(text)}`;
+ }catch(e){popup.close();alert("Request save nahi hui: "+e.message)}
+}
+window.saveCustomerEdit=async function(){
+ const c=customers.find(x=>x.id===currentCustomerId);
+ if(!c)return;
+ const name=$("editName").value.trim(),phone=$("editPhone").value.trim();
+ const address=$("editAddress").value.trim();
+ if(!name)return alert("Enter customer name.");
+ if(!validPhone(phone))return alert("Invalid mobile number.");
+ const vehicleUpdates=[...document.querySelectorAll(".edit-vehicle-registration")].map(input=>({
+  id:input.dataset.vehicleId,
+  registration:normalize(input.value),
+  model:document.querySelector(`.edit-vehicle-model[data-vehicle-id="${input.dataset.vehicleId}"]`)?.value.trim()||""
+ }));
+ const newVehicles=[...document.querySelectorAll(".new-edit-vehicle-row")].map(row=>({
+  registration:normalize(row.querySelector(".new-edit-vehicle-registration").value),
+  model:row.querySelector(".new-edit-vehicle-model").value.trim()
+ })).filter(v=>v.registration||v.model);
+ if(vehicleUpdates.some(v=>!v.registration)||newVehicles.some(v=>!v.registration||!v.model))return alert("Enter vehicle number and model for every vehicle.");
+ const allNumbers=[...vehicleUpdates.map(v=>v.registration),...newVehicles.map(v=>v.registration)];
+ if(new Set(allNumbers).size!==allNumbers.length)return alert("Duplicate vehicle number in this customer form.");
+ try{
+  if(phone!==c.phone){
+   const q=await getDocs(query(collection(db,"customers"),where("phone","==",phone)));
+   if(q.docs.some(d=>d.id!==c.id))return alert("Mobile already used.");
+  }
+  for(const vehicle of vehicleUpdates){
+   const existing=await getDocs(query(collection(db,"vehicles"),where("registration","==",vehicle.registration)));
+   if(existing.docs.some(d=>d.id!==vehicle.id))return alert("Vehicle number already registered: "+vehicle.registration);
+  }
+  for(const vehicle of newVehicles){
+   const existing=await getDocs(query(collection(db,"vehicles"),where("registration","==",vehicle.registration)));
+   if(!existing.empty)return alert("Vehicle number already registered: "+vehicle.registration);
+  }
+  const batch=writeBatch(db);
+  batch.update(doc(db,"customers",c.id),{name,phone,address,updatedAt:serverTimestamp()});
+  vehicles.filter(v=>v.customerId===c.id).forEach(v=>{
+   batch.update(doc(db,"vehicles",v.id),{customerName:name,customerPhone:phone,updatedAt:serverTimestamp()});
+  });
+  vehicleUpdates.forEach(v=>batch.update(doc(db,"vehicles",v.id),{
+   registration:v.registration,model:v.model,customerName:name,customerPhone:phone,updatedAt:serverTimestamp()
+  }));
+  newVehicles.forEach(v=>{
+   batch.set(doc(collection(db,"vehicles")),{
+    customerId:c.id,customerName:name,customerPhone:phone,
+    registration:v.registration,model:v.model,status:"registered",
+    createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+   });
+  });
+  await batch.commit();await loadDashboard();openCustomer(c.id);
+ }catch(e){alert(e.message)}
+};
+window.toggleBlockCustomer=async function(){
+ const c=customers.find(x=>x.id===currentCustomerId);
+ if(!confirm(c.blocked?"Unblock customer?":"Block customer?"))return;
+ try{
+  await updateDoc(doc(db,"customers",c.id),{blocked:!c.blocked,updatedAt:serverTimestamp()});
+  await loadDashboard();
+  if($("customerPage").classList.contains("hidden"))openCustomer(c.id);
+  else renderCustomers();
+ }catch(e){alert(e.message)}
+};
+
+// LIVE ENTRY
+window.showLiveEntryForm=function(){
+ $("manualEntryForm").reset();
+ $("entryTime").value=nowLocal();
+ $("liveEntryForm").classList.remove("hidden");
+};
+window.hideLiveEntryForm=function(){$("liveEntryForm").classList.add("hidden")};
+
+$("manualEntryForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const name=$("entryName").value.trim();
+ const phone=$("entryPhone").value.trim();
+ const registration=normalize($("entryRegistration").value);
+ const model=$("entryModel").value.trim();
+ const address=$("entryAddress").value.trim();
+ const work=$("entryWork").value.trim();
+ const type=$("entryType").value;
+ const admission=dateValue($("entryTime").value);
+
+ if(phone&&!validPhone(phone))return message("entryMessage","Enter a valid mobile number or leave it blank.");
+
+ try{
+  const existing=await getDocs(query(collection(db,"liveEntries"),where("registration","==",registration)));
+  const active=existing.docs.find(d=>d.data().status==="in_garage");
+  if(active)return message("entryMessage","This vehicle already has an active garage entry.");
+
+  const matchedVehicle=findCustomerForVehicle(registration);
+  const matchedCustomer=matchedVehicle?.customer||customers.find(c=>phone&&c.phone===phone);
+  const entryName=matchedCustomer?.name||name;
+  const entryPhone=matchedCustomer?.phone||phone;
+  const entryModel=matchedVehicle?.vehicle.model||model;
+  const entryAddress=matchedCustomer?.address||address;
+  await addDoc(collection(db,"liveEntries"),{
+   customerId:matchedCustomer?.id||null,
+   customerName:entryName,
+   customerPhone:entryPhone,
+   customerAddress:entryAddress,
+   registration,model:entryModel,work,
+   entryType:type,
+   entryAt:admission,
+   exitAt:null,
+   status:"in_garage",
+   repairStatus:"waiting",
+   createdAt:serverTimestamp(),
+   updatedAt:serverTimestamp()
+  });
+  $("manualEntryForm").reset();
+  hideLiveEntryForm();
+  message("entryMessage","Entry saved successfully.",true);
+  await loadLiveEntries();
+  await loadHomeCounts();
+ }catch(err){message("entryMessage","Entry save error: "+err.message)}
+});
+
+async function loadLiveEntries(){
+ try{
+  const [snap,billSnap]=await Promise.all([
+   getDocs(collection(db,"liveEntries")),
+   getDocs(collection(db,"bills"))
+  ]);
+  const liveBills=billSnap.docs.map(d=>({id:d.id,...d.data()}));
+  liveEntries=snap.docs.map(d=>{
+   const entry={id:d.id,...d.data()};
+   const matchingBills=liveBills.filter(b=>
+    b.id===entry.billId||b.liveEntryId===entry.id||
+    (entry.status==="in_garage"&&b.status==="in_garage"&&normalize(b.registration)===normalize(entry.registration)&&(!b.customerId||!entry.customerId||b.customerId===entry.customerId))
+   );
+   matchingBills.sort((a,b)=>{
+    const aLinked=a.id===entry.billId||a.liveEntryId===entry.id;
+    const bLinked=b.id===entry.billId||b.liveEntryId===entry.id;
+    if(aLinked!==bLinked)return aLinked?-1:1;
+    const aTime=a.updatedAt?.toMillis?.()||0,bTime=b.updatedAt?.toMillis?.()||0;
+    return bTime-aTime;
+   });
+   const bill=matchingBills[0];
+   return {...entry,linkedBillId:bill?.id||null,billAmount:bill?.total,billNumber:bill?.billNumber,billStatus:bill?.status||null};
+  });
+  bills=liveBills;
+  renderLiveEntries();
+ }catch(e){$("liveList").textContent="Loading error: "+e.message}
+}
+function repairStatusName(status){
+ const labels={waiting:"Waiting for repair",repair_started:"Repair Start",half_repair:"Complete Soon",complete_soon:"Complete Soon",repair_completed:"Complete",complete:"Complete"};
+ return labels[status]||labels.waiting;
+}
+
+let trackingUnsubscribe=null;
+$("trackingForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ if(trackingUnsubscribe){trackingUnsubscribe();trackingUnsubscribe=null}
+ const registration=normalize($("trackingRegistration").value);
+ const phone=$("trackingPhone").value.trim();
+ $("trackingResult").classList.add("hidden");
+ if(!registration)return message("trackingMessage","Enter a valid vehicle number.");
+ if(!validPhone(phone))return message("trackingMessage","Enter the registered 10-digit mobile number.");
+ $("trackingMessage").textContent="Checking live repair status...";
+ const matchingEntries=query(collection(db,"liveEntries"),
+  where("registration","==",registration),where("customerPhone","==",phone));
+ trackingUnsubscribe=onSnapshot(matchingEntries,snapshot=>{
+  if(snapshot.empty){
+   $("trackingResult").classList.add("hidden");
+   return message("trackingMessage","No garage entry found for this vehicle and mobile number.");
+  }
+  const entries=snapshot.docs.map(item=>({id:item.id,...item.data()}));
+  entries.sort((a,b)=>new Date(b.entryAt||b.createdAt?.toDate?.()||0)-new Date(a.entryAt||a.createdAt?.toDate?.()||0));
+  const entry=entries[0];
+  const inGarage=entry.status==="in_garage";
+  $("trackingMessage").textContent="";
+  getDocs(query(collection(db,"customerRequests"),where("registration","==",registration),where("phone","==",phone))).then(rs=>{
+   rs.docs.forEach(d=>{if(!d.data().customerSeen)updateDoc(doc(db,"customerRequests",d.id),{customerSeen:true,status:"seen",updatedAt:serverTimestamp()}).catch(()=>{});});
+  }).catch(()=>{});
+  $("trackingResult").classList.remove("hidden");
+  $("trackingResult").innerHTML=`
+   <h3>${safe(entry.registration||registration)} — ${safe(entry.model||"Vehicle")}</h3>
+   <div><b>Garage status:</b> <span class="repair-status">${!inGarage?"Delivered":entry.repairStatus==="waiting"?"In Customer Hand":"In Garage"}</span></div>
+   <div><b>Repair progress:</b> <span class="repair-status">${safe(repairStatusName(entry.repairStatus))}</span></div>
+   <div><b>Work:</b> ${safe(entry.work||"Not specified")}</div>
+   <div><b>Entry:</b> ${safe(formatDate(entry.entryAt))}</div>
+   ${entry.exitAt?`<div><b>Delivery:</b> ${safe(formatDate(entry.exitAt))}</div>`:""}
+   <p class="muted">This page updates automatically when the garage changes your repair status.</p>`;
+ },error=>{
+  $("trackingResult").classList.add("hidden");
+  message("trackingMessage","Unable to load live status. Please check the tracking access settings or contact the garage.");
+  console.error("Live repair tracking error:",error);
+  trackingUnsubscribe=null;
+ });
+});
+window.updateRepairStatus=async function(id){
+ const entry=liveEntries.find(item=>item.id===id);
+ const select=$("repair-status-"+id);
+ if(!entry||!select)return;
+ const repairStatus=select.value;
+ try{
+  const updates={repairStatus,updatedAt:serverTimestamp()};
+  await updateDoc(doc(db,"liveEntries",id),updates);
+  if(entry.linkedBillId)await updateDoc(doc(db,"bills",entry.linkedBillId),updates);
+  await loadLiveEntries();
+  alert("Repair progress updated: "+repairStatusName(repairStatus));
+ }catch(error){alert("Unable to update repair progress: "+error.message)}
+};
+let selectedLiveEntryId=null,activeLiveBillEntry=null,activeLiveBillDoc=null,liveBillPayments=[];
+function renderLiveEntries(){
+ const search=$("liveSearch").value.toLowerCase().trim();
+ const activeByVehicle=new Map();
+ liveEntries.filter(entry=>entry.status==="in_garage").forEach(entry=>{
+  const key=normalize(entry.registration);
+  const existing=activeByVehicle.get(key);
+  const entryTime=new Date(entry.entryAt||entry.createdAt?.toDate?.()||0).getTime();
+  const existingTime=existing?new Date(existing.entryAt||existing.createdAt?.toDate?.()||0).getTime():0;
+  if(!existing||(entry.linkedBillId&&!existing.linkedBillId)||(Boolean(entry.linkedBillId)===Boolean(existing.linkedBillId)&&entryTime>existingTime))activeByVehicle.set(key,entry);
+ });
+ const list=liveEntries.filter(entry=>entry.status==="in_garage"&&entry.billStatus!=="delivered"&&activeByVehicle.get(normalize(entry.registration))===entry).filter(entry=>
+  [entry.customerName,entry.customerPhone,entry.registration].some(value=>String(value||"").toLowerCase().includes(search))
+ );
+ $("liveList").innerHTML=list.length?`<div class="notebook-wrap"><table class="notebook-table">
+  <thead><tr><th>Customer Name</th><th>Mobile Number</th><th>Vehicle Number</th></tr></thead>
+  <tbody>${list.map(entry=>`
+   <tr class="live-entry-row" role="button" tabindex="0" onclick="openLiveBill('${safe(entry.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLiveBill('${safe(entry.id)}')}">
+    <td><b>${safe(entry.customerName||"Customer")}</b> <span class="tag">${entry.entryType==="online"?"ONLINE":"OFFLINE"}</span></td>
+    <td>${safe(entry.customerPhone||"—")}</td>
+    <td>${safe(formatVehicleNumber(entry.registration)||"—")}</td>
+   </tr>`).join("")}</tbody></table></div>`:"<p>No entries found.</p>";
+}
+window.closeLiveBillView=function(){
+ $("liveBillView").classList.add("hidden");
+ $("liveListView").classList.remove("hidden");
+ activeLiveBillEntry=null;activeLiveBillDoc=null;liveBillPayments=[];
+};
+function liveBillRows(){return [...$("liveBillItemsBody").querySelectorAll("tr")];}
+function updateLiveBillTotals(){
+ let itemsTotal=0;
+ liveBillRows().forEach((row,index)=>{
+  row.querySelector(".item-serial").textContent=index+1;
+  const rate=num(row.querySelector(".item-rate").value),qty=num(row.querySelector(".item-qty").value);
+  const amount=rate*qty;itemsTotal+=amount;
+  row.querySelector(".item-total").textContent=money(amount);
+ });
+ $("liveBillItemsTotal").textContent=money(itemsTotal);
+ $("liveBillGrandTotal").textContent=money(itemsTotal);
+ const totalPaid=liveBillPayments.reduce((s,p)=>s+num(p.amount),0);
+ $("liveBillPaidTotal").textContent=money(totalPaid);
+ $("liveBillBalance").textContent=money(Math.max(0,itemsTotal-totalPaid));
+}
+window.addLiveBillItemRow=function(item={}){
+ const row=document.createElement("tr");
+ row.innerHTML=`<td class="item-serial"></td><td><input class="item-description" placeholder="Item / vigat" value="${safe(item.description||"")}" data-stock-id="${safe(item.stockId||"")}"></td><td><input class="item-rate" type="number" min="0" step="0.01" value="${num(item.rate)}" aria-label="Rate"></td><td><input class="item-qty" type="number" min="0" step="0.01" value="${item.quantity??1}" aria-label="Qty"></td><td class="item-total">₹0</td><td><button type="button" class="red" aria-label="Remove">×</button></td>`;
+ row.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",updateLiveBillTotals));
+ row.querySelector("button").addEventListener("click",()=>{
+  if(liveBillRows().length===1){row.querySelector(".item-description").value="";row.querySelector(".item-rate").value=0;row.querySelector(".item-qty").value=1;row.querySelector(".item-description").dataset.stockId="";}
+  else row.remove();
+  updateLiveBillTotals();
+ });
+ $("liveBillItemsBody").appendChild(row);
+ updateLiveBillTotals();
+};
+window.toggleLiveAddItemPicker=function(force){
+ const el=$("liveAddItemPicker");
+ const show=typeof force==="boolean"?force:el.classList.contains("hidden");
+ el.classList.toggle("hidden",!show);
+ if(show){
+  $("liveAddItemCategory").value="";
+  $("liveAddItemCatalogWrap").classList.add("hidden");
+ }
+};
+window.populateLiveItemCatalog=function(){
+ const cat=$("liveAddItemCategory").value;
+ const wrap=$("liveAddItemCatalogWrap");
+ const sel=$("liveAddItemCatalog");
+ if(!cat){wrap.classList.add("hidden");return;}
+ if(cat==="parts"){
+  $("liveAddItemCatalogLabel").textContent="Parts (Stock List)";
+  sel.innerHTML='<option value="">-- Select Part --</option>'+stockItems.map(s=>`<option value="stock:${safe(s.id)}">${safe(s.name)} (${num(s.quantity)} qty) — ${money(s.rate)}</option>`).join("");
+ }else{
+  $("liveAddItemCatalogLabel").textContent="Charges (Labour & Rate Set)";
+  const chargeOpts=[
+   ...labourItems.map(l=>`<option value="labour:${safe(l.id)}">${safe(l.name)} (Labour) — ${money(l.rate)}</option>`),
+   ...rateItems.map(r=>`<option value="rate:${safe(r.id)}">${safe(r.name)} (Rate Set) — ${money(r.amount)}</option>`)
+  ];
+  sel.innerHTML='<option value="">-- Select Charge --</option>'+chargeOpts.join("");
+ }
+ wrap.classList.remove("hidden");
+};
+window.selectLiveCatalogItem=function(){
+ const val=$("liveAddItemCatalog").value;
+ if(!val)return;
+ const [kind,id]=val.split(":");
+ let name="",rate=0,stockId="";
+ if(kind==="stock"){
+  const s=stockItems.find(x=>x.id===id);
+  if(s){name=s.name;rate=num(s.rate);stockId=s.id;}
+ }else if(kind==="labour"){
+  const l=labourItems.find(x=>x.id===id);
+  if(l){name=l.name;rate=num(l.rate);}
+ }else if(kind==="rate"){
+  const r=rateItems.find(x=>x.id===id);
+  if(r){name=r.name;rate=num(r.amount);}
+ }
+ if(!name)return;
+ const rows=liveBillRows();
+ const emptyRow=rows.find(r=>!r.querySelector(".item-description").value.trim()&&num(r.querySelector(".item-rate").value)===0);
+ if(emptyRow){
+  emptyRow.querySelector(".item-description").value=name;
+  emptyRow.querySelector(".item-description").dataset.stockId=stockId;
+  emptyRow.querySelector(".item-rate").value=rate;
+  emptyRow.querySelector(".item-qty").value=1;
+  updateLiveBillTotals();
+ }else{
+  addLiveBillItemRow({description:name,rate,quantity:1,stockId});
+ }
+ toggleLiveAddItemPicker(false);
+};
+window.toggleLivePaymentPanel=function(){
+ $("livePaymentPanel").classList.toggle("hidden");
+};
+window.addLivePaymentEntry=function(){
+ const amt=num($("livePayAmount").value);
+ if(amt<=0)return alert("Valid payment amount enter karein.");
+ const mode=$("livePayMode").value;
+ const type=$("livePayType").value;
+ const pDate=dateValue($("livePayDate").value)||new Date().toISOString();
+ liveBillPayments.push({amount:amt,method:`${mode} - ${type}`,date:pDate});
+ $("livePayAmount").value=0;
+ $("livePayDate").value=nowLocal();
+ renderLiveBillPayments();
+ updateLiveBillTotals();
+};
+window.toggleLiveDatePanel=function(){
+ $("liveDatePanel").classList.toggle("hidden");
+};
+window.notifyCustomerDueDate=function(){
+ if(!activeLiveBillEntry)return;
+ const dueDate=$("livePaymentDueDate").value;
+ if(!dueDate)return alert("Pehle customer ki due date select karein.");
+ const phone=String(activeLiveBillEntry.customerPhone||"").replace(/\D/g,"");
+ const balText=$("liveBillBalance").textContent;
+ const msg=`Namaste ${activeLiveBillEntry.customerName||"Customer"}, Kuldevi Auto me aapke vehicle ${formatVehicleNumber(activeLiveBillEntry.registration)} ka baki payment ${balText} ke liye ${dueDate} ki date set hui hai. Dhanyavaad.`;
+ $("liveDueDateInfo").textContent=`Admin aur Customer (${dueDate}) ke liye reminder set ho gaya hai.`;
+ $("liveDueDateInfo").className="success";
+ if(validPhone(phone)){
+  window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`,"_blank");
+ }else{
+  alert("Reminder date save ho gayi hai. Customer ka valid 10-digit WhatsApp number nahi mila.");
+ }
+};
+function garageInfoLinesHtml(g){
+ const lines=[];
+ if(g.name)lines.push(`<b>${safe(g.name)}</b>`);
+ if(g.phone)lines.push(`Mo: ${safe(g.phone)}`);
+ if(g.address)lines.push(`Add: ${safe(g.address)}`);
+ if(g.pan)lines.push(`PAN: ${safe(g.pan)}`);
+ if(g.shopLicence)lines.push(`Shop Licence: ${safe(g.shopLicence)}`);
+ if(g.associationNumber)lines.push(`Association No: ${safe(g.associationNumber)}`);
+ return lines.join(" | ");
+}
+function renderLiveBillHeader(entry,billDoc){
+ const deliveredText=entry.exitAt||billDoc?.deliveryAt?formatDate(entry.exitAt||billDoc?.deliveryAt):"";
+ const statusVal=entry.repairStatus||billDoc?.repairStatus||"waiting";
+ const g=garageSettings;
+ const gInfo=garageInfoLinesHtml(g);
+ $("liveBillHeader").innerHTML=`
+  ${gInfo?`<div class="muted" style="font-size:12px;margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:6px">${gInfo}</div>`:""}
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+   <div style="flex:1;min-width:190px">
+    <div style="font-size:17px;font-weight:bold;color:var(--yellow);margin-bottom:4px">${safe(entry.customerName||"Customer")}</div>
+    <div><b>MO:-</b> ${safe(entry.customerPhone||"—")}</div>
+    <div><b>V NO:-</b> ${safe(formatVehicleNumber(entry.registration)||"—")}${entry.model?` (${safe(entry.model)})`:""}</div>
+    <div><b>A DATE:-</b> ${safe(formatDate(entry.entryAt))}</div>
+    <div><b>D DATE:-</b> <span id="liveBillDeliveredAt">${safe(deliveredText)}</span></div>
+   </div>
+   <div style="text-align:right;min-width:135px">
+    <div style="border:2px solid var(--yellow);border-radius:8px;padding:6px 10px;font-weight:bold;color:var(--yellow);margin-bottom:8px;text-align:center">
+     ${g.logo?`<img src="${g.logo}" alt="Logo" style="max-height:38px;max-width:110px;object-fit:contain;display:block;margin:0 auto 4px;border-radius:4px">`:""}
+     ${safe(g.name||"Kuldevi Auto")}
+    </div>
+    <label for="liveBillRepairStatus" style="display:block;font-size:12px;margin-bottom:3px;text-align:left">Status</label>
+    <select id="liveBillRepairStatus" class="repair-status-select" style="width:100%;min-width:140px;margin:0" onchange="updateLiveBillStatus()">
+     <option value="waiting" ${statusVal==="waiting"?"selected":""}>0. Waiting</option>
+     <option value="repair_started" ${statusVal==="repair_started"?"selected":""}>1. Repair Start</option>
+     <option value="half_repair" ${statusVal==="half_repair"?"selected":""}>2. Complete Soon</option>
+     <option value="repair_completed" ${statusVal==="repair_completed"?"selected":""}>3. Complete</option>
+    </select>
+   </div>
+  </div>`;
+}
+function renderLiveBillPayments(){
+ $("liveBillPaymentHistory").innerHTML=liveBillPayments.length?`<div class="notebook-wrap" style="margin-bottom:10px"><table class="notebook-table">
+  <thead><tr><th>No.</th><th>Date &amp; Time</th><th>Mode / Type</th><th>Amount</th></tr></thead>
+  <tbody>${liveBillPayments.map((p,i)=>`<tr><td>${i+1}</td><td>${safe(formatDate(p.date))}</td><td>${safe(p.method||"Offline")}</td><td>${money(p.amount)}</td></tr>`).join("")}</tbody>
+ </table></div>`:'<p class="muted">No payments added yet.</p>';
+}
+window.openLiveBill=async function(id){
+ const entry=liveEntries.find(x=>x.id===id);
+ if(!entry)return alert("Live entry not found.");
+ try{
+  const [ss,ls,rs]=await Promise.all([getDocs(collection(db,"stock")),getDocs(collection(db,"labour")),getDocs(collection(db,"rates"))]);
+  stockItems=ss.docs.map(d=>({id:d.id,...d.data()}));
+  labourItems=ls.docs.map(d=>({id:d.id,...d.data()}));
+  rateItems=rs.docs.map(d=>({id:d.id,...d.data()}));
+ }catch(e){}
+ activeLiveBillEntry=entry;
+ activeLiveBillDoc=entry.linkedBillId?(bills.find(b=>b.id===entry.linkedBillId)||null):null;
+ if(entry.linkedBillId&&!activeLiveBillDoc){
+  try{const s=await getDoc(doc(db,"bills",entry.linkedBillId));if(s.exists())activeLiveBillDoc={id:s.id,...s.data()};}catch(e){}
+ }
+ liveBillPayments=[...(activeLiveBillDoc?.payments||[])];
+ renderLiveBillHeader(entry,activeLiveBillDoc);
+ $("liveBillItemsBody").innerHTML="";
+ const existingItems=activeLiveBillDoc?.items?.length?activeLiveBillDoc.items:(entry.work?[{description:entry.work,rate:0,quantity:1}]:[{}]);
+ existingItems.forEach(item=>addLiveBillItemRow(item));
+ renderLiveBillPayments();
+ $("livePayAmount").value=0;
+ $("livePayDate").value=nowLocal();
+ $("livePaymentDueDate").value=activeLiveBillDoc?.paymentDueDate||"";
+ $("liveDueDateInfo").textContent=activeLiveBillDoc?.paymentDueDate?`Due Date set: ${activeLiveBillDoc.paymentDueDate}`:"";
+ $("liveAddItemPicker").classList.add("hidden");
+ $("livePaymentPanel").classList.add("hidden");
+ $("liveDatePanel").classList.add("hidden");
+ $("liveBillStatusMsg").textContent="";
+ $("liveBillSaveMsg").textContent="";
+ const statusVal=$("liveBillRepairStatus").value;
+ const saveBtn=$("liveSaveBillBtn");
+ const isCompleted=statusVal==="repair_completed";
+ saveBtn.disabled=!isCompleted;
+ saveBtn.classList.toggle("green",isCompleted);
+ saveBtn.classList.toggle("dark",!isCompleted);
+ const deliverBtn=$("liveDeliverBtn");
+ deliverBtn.disabled=true;
+ deliverBtn.classList.add("dark");
+ deliverBtn.classList.remove("green");
+ updateLiveBillTotals();
+ $("liveListView").classList.add("hidden");
+ $("liveBillView").classList.remove("hidden");
+};
+window.updateLiveBillStatus=async function(){
+ if(!activeLiveBillEntry)return;
+ const repairStatus=$("liveBillRepairStatus").value;
+ try{
+  const updates={repairStatus,updatedAt:serverTimestamp()};
+  await updateDoc(doc(db,"liveEntries",activeLiveBillEntry.id),updates);
+  activeLiveBillEntry.repairStatus=repairStatus;
+  const billId=activeLiveBillDoc?.id||activeLiveBillEntry.linkedBillId;
+  if(billId)await updateDoc(doc(db,"bills",billId),updates);
+  const saveBtn=$("liveSaveBillBtn");
+  const isCompleted=repairStatus==="repair_completed";
+  saveBtn.disabled=!isCompleted;
+  saveBtn.classList.toggle("green",isCompleted);
+  saveBtn.classList.toggle("dark",!isCompleted);
+  if(!isCompleted){
+   const deliverBtn=$("liveDeliverBtn");
+   deliverBtn.disabled=true;
+   deliverBtn.classList.add("dark");
+   deliverBtn.classList.remove("green");
+  }
+  message("liveBillStatusMsg","Status updated: "+repairStatusName(repairStatus)+(isCompleted?" — Ab Save button active ho gaya hai.":""),true);
+ }catch(e){message("liveBillStatusMsg","Status update error: "+e.message)}
+};
+window.saveLiveVehicleBill=async function(){
+ if(!activeLiveBillEntry)return;
+ const entry=activeLiveBillEntry;
+ const items=liveBillRows().map(row=>({
+  stockId:row.querySelector(".item-description").dataset.stockId||null,
+  labourId:null,
+  description:row.querySelector(".item-description").value.trim(),
+  rate:num(row.querySelector(".item-rate").value),
+  quantity:num(row.querySelector(".item-qty").value),
+  total:num(row.querySelector(".item-rate").value)*num(row.querySelector(".item-qty").value)
+ })).filter(item=>item.description);
+ if(!items.length)return message("liveBillSaveMsg","Kam se kam ek item enter karein.");
+ const parts=items.reduce((s,i)=>s+i.total,0),labour=0,discount=0;
+ const total=Math.max(0,parts);
+ if(num($("livePayAmount").value)>0)addLivePaymentEntry();
+ const payments=[...liveBillPayments];
+ const paid=payments.reduce((s,p)=>s+num(p.amount),0);
+ if(paid>total)return message("liveBillSaveMsg","Payment total bill se zyada nahi ho sakti.");
+ const repairStatus=$("liveBillRepairStatus").value;
+ const paymentDueDate=$("livePaymentDueDate").value||null;
+ const work=items.map(i=>i.description).join("; ");
+ const admission=entry.entryAt||new Date().toISOString();
+ try{
+  let billId=activeLiveBillDoc?.id||entry.linkedBillId||null;
+  let billNumber=activeLiveBillDoc?.billNumber||"";
+  if(billId){
+   await updateDoc(doc(db,"bills",billId),{
+    billNumber,customerName:entry.customerName,customerPhone:entry.customerPhone||"",
+    items,parts,labour,discount,total,paid,balance:total-paid,paymentDueDate,
+    workDescription:work,repairStatus,payments,updatedAt:serverTimestamp()
+   });
+   activeLiveBillDoc={...activeLiveBillDoc,id:billId,billNumber,items,parts,labour,discount,total,paid,balance:total-paid,paymentDueDate,workDescription:work,repairStatus,payments};
+  }else{
+   const dStr=admission.slice(0,10).split("-");
+   const dm=dStr.length===3?dStr[2]+"/"+dStr[1]:new Date().toLocaleDateString("en-GB").slice(0,5);
+   billNumber=formatVehicleNumber(entry.registration)+"-"+dm;
+   const newBill={
+    billNumber,
+    customerId:entry.customerId||null,customerName:entry.customerName||"",customerPhone:entry.customerPhone||"",customerAddress:entry.customerAddress||"",
+    vehicleId:null,liveEntryId:entry.id,registration:normalize(entry.registration),model:entry.model||"",
+    workDescription:work,items,parts,labour,discount,total,paid,balance:total-paid,paymentDueDate,
+    admissionAt:admission,deliveryAt:null,status:"in_garage",repairStatus,
+    payments,visits:[{entryAt:admission,exitAt:null,reason:"Live entry"}],
+    createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+   };
+   const ref=await addDoc(collection(db,"bills"),newBill);
+   billId=ref.id;
+   activeLiveBillDoc={id:billId,...newBill};
+  }
+  await updateDoc(doc(db,"liveEntries",entry.id),{
+   billId,billAmount:total,billNumber,repairStatus,paymentDueDate,updatedAt:serverTimestamp()
+  });
+  if(paymentDueDate&&(total-paid)>0){
+   await addDoc(collection(db,"customerRequests"),{
+    type:"payment",requestType:"payment",purpose:"payment_due_date",
+    customerId:entry.customerId||null,customerName:entry.customerName||"",phone:entry.customerPhone||"",
+    registration:normalize(entry.registration),model:entry.model||"",
+    dueDate:paymentDueDate,balance:total-paid,billId,
+    message:`Payment due on ${paymentDueDate} for ${formatVehicleNumber(entry.registration)}: ${money(total-paid)}`,
+    status:"pending",createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+   });
+  }
+  activeLiveBillEntry.linkedBillId=billId;
+  activeLiveBillEntry.billId=billId;
+  activeLiveBillEntry.billNumber=billNumber;
+  activeLiveBillEntry.repairStatus=repairStatus;
+  renderLiveBillPayments();
+  updateLiveBillTotals();
+  message("liveBillSaveMsg","Bill saved: "+billNumber+" — Ab Delivery button active ho gaya hai.",true);
+  const deliverBtn=$("liveDeliverBtn");
+  deliverBtn.disabled=false;
+  deliverBtn.classList.remove("dark");
+  deliverBtn.classList.add("green");
+ }catch(e){message("liveBillSaveMsg","Bill save error: "+e.message)}
+};
+window.deliverLiveVehicle=async function(){
+ if(!activeLiveBillEntry||!activeLiveBillDoc)return;
+ if(!confirm("Mark this vehicle as delivered?"))return;
+ const exitAt=new Date().toISOString();
+ const deliveredBillId=activeLiveBillDoc.id;
+ try{
+  const visits=[...(activeLiveBillDoc.visits||[])];
+  if(visits.length)visits[visits.length-1]={...visits[visits.length-1],exitAt};
+  else visits.push({entryAt:activeLiveBillEntry.entryAt||null,exitAt,reason:"Delivered"});
+  await updateDoc(doc(db,"bills",deliveredBillId),{
+   deliveryAt:exitAt,status:"delivered",visits,updatedAt:serverTimestamp()
+  });
+  const regKey=normalize(activeLiveBillEntry.registration);
+  const matchingActiveEntries=liveEntries.filter(item=>item.id===activeLiveBillEntry.id||(item.status==="in_garage"&&normalize(item.registration)===regKey));
+  await Promise.all(matchingActiveEntries.map(item=>updateDoc(doc(db,"liveEntries",item.id),{
+   exitAt,status:"delivered",billId:deliveredBillId,billAmount:activeLiveBillDoc.total??0,billNumber:activeLiveBillDoc.billNumber||"",updatedAt:serverTimestamp()
+  })));
+  activeLiveBillEntry.exitAt=exitAt;
+  activeLiveBillEntry.status="delivered";
+  renderLiveBillHeader(activeLiveBillEntry,activeLiveBillDoc);
+  await loadLiveEntries();
+  await loadBills();
+  await loadHomeCounts();
+  alert("Vehicle delivered! Bill aur details Business section me transfer ho gayi hain.");
+  closeLiveBillView();
+  openPage("businessPage");
+ }catch(e){alert("Delivery error: "+e.message)}
+};
+$("liveSearch").addEventListener("input",renderLiveEntries);
+
+window.markLiveExit=async function(id){
+ const x=liveEntries.find(v=>v.id===id);
+ if(!x||!confirm("Mark this vehicle as delivered?"))return;
+ try{
+  const exitAt=new Date().toISOString();
+  await updateDoc(doc(db,"liveEntries",id),{
+   exitAt,status:"delivered",updatedAt:serverTimestamp()
+  });
+  if(x.linkedBillId)await updateDoc(doc(db,"bills",x.linkedBillId),{
+   deliveryAt:exitAt,status:"delivered",updatedAt:serverTimestamp()
+  });
+  await loadLiveEntries();
+  await loadHomeCounts();
+ }catch(e){alert(e.message)}
+};
+window.linkLiveCustomer=async function(id){
+ const x=liveEntries.find(v=>v.id===id);
+ if(!x)return;
+ const matches=customers.filter(c=>
+  (x.customerPhone&&c.phone===x.customerPhone)||
+  c.name.toLowerCase()===x.customerName.toLowerCase()
+ );
+ let customer=matches[0];
+ if(!customer){
+  const create=confirm("No matching customer found. Create a customer record using this entry?");
+  if(!create)return;
+  const phone=x.customerPhone||prompt("Enter customer's 10-digit mobile number:");
+  if(!validPhone(phone))return alert("Valid mobile number required.");
+  try{
+   const ref=await addDoc(collection(db,"customers"),{
+    name:x.customerName,phone,blocked:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+   });
+   const vr=await addDoc(collection(db,"vehicles"),{
+    customerId:ref.id,customerName:x.customerName,customerPhone:phone,
+    registration:x.registration,model:x.model,status:"registered",
+    createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+   });
+   customer={id:ref.id,name:x.customerName,phone};
+   await updateDoc(doc(db,"liveEntries",id),{customerId:ref.id,updatedAt:serverTimestamp()});
+   await loadDashboard();
+   await loadLiveEntries();
+   alert("Customer and vehicle linked.");
+   return;
+  }catch(e){alert(e.message);return}
+ }
+ try{
+  await updateDoc(doc(db,"liveEntries",id),{customerId:customer.id,updatedAt:serverTimestamp()});
+  await loadLiveEntries();
+ }catch(e){alert(e.message)}
+};
+
+// BILL CUSTOMER / VEHICLE
+let selectedBillRepairStatus="repair_started",lastSavedBillId=null,lastSavedLiveEntryId=null;
+function renderBillRepairButtons(){
+ document.querySelectorAll(".bill-repair-btn").forEach(btn=>{
+  const active=btn.dataset.status===selectedBillRepairStatus;
+  btn.classList.toggle("green",active);
+  btn.classList.toggle("dark",!active);
+ });
+}
+window.setBillRepairStatus=async function(status){
+ selectedBillRepairStatus=status;
+ renderBillRepairButtons();
+ try{
+  const updates={repairStatus:status,updatedAt:serverTimestamp()};
+  if(currentLiveBillEntry)await updateDoc(doc(db,"liveEntries",currentLiveBillEntry.id),updates);
+  if(lastSavedLiveEntryId&&lastSavedLiveEntryId!==currentLiveBillEntry?.id)await updateDoc(doc(db,"liveEntries",lastSavedLiveEntryId),updates);
+  if(lastSavedBillId)await updateDoc(doc(db,"bills",lastSavedBillId),updates);
+ }catch(e){console.error("Repair status update error:",e)}
+};
+$("billVehicleNumber").addEventListener("input",()=>{$("billVehicleNumber").value=formatVehicleNumber($("billVehicleNumber").value)});
+$("billCustomer").addEventListener("change",()=>{
+ const id=$("billCustomer").value;
+ if(currentLiveBillEntry&&id==="live-customer:"+currentLiveBillEntry.id){
+  const entry=currentLiveBillEntry;
+  $("billCustomerName").value=entry.customerName||"";
+  $("billCustomerPhone").value=entry.customerPhone||"";
+  $("billVehicleNumber").value=formatVehicleNumber(entry.registration||"");
+  $("billVehicle").innerHTML=`<option value="live-vehicle:${safe(entry.id)}">${safe(entry.registration)} - ${safe(entry.model||"Live vehicle")}</option>`;
+  return;
+ }
+ const selectedCustomer=customers.find(customer=>customer.id===id);
+ $("billCustomerName").value=selectedCustomer?.name||"";
+ $("billCustomerPhone").value=selectedCustomer?.phone||"";
+ const customerVehicles=vehicles.filter(v=>v.customerId===id);
+ $("billVehicle").innerHTML='<option value="">Select vehicle</option>'+
+ customerVehicles.map(v=>
+ `<option value="${safe(v.id)}">${safe(v.registration)} - ${safe(v.model)}</option>`
+ ).join("");
+ $("billVehicleNumber").value=customerVehicles[0]?formatVehicleNumber(customerVehicles[0].registration):"";
+});
+$("billVehicle").addEventListener("change",()=>{
+ const v=vehicles.find(x=>x.id===$("billVehicle").value);
+ if(v)$("billVehicleNumber").value=formatVehicleNumber(v.registration);
+});
+function billItemRows(){return [...$("billItemsBody").querySelectorAll("tr")];}
+function updateBillItemTotals(){
+ let total=0;
+ billItemRows().forEach((row,index)=>{
+  row.querySelector(".item-serial").textContent=index+1;
+  const rate=num(row.querySelector(".item-rate").value),qty=num(row.querySelector(".item-qty").value);
+  const amount=rate*qty;total+=amount;
+  row.querySelector(".item-total").textContent=money(amount);
+ });
+ $("billItemsTotal").textContent=money(total);
+ return total;
+}
+function billCatalogOptions(item={},kind=""){
+ const selected=item.stockId?`stock:${item.stockId}`:item.labourId?`labour:${item.labourId}`:"";
+ if(!kind)return '<option value="">Choose Parts or Labour first</option>';
+ if(kind==="stock")return `<option value="">Choose part</option>${stockItems.map(stock=>`<option value="stock:${safe(stock.id)}" ${selected===`stock:${stock.id}`?"selected":""}>${safe(stock.name)} (${num(stock.quantity)} available) — ${money(stock.rate)}</option>`).join("")}`;
+ return `<option value="">Choose labour</option>${labourItems.map(labour=>`<option value="labour:${safe(labour.id)}" ${selected===`labour:${labour.id}`?"selected":""}>${safe(labour.name)} — ${money(labour.rate)}</option>`).join("")}`;
+}
+window.addBillItemRow=function(description=""){
+ const row=document.createElement("tr");
+ row.innerHTML=`<td class="item-serial"></td><td><select class="item-type" aria-label="Item category"><option value="">Select category</option><option value="stock">Parts</option><option value="labour">Labour</option></select><select class="item-catalog" aria-label="Part or labour item">${billCatalogOptions()}</select></td><td><input class="item-description" placeholder="Work / part details" value="${safe(description)}"></td><td><input class="item-rate" type="number" min="0" step="0.01" value="0" aria-label="Rate"></td><td><input class="item-qty" type="number" min="0" step="0.01" value="1" aria-label="Quantity"></td><td class="item-total">₹0</td><td><button type="button" class="red" aria-label="Remove item">×</button></td>`;
+ row.querySelectorAll("input").forEach(input=>input.addEventListener("input",updateBillItemTotals));
+ row.querySelector(".item-type").addEventListener("change",event=>{
+  const catalog=row.querySelector(".item-catalog");
+  catalog.innerHTML=billCatalogOptions({},event.target.value);
+  catalog.focus();
+  try{if(typeof catalog.showPicker==="function")catalog.showPicker();else catalog.click()}catch(error){catalog.click()}
+ });
+ row.querySelector(".item-catalog").addEventListener("change",event=>{
+  const [kind,id]=event.target.value.split(":");
+  const item=kind==="stock"?stockItems.find(x=>x.id===id):kind==="labour"?labourItems.find(x=>x.id===id):null;
+  if(item){row.querySelector(".item-description").value=item.name;row.querySelector(".item-rate").value=num(item.rate)}
+ });
+ row.querySelector("button").addEventListener("click",()=>{
+  if(billItemRows().length===1){row.querySelector(".item-description").value="";row.querySelector(".item-rate").value=0;row.querySelector(".item-qty").value=1;}
+  else row.remove();
+  updateBillItemTotals();
+ });
+ $("billItemsBody").appendChild(row);updateBillItemTotals();
+};
+function resetBillItems(description=""){
+ $("billItemsBody").innerHTML="";
+ addBillItemRow(description);
+}
+resetBillItems();
+window.startBillFromLive=async function(id){
+ const entry=liveEntries.find(x=>x.id===id);
+ if(!entry)return alert("Live entry not found.");
+ try{
+  const [stockSnap,labourSnap]=await Promise.all([getDocs(collection(db,"stock")),getDocs(collection(db,"labour"))]);
+  stockItems=stockSnap.docs.map(d=>({id:d.id,...d.data()}));labourItems=labourSnap.docs.map(d=>({id:d.id,...d.data()}));
+ }catch(e){return alert("Unable to load bill items: "+e.message)}
+ currentLiveBillEntry=entry;
+ fillCustomerSelects();
+ const linkedCustomer=customers.find(customer=>customer.id===entry.customerId);
+ const customerOption=linkedCustomer
+  ?[...$("billCustomer").options].find(option=>option.value===linkedCustomer.id)
+  :new Option(`${entry.customerName} - ${entry.customerPhone||"Live customer"}`,"live-customer:"+entry.id);
+ if(!linkedCustomer)$("billCustomer").add(customerOption);
+ $("billCustomer").value=customerOption.value;
+ $("billCustomer").dispatchEvent(new Event("change"));
+ if(linkedCustomer){
+  const linkedVehicle=vehicles.find(vehicle=>vehicle.customerId===linkedCustomer.id&&normalize(vehicle.registration)===normalize(entry.registration));
+  if(linkedVehicle)$ ("billVehicle").value=linkedVehicle.id;
+ }
+ $("billCustomerPhone").value=entry.customerPhone||linkedCustomer?.phone||"";
+ $("billVehicleNumber").value=formatVehicleNumber(entry.registration||"");
+ selectedBillRepairStatus=entry.repairStatus&&entry.repairStatus!=="waiting"?entry.repairStatus:"repair_started";
+ renderBillRepairButtons();
+ lastSavedBillId=null;lastSavedLiveEntryId=null;
+ $("billDeliverySection").classList.add("hidden");
+ $("createBillMessage").textContent="";
+ resetBillItems(entry.work||"");
+ $("billAdmission").value=entry.entryAt?nowLocalFromDate(entry.entryAt):nowLocal();
+ $("billDelivery").value="";
+ openPage("createBillPage");
+};
+function nowLocalFromDate(value){
+ const date=new Date(value);
+ return isNaN(date.getTime())?nowLocal():new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+window.showCreateBill=async function(){
+ try{
+  const [stockSnap,labourSnap]=await Promise.all([getDocs(collection(db,"stock")),getDocs(collection(db,"labour"))]);
+  stockItems=stockSnap.docs.map(d=>({id:d.id,...d.data()}));labourItems=labourSnap.docs.map(d=>({id:d.id,...d.data()}));
+ }catch(e){return alert("Unable to load bill items: "+e.message)}
+ currentLiveBillEntry=null;
+ lastSavedBillId=null;lastSavedLiveEntryId=null;
+ selectedBillRepairStatus="repair_started";renderBillRepairButtons();
+ $("billCustomerName").value="";$("billCustomerPhone").value="";$("billVehicleNumber").value="";
+ $("billDeliverySection").classList.add("hidden");$("createBillMessage").textContent="";
+ fillCustomerSelects();resetBillItems();$("billAdmission").value=nowLocal();openPage("createBillPage");
+};
+
+// CREATE BILL
+$("createBillForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const liveEntry=currentLiveBillEntry;
+ const linkedLiveCustomer=liveEntry&&customers.find(x=>x.id===liveEntry.customerId);
+ const c=liveEntry?(linkedLiveCustomer?{
+  ...linkedLiveCustomer,id:linkedLiveCustomer.id
+ }:{
+  id:null,name:liveEntry.customerName,phone:liveEntry.customerPhone||"",address:liveEntry.customerAddress||""
+ }):customers.find(x=>x.id===$("billCustomer").value);
+ const v=liveEntry?(vehicles.find(x=>x.customerId===linkedLiveCustomer?.id&&normalize(x.registration)===normalize(liveEntry.registration))||{
+  id:null,registration:liveEntry.registration,model:liveEntry.model||""
+ }):vehicles.find(x=>x.id===$("billVehicle").value);
+ if(!c||!v)return message("createBillMessage","Select customer and vehicle.");
+ try{
+  const [liveSnap,billSnap]=await Promise.all([
+   getDocs(collection(db,"liveEntries")),
+   getDocs(collection(db,"bills"))
+  ]);
+  const currentEntries=liveSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const currentBills=billSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const activeEntry=currentEntries.find(entry=>entry.status==="in_garage"&&normalize(entry.registration)===normalize(v.registration));
+  const matchingActiveBills=currentBills.filter(bill=>
+   (activeEntry&&(bill.id===activeEntry.billId||bill.liveEntryId===activeEntry.id||
+    (normalize(bill.registration)===normalize(v.registration)&&(!bill.customerId||bill.customerId===c.id))))||
+   (!activeEntry&&bill.status==="in_garage"&&normalize(bill.registration)===normalize(v.registration)&&(!bill.customerId||bill.customerId===c.id))
+  );
+  matchingActiveBills.sort((a,b)=>{
+   const aLinked=activeEntry&&(a.id===activeEntry.billId||a.liveEntryId===activeEntry.id);
+   const bLinked=activeEntry&&(b.id===activeEntry.billId||b.liveEntryId===activeEntry.id);
+   if(aLinked!==bLinked)return aLinked?-1:1;
+   return (b.updatedAt?.toMillis?.()||0)-(a.updatedAt?.toMillis?.()||0);
+  });
+  const activeBill=matchingActiveBills[0];
+  if(activeBill){
+   bills=currentBills;
+   currentLiveBillEntry=null;
+   alert("This vehicle already has an active bill. Opening it for update instead of creating a new bill.");
+   editBill(activeBill.id);
+   return;
+  }
+ }catch(error){
+  return message("createBillMessage","Unable to check existing garage bills: "+error.message);
+ }
+ const items=billItemRows().map(row=>{
+  const [kind,id]=row.querySelector(".item-catalog").value.split(":");
+  return {
+  stockId:kind==="stock"?id:null,
+  labourId:kind==="labour"?id:null,
+  description:row.querySelector(".item-description").value.trim(),
+  rate:num(row.querySelector(".item-rate").value),
+  quantity:num(row.querySelector(".item-qty").value),
+  total:num(row.querySelector(".item-rate").value)*num(row.querySelector(".item-qty").value)
+  };
+ }).filter(item=>item.description);
+ if(!items.length)return message("createBillMessage","Enter at least one bill item.");
+ const billCustomerName=$("billCustomerName").value.trim();
+ if(!billCustomerName)return message("createBillMessage","Enter the customer name for this bill.");
+ const billCustomerPhone=$("billCustomerPhone").value.trim()||c.phone||"";
+ const billReg=normalize($("billVehicleNumber").value)||v.registration;
+ const work=items.map(item=>item.description).join("; ");
+ const parts=items.reduce((sum,item)=>sum+item.total,0),labour=0;
+ const discount=num($("billDiscount").value),paid=num($("billPaid").value);
+ const total=Math.max(0,parts+labour-discount);
+ if(paid>total)return message("createBillMessage","Payment exceeds total.");
+ try{
+  const admissionInput=$("billAdmission").value;
+  const admission=dateValue(admissionInput);
+  const delivery=dateValue($("billDelivery").value);
+  const admissionDate=admissionInput?admissionInput.slice(0,10).split("-"):[];
+  const dateMonth=admissionDate.length===3?admissionDate[2]+"/"+admissionDate[1]:new Date().toLocaleDateString("en-GB").slice(0,5);
+  const base=formatVehicleNumber(billReg)+"-"+dateMonth;
+  const billRef=doc(collection(db,"bills"));
+  const billData={
+   billNumber:base,baseNumber:base,revision:0,
+   customerId:c.id,customerName:billCustomerName,customerPhone:billCustomerPhone,customerAddress:c.address||"",
+   vehicleId:v.id,liveEntryId:liveEntry?.id||null,registration:billReg,model:v.model,
+   workDescription:work,items,parts,labour,discount,total,paid,balance:total-paid,
+   admissionAt:admission,deliveryAt:delivery,
+   status:delivery?"delivered":"in_garage",
+   repairStatus:selectedBillRepairStatus,
+   payments:paid?[{amount:paid,method:"Admin recorded payment",date:new Date().toISOString()}]:[],
+   visits:[{entryAt:admission,exitAt:delivery,reason:"Initial visit"}],
+   history:[{revision:0,description:work,parts,labour,discount,total,date:new Date().toISOString()}],
+   createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+  };
+  const stockUsage=new Map();
+  items.forEach(item=>{if(item.stockId)stockUsage.set(item.stockId,(stockUsage.get(item.stockId)||0)+item.quantity)});
+  await runTransaction(db,async transaction=>{
+   const stockRefs=[...stockUsage.keys()].map(id=>doc(db,"stock",id));
+   const stockSnaps=await Promise.all(stockRefs.map(ref=>transaction.get(ref)));
+   stockSnaps.forEach((snap,index)=>{
+    const used=stockUsage.get(snap.id);
+    if(!snap.exists())throw new Error("Selected stock item no longer exists.");
+    const available=num(snap.data().quantity);
+    if(used>available)throw new Error(`${snap.data().name}: only ${available} available.`);
+   });
+   transaction.set(billRef,billData);
+   stockSnaps.forEach(snap=>transaction.update(snap.ref,{quantity:num(snap.data().quantity)-stockUsage.get(snap.id),updatedAt:serverTimestamp()}));
+  });
+  const savedBill={id:billRef.id};
+  if(liveEntry){
+   const liveUpdates={billId:savedBill.id,billAmount:total,billNumber:base,repairStatus:selectedBillRepairStatus,updatedAt:serverTimestamp()};
+   if(delivery){liveUpdates.exitAt=delivery;liveUpdates.status="delivered"}
+   await updateDoc(doc(db,"liveEntries",liveEntry.id),liveUpdates);
+  }
+  lastSavedBillId=savedBill.id;
+  lastSavedLiveEntryId=liveEntry?.id||null;
+  currentLiveBillEntry=null;
+  await loadBills();
+  await loadHomeCounts();
+  message("createBillMessage","Bill saved: "+base+" — Ab niche Delivery option open ho gaya hai.",true);
+  $("billDelivery").value=nowLocal();
+  $("billDeliverySection").classList.remove("hidden");
+  $("billDeliverySection").scrollIntoView({behavior:"smooth",block:"nearest"});
+ }catch(e){message("createBillMessage",e.message)}
+});
+
+window.confirmBillDelivery=async function(){
+ if(!lastSavedBillId)return;
+ const delivery=dateValue($("billDelivery").value)||new Date().toISOString();
+ try{
+  const billSnap=await getDoc(doc(db,"bills",lastSavedBillId));
+  const billData=billSnap.exists()?billSnap.data():{};
+  const visits=[...(billData.visits||[])];
+  if(visits.length)visits[visits.length-1]={...visits[visits.length-1],exitAt:delivery};
+  else visits.push({entryAt:billData.admissionAt||null,exitAt:delivery,reason:"Delivered"});
+  await updateDoc(doc(db,"bills",lastSavedBillId),{
+   deliveryAt:delivery,status:"delivered",visits,updatedAt:serverTimestamp()
+  });
+  if(lastSavedLiveEntryId){
+   await updateDoc(doc(db,"liveEntries",lastSavedLiveEntryId),{
+    exitAt:delivery,status:"delivered",updatedAt:serverTimestamp()
+   });
+  }
+  const billId=lastSavedBillId;
+  lastSavedBillId=null;lastSavedLiveEntryId=null;
+  $("createBillForm").reset();resetBillItems();
+  $("billDeliverySection").classList.add("hidden");
+  await loadBills();await loadHomeCounts();
+  openBill(billId);
+ }catch(e){message("createBillMessage","Delivery update error: "+e.message)}
+};
+window.finishBillWithoutDelivery=async function(){
+ const billId=lastSavedBillId;
+ lastSavedBillId=null;lastSavedLiveEntryId=null;
+ $("createBillForm").reset();resetBillItems();
+ $("billDeliverySection").classList.add("hidden");
+ await loadBills();await loadHomeCounts();
+ if(billId)openBill(billId);
+ else openPage("businessPage");
+};
+
+// BILL LIST
+async function loadBills(){
+ try{
+  const s=await getDocs(collection(db,"bills"));
+  bills=s.docs.map(d=>({id:d.id,...d.data()}));
+  bills.sort((a,b)=>{
+   const at=a.updatedAt?.toMillis?.()||new Date(a.deliveryAt||a.admissionAt||0).getTime()||0;
+   const bt=b.updatedAt?.toMillis?.()||new Date(b.deliveryAt||b.admissionAt||0).getTime()||0;
+   return bt-at;
+  });
+  renderBills();
+ }catch(e){$("businessBillList").textContent=e.message}
+}
+function renderBills(){
+ const q=($("billSearch").value||"").toLowerCase().trim();
+ const total=bills.reduce((s,b)=>s+num(b.total),0);
+ const paid=bills.reduce((s,b)=>s+num(b.paid),0);
+ const todayStr=new Date().toISOString().slice(0,10);
+ const dueReminders=bills.filter(b=>num(b.balance)>0&&b.paymentDueDate&&b.paymentDueDate<=todayStr);
+ $("businessTotals").innerHTML=`${dueReminders.length?`<div class="item" style="border-color:#e53935">
+  <strong style="color:#ff5252">Payment Due Notifications (${dueReminders.length})</strong>
+  ${dueReminders.map(b=>`<div style="margin-top:5px">${safe(b.customerName)} (${safe(formatVehicleNumber(b.registration))}) — Balance: <b>${money(b.balance)}</b> (Due: ${safe(b.paymentDueDate)})</div>`).join("")}
+ </div>`:""}<div class="item">
+  <div class="row">Total Bills <b>${bills.length}</b></div>
+  <div class="row">Total Business <b>${money(total)}</b></div>
+  <div class="row">Total Received <b>${money(paid)}</b></div>
+  <div class="row">Pending <b>${money(total-paid)}</b></div>
+ </div>`;
+ const filteredBills=bills.filter(b=>[b.billNumber,b.customerName,b.registration].some(v=>String(v||"").toLowerCase().includes(q)));
+ const list=sortByMode(filteredBills,$("billSort").value,b=>b.customerName||b.billNumber,b=>itemTimeMs(b.updatedAt||b.deliveryAt||b.admissionAt||b.createdAt));
+ $("businessBillList").innerHTML=list.length?`<div class="notebook-wrap"><table class="notebook-table">
+  <thead><tr><th>No.</th><th>Bill No.</th><th>Customer</th><th>Vehicle</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status / Actions</th></tr></thead>
+  <tbody>${list.map((b,index)=>`<tr class="live-entry-row bill-list-row" data-id="${safe(b.id)}">
+   <td>${index+1}</td><td>${safe(b.billNumber)}</td><td>${safe(b.customerName)}${b.customerPhone?`<br><small>${safe(b.customerPhone)}</small>`:""}</td><td>${safe(formatVehicleNumber(b.registration)||b.registration)}</td>
+   <td>${money(b.total)}</td><td>${money(b.paid)}</td><td>${money(b.balance)}</td>
+   <td class="row-actions">${safe(b.status)}<br><button type="button" class="green" onclick="event.stopPropagation();editBill('${safe(b.id)}')">EDIT</button></td>
+  </tr>`).join("")}</tbody></table></div>`:"<p>No bills found.</p>";
+ bindRowLongPress($("businessBillList"),".bill-list-row",
+  el=>openBill(el.dataset.id),
+  el=>{
+   const b=bills.find(x=>x.id===el.dataset.id);
+   if(!b)return;
+   openRowActionSheet(b.billNumber||b.customerName||"Bill",`
+    <button type="button" class="green" onclick="closeRowActionSheet();editBill('${safe(b.id)}')">RE-EDIT</button>
+    <button type="button" class="red" onclick="closeRowActionSheet();deleteBillRecord('${safe(b.id)}')">DELETE</button>
+   `);
+  }
+ );
+}
+window.deleteBillRecord=async function(id){
+ const b=bills.find(x=>x.id===id);
+ if(!b||!confirm(`Delete bill "${b.billNumber||b.customerName}"?`))return;
+ try{
+  await deleteDoc(doc(db,"bills",id));
+  await loadBills();
+  await loadHomeCounts();
+ }catch(e){alert("Delete error: "+e.message)}
+};
+$("billSearch").addEventListener("input",renderBills);
+$("billSort").addEventListener("change",renderBills);
+
+// BILL DETAIL
+window.openBill=async function(id){
+ currentBillId=id;
+ let b=bills.find(x=>x.id===id);
+ if(!b){
+  try{
+   const snap=await getDoc(doc(db,"bills",id));
+   if(snap.exists()){
+    b={id:snap.id,...snap.data()};
+    bills.push(b);
+   }
+  }catch(e){return alert("Unable to load bill: "+e.message)}
+ }
+ if(!b)return alert("Bill not found.");
+ const visits=b.visits||[],payments=b.payments||[];
+ $("billDetailsContent").innerHTML=`
+ <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+  ${garageSettings.logo?`<img src="${garageSettings.logo}" alt="Logo" style="max-height:54px;max-width:140px;object-fit:contain;border-radius:6px">`:""}
+  <div>
+   <h2 class="page-title" style="margin:0">${safe(garageSettings.name||"KULDEVI AUTO")}</h2>
+   <div class="muted" style="font-size:12px">${garageInfoLinesHtml({...garageSettings,name:""})}</div>
+  </div>
+ </div>
+ <div class="bill-box">
+  <div class="row"><b>Bill Number</b><strong>${safe(b.billNumber)}</strong></div>
+  Customer: ${safe(b.customerName)}<br>
+  Mobile: ${safe(b.customerPhone)}<br>
+  ${b.customerAddress?`Address: ${safe(b.customerAddress)}<br>`:""}
+  Vehicle: ${safe(b.registration)}<br>
+  Model: ${safe(b.model)}<br>
+  Admission: ${safe(formatDate(b.admissionAt))}<br>
+  Delivery: ${safe(formatDate(b.deliveryAt))}<br>
+  ${b.paymentDueDate?`Payment Due Date: <strong style="color:var(--yellow)">${safe(b.paymentDueDate)}</strong><br>`:""}
+  Status: ${safe(b.status)}<br>
+  Repair Progress: <strong class="repair-status">${safe(repairStatusName(b.repairStatus))}</strong>
+ </div>
+ <h3>Bill Details</h3>
+ <div class="bill-table-wrap notebook-wrap">
+  <table class="bill-table notebook-table">
+   <thead><tr><th>Kram</th><th>Vigat</th><th>Rate (₹)</th><th>Qty</th><th>Total (₹)</th></tr></thead>
+   <tbody>${(b.items&&b.items.length?b.items:[
+    {description:b.workDescription||"Work",rate:0,quantity:1,total:0},
+    ...(num(b.parts)?[{description:"Parts",rate:num(b.parts),quantity:1,total:num(b.parts)}]:[]),
+    ...(num(b.labour)?[{description:"Labour",rate:num(b.labour),quantity:1,total:num(b.labour)}]:[])
+   ]).map((item,index)=>`<tr><td>${index+1}</td><td>${safe(item.description)}</td><td>${money(item.rate)}</td><td>${safe(item.quantity??1)}</td><td>${money(item.total)}</td></tr>`).join("")}</tbody>
+  </table>
+ </div>
+ <div class="bill-box bill-summary">
+  <div class="row">Subtotal <b>${money(num(b.parts)+num(b.labour))}</b></div>
+  <div class="row">Discount <b>${money(b.discount)}</b></div>
+  <hr>
+  <div class="row">Total <strong>${money(b.total)}</strong></div>
+  <div class="row">Paid <b>${money(b.paid)}</b></div>
+  <div class="row">Balance <strong>${money(b.balance)}</strong></div>
+ </div>
+ <h3>Payment History</h3>
+ ${payments.length?`<div class="notebook-wrap"><table class="notebook-table"><thead><tr><th>No.</th><th>Amount</th><th>Method</th><th>Date</th></tr></thead><tbody>${payments.map((p,i)=>`<tr><td>${i+1}</td><td>${money(p.amount)}</td><td>${safe(p.method)}</td><td>${safe(formatDate(p.date))}</td></tr>`).join("")}</tbody></table></div>`:"<p>No payments.</p>"}
+ <h3>Entry / Exit History</h3>
+ ${visits.length?`<div class="notebook-wrap"><table class="notebook-table"><thead><tr><th>Visit</th><th>Entry</th><th>Exit</th><th>Reason</th></tr></thead><tbody>${visits.map((v,i)=>`<tr><td>${i+1}</td><td>${safe(formatDate(v.entryAt))}</td><td>${safe(formatDate(v.exitAt))}</td><td>${safe(v.reason)}</td></tr>`).join("")}</tbody></table></div>`:"<p>No visit history.</p>"}
+ <button type="button" onclick="printBill('${safe(b.id)}')">SAVE / PRINT PDF</button>
+ <button type="button" class="dark" onclick="shareBill('${safe(b.id)}')">SHARE BILL</button>
+ <button class="green" onclick="startBillUpdate()">EDIT THIS BILL</button>`;
+ openPage("billDetailsPage");
+};
+
+window.printBill=function(id){
+ const b=bills.find(x=>x.id===id);
+ if(!b)return alert("Bill not found.");
+ const printWindow=window.open("","_blank");
+ if(!printWindow)return alert("Allow pop-ups to print or save this bill as PDF.");
+ const billContent=$("billDetailsContent").innerHTML;
+ printWindow.document.open();
+ printWindow.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${safe(b.billNumber||"Bill")}</title>
+  <style>
+   *{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#111;margin:24px}
+   h2,h3{margin:12px 0;color:#111}.bill-box,.item{border:1px solid #999;border-radius:5px;padding:12px;margin:10px 0}
+   .row{display:flex;justify-content:space-between;gap:10px;margin:5px 0}.bill-summary{max-width:360px;margin-left:auto}
+   .bill-table-wrap{margin:10px 0}.bill-table{width:100%;border-collapse:collapse}
+   .bill-table th,.bill-table td{border:1px solid #777;padding:7px;text-align:left}
+   .bill-table th{background:#eee}.tag{border:1px solid #888;padding:2px 5px}
+   button{display:none!important}hr{border:0;border-top:1px solid #aaa}
+   @media print{body{margin:12mm}@page{margin:12mm}}
+  </style></head><body>${billContent}<script>window.onload=()=>{window.focus();window.print()}<\/script></body></html>`);
+ printWindow.document.close();
+};
+
+window.shareBill=async function(id){
+ const b=bills.find(x=>x.id===id);
+ if(!b)return alert("Bill not found.");
+ const items=(b.items||[]).map((item,index)=>`${index+1}. ${item.description||"Item"}: ${money(item.rate)} × ${item.quantity??1} = ${money(item.total)}`).join("\\n");
+ const text=[
+  "KULDEVI AUTO - Bill "+(b.billNumber||""),
+  "Customer: "+(b.customerName||""),
+  "Mobile: "+(b.customerPhone||""),
+  "Vehicle: "+(b.registration||"")+(b.model?" - "+b.model:""),
+  "Repair Progress: "+repairStatusName(b.repairStatus),
+  items,
+  "Total: "+money(b.total),
+  "Paid: "+money(b.paid),
+  "Balance: "+money(b.balance)
+ ].filter(Boolean).join("\\n");
+ try{
+  if(navigator.share)await navigator.share({title:"Bill "+(b.billNumber||""),text});
+  else if(navigator.clipboard){
+   await navigator.clipboard.writeText(text);
+   alert("Bill summary copied. You can paste it into a message.");
+  }else prompt("Copy the bill details:",text);
+ }catch(e){if(e.name!=="AbortError")alert("Unable to share bill: "+e.message)}
+};
+
+window.editBill=function(id){
+ currentBillId=id;
+ startBillUpdate();
+};
+
+// BILL UPDATE
+window.backToBill=function(){
+ if(currentBillId)openBill(currentBillId);
+ else openPage("businessPage");
+};
+window.startBillUpdate=async function(){
+ const b=bills.find(x=>x.id===currentBillId);
+ if(!b)return alert("Bill not found.");
+ try{
+  const [stockSnap,labourSnap]=await Promise.all([getDocs(collection(db,"stock")),getDocs(collection(db,"labour"))]);
+  stockItems=stockSnap.docs.map(d=>({id:d.id,...d.data()}));labourItems=labourSnap.docs.map(d=>({id:d.id,...d.data()}));
+ }catch(e){return alert("Unable to load bill items: "+e.message)}
+ $("updateBillForm").reset();
+ const existingItems=b.items&&b.items.length?b.items:[{
+  description:b.workDescription||"Work",
+  rate:num(b.parts)+num(b.labour),quantity:1,total:num(b.parts)+num(b.labour)
+ }];
+ $("updateBillItemsBody").innerHTML="";
+ existingItems.forEach(item=>addUpdateBillItemRow(item));
+   $("updateDiscount").value=num(b.discount);
+  $("updateCustomerName").value=b.customerName||"";
+  $("updatePaid").value=num(b.paid);
+  $("updateAdmission").value=b.lastAdmissionAt?nowLocalFromDate(b.lastAdmissionAt):"";
+ $("updateDelivery").value="";
+ updateBillItemTotalsForUpdate();
+ openPage("updateBillPage");
+};
+function updateBillItemTotalsForUpdate(){
+ let total=0;
+ [...$("updateBillItemsBody").querySelectorAll("tr")].forEach((row,index)=>{
+  row.querySelector(".item-serial").textContent=index+1;
+  const amount=num(row.querySelector(".item-rate").value)*num(row.querySelector(".item-qty").value);
+  total+=amount;row.querySelector(".item-total").textContent=money(amount);
+ });
+ $("updateBillItemsTotal").textContent=money(total);
+ return total;
+}
+window.addUpdateBillItemRow=function(item={}){
+ const row=document.createElement("tr");
+ const kind=item.stockId?"stock":item.labourId?"labour":"";
+ row.innerHTML=`<td class="item-serial"></td><td><select class="item-type" aria-label="Item category"><option value="">Select category</option><option value="stock" ${kind==="stock"?"selected":""}>Parts</option><option value="labour" ${kind==="labour"?"selected":""}>Labour</option></select><select class="item-catalog" aria-label="Part or labour item">${billCatalogOptions(item,kind)}</select></td><td><input class="item-description" placeholder="Work / part details" value="${safe(item.description||"")}"></td><td><input class="item-rate" type="number" min="0" step="0.01" value="${num(item.rate)}" aria-label="Rate"></td><td><input class="item-qty" type="number" min="0" step="0.01" value="${item.quantity??1}" aria-label="Quantity"></td><td class="item-total">₹0</td><td><button type="button" class="red" aria-label="Remove item">×</button></td>`;
+ row.querySelectorAll("input").forEach(input=>input.addEventListener("input",updateBillItemTotalsForUpdate));
+ row.querySelector(".item-type").addEventListener("change",event=>{
+  const catalog=row.querySelector(".item-catalog");
+  catalog.innerHTML=billCatalogOptions({},event.target.value);
+  catalog.focus();
+  try{if(typeof catalog.showPicker==="function")catalog.showPicker();else catalog.click()}catch(error){catalog.click()}
+ });
+ row.querySelector(".item-catalog").addEventListener("change",event=>{
+  const [kind,id]=event.target.value.split(":");
+  const selected=kind==="stock"?stockItems.find(x=>x.id===id):kind==="labour"?labourItems.find(x=>x.id===id):null;
+  if(selected){row.querySelector(".item-description").value=selected.name;row.querySelector(".item-rate").value=num(selected.rate)}
+ });
+ row.querySelector("button").addEventListener("click",()=>{
+  if($("updateBillItemsBody").querySelectorAll("tr").length===1){
+   row.querySelector(".item-description").value="";row.querySelector(".item-rate").value=0;row.querySelector(".item-qty").value=1;
+  }else row.remove();
+  updateBillItemTotalsForUpdate();
+ });
+ $("updateBillItemsBody").appendChild(row);
+ updateBillItemTotalsForUpdate();
+};
+$("updateBillForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const b=bills.find(x=>x.id===currentBillId);
+ if(!b)return;
+ const items=[...$("updateBillItemsBody").querySelectorAll("tr")].map(row=>{
+  const [kind,id]=row.querySelector(".item-catalog").value.split(":");
+  return {
+  stockId:kind==="stock"?id:null,
+  labourId:kind==="labour"?id:null,
+  description:row.querySelector(".item-description").value.trim(),
+  rate:num(row.querySelector(".item-rate").value),
+  quantity:num(row.querySelector(".item-qty").value),
+  total:num(row.querySelector(".item-rate").value)*num(row.querySelector(".item-qty").value)
+  };
+ }).filter(item=>item.description);
+ if(!items.length)return message("updateBillMessage","Enter at least one bill item.");
+ const customerName=$("updateCustomerName").value.trim();
+ if(!customerName)return message("updateBillMessage","Enter the customer name for this bill.");
+ const parts=items.reduce((sum,item)=>sum+item.total,0),labour=0;
+ const discount=num($("updateDiscount").value),paid=num($("updatePaid").value);
+ const total=Math.max(0,parts-discount),pay=paid-num(b.paid);
+ if(paid<num(b.paid))return message("updateBillMessage","Total payment cannot be less than the amount already received.");
+ if(paid>total)return message("updateBillMessage","Payment exceeds total.");
+ const billNumber=b.billNumber||b.baseNumber||"";
+ const description=items.map(item=>item.description).join("; ");
+ const payments=[...(b.payments||[])];
+ if(pay>0)payments.push({amount:pay,method:"Admin recorded payment",date:new Date().toISOString()});
+ const visits=[...(b.visits||[])];
+ const entry=dateValue($("updateAdmission").value),exit=dateValue($("updateDelivery").value);
+ if(entry||exit)visits.push({entryAt:entry,exitAt:exit,reason:"Bill updated"});
+ const data={
+  billNumber,customerName,items,parts,labour,discount,total,paid,balance:total-paid,
+  workDescription:description,payments,visits,updatedAt:serverTimestamp()
+ };
+ if(b.repairStatus)data.repairStatus=b.repairStatus;
+ if(entry)data.lastAdmissionAt=entry;
+ if(exit){data.deliveryAt=exit;data.status="delivered"}
+ else if(entry)data.status="in_garage";
+ try{
+  const billRef=doc(db,"bills",b.id);
+  await runTransaction(db,async transaction=>{
+   const billSnap=await transaction.get(billRef);
+   if(!billSnap.exists())throw new Error("Bill no longer exists.");
+   const oldItems=billSnap.data().items||[];
+   const stockChanges=new Map();
+   oldItems.forEach(item=>{if(item.stockId)stockChanges.set(item.stockId,(stockChanges.get(item.stockId)||0)+num(item.quantity))});
+   items.forEach(item=>{if(item.stockId)stockChanges.set(item.stockId,(stockChanges.get(item.stockId)||0)-item.quantity)});
+   const stockRefs=[...stockChanges.keys()].map(id=>doc(db,"stock",id));
+   const stockSnaps=await Promise.all(stockRefs.map(ref=>transaction.get(ref)));
+   stockSnaps.forEach(snap=>{
+    if(!snap.exists())throw new Error("A stock item on this bill no longer exists.");
+    const next=num(snap.data().quantity)+stockChanges.get(snap.id);
+    if(next<0)throw new Error(`${snap.data().name}: not enough stock available.`);
+   });
+   transaction.update(billRef,data);
+   stockSnaps.forEach(snap=>transaction.update(snap.ref,{quantity:num(snap.data().quantity)+stockChanges.get(snap.id),updatedAt:serverTimestamp()}));
+  });
+  if(b.liveEntryId&&(exit||entry)){
+   const liveUpdates={updatedAt:serverTimestamp()};
+   if(exit){liveUpdates.exitAt=exit;liveUpdates.status="delivered"}
+   else if(entry){liveUpdates.status="in_garage"}
+   await updateDoc(doc(db,"liveEntries",b.liveEntryId),liveUpdates);
+  }
+  await loadBills();await loadStock();await loadHomeCounts();openBill(b.id);
+  alert("Bill updated: "+billNumber);
+ }catch(err){message("updateBillMessage",err.message)}
+});
+
+// ALL REQUESTS
+let allRequests=[];
+function requestTypeName(request){
+ const kind=String(request.requestType||request.serviceType||request.purpose||request.requestFor||request.category||request.type||"").toLowerCase().replace(/[\s-]+/g,"_");
+ if(kind.includes("breakdown")||kind.includes("brackdown"))return "Breakdown Service";
+ if(kind.includes("home")||kind.includes("doorstep"))return "Home Service";
+ if(kind.includes("repair"))return "Repairing";
+ if(kind.includes("service"))return "Service Request";
+ if(kind.includes("payment"))return "Payment Request";
+ if(kind.includes("visit")||kind.includes("customer"))return "Visit Request";
+ return kind?kind.replace(/_/g," ").replace(/\b\w/g,char=>char.toUpperCase()):"Request";
+}
+function isRequestSeen(request){
+ const st=String(request.status||"").toLowerCase();
+ return Boolean(request.customerSeen)||st==="seen"||st==="completed"||st==="viewed";
+}
+function matchRequestCustomer(request){
+ const vehicleMatch=request.registration?findCustomerForVehicle(request.registration):null;
+ return vehicleMatch?.customer||customers.find(customer=>
+  (request.customerId&&customer.id===request.customerId)||
+  (request.phone&&customer.phone===request.phone)
+ )||null;
+}
+async function loadRequests(){
+ try{
+  const s=await getDocs(collection(db,"customerRequests"));
+  allRequests=s.docs.map(d=>{
+   const request={id:d.id,...d.data()};
+   const customer=matchRequestCustomer(request);
+   const vehicle=customer&&request.registration?vehicles.find(item=>item.customerId===customer.id&&normalize(item.registration)===normalize(request.registration)):null;
+   return customer?{...request,customerId:customer.id,customerName:customer.name,phone:customer.phone,address:customer.address||"",model:request.model||vehicle?.model||""}:request;
+  });
+  $("requestDetails").classList.add("hidden");
+  $("serviceList").classList.remove("hidden");
+  $("serviceList").innerHTML=allRequests.length?`<div class="notebook-wrap"><table class="notebook-table">
+   <thead><tr><th>Kram</th><th>Customer Name</th><th>Request Type</th><th>Status</th></tr></thead>
+   <tbody>${allRequests.map((x,index)=>{
+    const seen=isRequestSeen(x);
+    const st=String(x.status||"pending").toLowerCase();
+    const badgeStyle=st==="accepted"||seen?"background:#168342;color:#fff":st==="rejected"?"background:#c62828;color:#fff":st==="waiting"?"background:#b58900;color:#111":"";
+    const badgeLabel=st==="accepted"?"Accepted":st==="rejected"?"Rejected":st==="waiting"?"Waiting":seen?"Seen":safe(x.status||"pending");
+    return `<tr class="live-entry-row request-list-row" data-id="${safe(x.id)}">
+     <td>${index+1}</td>
+     <td><b>${safe(x.customerName||"Customer")}</b></td>
+     <td>${safe(requestTypeName(x))}</td>
+     <td><span class="tag" style="${badgeStyle}">${badgeLabel}</span></td>
+    </tr>`;
+   }).join("")}</tbody></table></div>`:"<p>No requests found.</p>";
+  bindRowLongPress($("serviceList"),".request-list-row",
+   el=>showRequestDetails(el.dataset.id),
+   el=>{
+    const r=allRequests.find(item=>item.id===el.dataset.id);
+    if(!r)return;
+    openRowActionSheet(r.customerName||"Request",`
+     <button type="button" class="green" onclick="closeRowActionSheet();editRequestRecord('${safe(r.id)}')">RE-EDIT</button>
+     <button type="button" class="red" onclick="closeRowActionSheet();deleteRequestRecord('${safe(r.id)}')">DELETE</button>
+    `);
+   }
+  );
+  await loadHomeCounts();
+ }catch(e){$("serviceList").textContent=e.message}
+}
+window.showRequestDetails=function(id){
+ const request=allRequests.find(item=>item.id===id);
+ if(!request)return;
+ const seen=isRequestSeen(request);
+ const details=request.message||request.details||request.reason||request.work||"No additional details provided.";
+ $("serviceList").classList.add("hidden");
+ $("requestDetails").innerHTML=`
+  <button type="button" class="dark" onclick="hideRequestDetails()">← BACK TO REQUESTS</button>
+  <h3>${safe(request.customerName||"Customer")}</h3>
+  <div><b>Request Type:</b> ${safe(requestTypeName(request))}</div>
+  <div><b>Mobile Number:</b> ${safe(request.phone||"Not provided")}</div>
+  <div><b>Vehicle Number:</b> ${safe(formatVehicleNumber(request.registration)||request.registration||"Not provided")}${request.model?` | ${safe(request.model)}`:""}</div>
+  <div><b>Date:</b> ${safe(formatDate(request.createdAt||request.updatedAt))}</div>
+  <div><b>Status:</b> <span class="tag" style="${seen?"background:#168342;color:#fff":""}">${seen?"Seen":safe(request.status||"pending")}</span></div>
+  ${(request.serviceLocation||request.location||request.address)?`<div><b>Location / Address:</b> ${safe(request.serviceLocation||request.location||request.address)}</div>`:""}
+  <hr><div><b>Details:</b><br>${safe(details)}</div>
+  <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">
+   <button type="button" class="green" onclick="handleAdminRequestStatus('${safe(request.id)}','accepted')">✅ ACCEPT</button>
+   <button type="button" style="background:var(--yellow);color:#171717" onclick="handleAdminRequestStatus('${safe(request.id)}','waiting')">⏳ WAITING</button>
+   <button type="button" class="red" onclick="handleAdminRequestStatus('${safe(request.id)}','rejected')">❌ REJECT</button>
+  </div>
+  <div style="margin-top:8px">
+   <button type="button" class="dark" onclick="editRequestRecord('${safe(request.id)}')">RE-EDIT</button>
+   <button type="button" class="red" onclick="deleteRequestRecord('${safe(request.id)}')">DELETE</button>
+  </div>`;
+ $("requestDetails").classList.remove("hidden");
+};
+window.handleAdminRequestStatus=async function(id,newStatus){
+ const r=allRequests.find(item=>item.id===id);
+ if(!r)return;
+ try{
+  await updateDoc(doc(db,"customerRequests",id),{
+   status:newStatus,updatedAt:serverTimestamp()
+  });
+  if(newStatus==="accepted"){
+   const reg=normalize(r.registration||"");
+   let alreadyActive=false;
+   if(reg){
+    const existing=await getDocs(query(collection(db,"liveEntries"),where("registration","==",reg)));
+    alreadyActive=existing.docs.some(d=>d.data().status==="in_garage");
+   }
+   if(!alreadyActive){
+    const matchedVehicle=reg?findCustomerForVehicle(reg):null;
+    const matchedCustomer=matchedVehicle?.customer||customers.find(c=>c.id===r.customerId||(r.phone&&c.phone===r.phone));
+    await addDoc(collection(db,"liveEntries"),{
+     customerId:matchedCustomer?.id||r.customerId||null,
+     customerName:matchedCustomer?.name||r.customerName||"Customer",
+     customerPhone:matchedCustomer?.phone||r.phone||"",
+     customerAddress:r.serviceLocation||r.location||r.address||matchedCustomer?.address||"",
+     registration:reg,
+     model:r.model||matchedVehicle?.vehicle?.model||"",
+     work:`${requestTypeName(r)}${r.message?" - "+r.message:""}`,
+     entryType:"online",
+     entryAt:new Date().toISOString(),
+     exitAt:null,
+     status:"in_garage",
+     repairStatus:"waiting",
+     requestId:r.id,
+     createdAt:serverTimestamp(),
+     updatedAt:serverTimestamp()
+    });
+   }
+   await loadLiveEntries();
+   await loadRequests();
+   await loadHomeCounts();
+   alert("Request Accepted! Vehicle Live panel me chala gaya hai.");
+  }else{
+   await loadRequests();
+   await loadHomeCounts();
+   alert("Request status updated: "+newStatus.toUpperCase());
+  }
+ }catch(e){alert("Status update error: "+e.message)}
+};
+window.editRequestRecord=function(id){
+ const r=allRequests.find(item=>item.id===id);
+ if(!r)return;
+ const curType=String(r.requestType||r.serviceType||r.type||"").toLowerCase();
+ const typeVal=curType.includes("breakdown")?"breakdown":curType.includes("home")?"home_service":curType.includes("repair")?"repairing":curType.includes("payment")?"payment":curType.includes("visit")||curType.includes("customer")?"garage_visit":"service";
+ $("serviceList").classList.add("hidden");
+ $("requestDetails").innerHTML=`
+  <button type="button" class="dark" onclick="hideRequestDetails()">← BACK TO REQUESTS</button>
+  <h3>Edit Request</h3>
+  <label>Customer Name</label>
+  <input id="editReqName" value="${safe(r.customerName||"")}">
+  <label>Mobile Number</label>
+  <input id="editReqPhone" maxlength="10" inputmode="numeric" value="${safe(r.phone||"")}">
+  <label>Vehicle Number</label>
+  <input id="editReqReg" maxlength="13" value="${safe(formatVehicleNumber(r.registration||""))}">
+  <label>Request Type</label>
+  <select id="editReqType">
+   <option value="service" ${typeVal==="service"?"selected":""}>Service Request</option>
+   <option value="breakdown" ${typeVal==="breakdown"?"selected":""}>Breakdown Service</option>
+   <option value="home_service" ${typeVal==="home_service"?"selected":""}>Home Service</option>
+   <option value="repairing" ${typeVal==="repairing"?"selected":""}>Repairing</option>
+   <option value="garage_visit" ${typeVal==="garage_visit"?"selected":""}>Visit Request</option>
+   <option value="payment" ${typeVal==="payment"?"selected":""}>Payment Request</option>
+  </select>
+  <label>Status</label>
+  <select id="editReqStatus">
+   <option value="pending" ${!isRequestSeen(r)?"selected":""}>Pending</option>
+   <option value="seen" ${isRequestSeen(r)?"selected":""}>Seen by Customer (Green)</option>
+  </select>
+  <label>Details / Message</label>
+  <textarea id="editReqDetails">${safe(r.message||r.details||r.reason||r.work||"")}</textarea>
+  <button type="button" class="green" onclick="saveRequestEdit('${safe(r.id)}')">SAVE REQUEST</button>`;
+ $("editReqReg").addEventListener("input",()=>{$("editReqReg").value=formatVehicleNumber($("editReqReg").value)});
+ $("requestDetails").classList.remove("hidden");
+};
+window.saveRequestEdit=async function(id){
+ const name=$("editReqName").value.trim();
+ const phone=$("editReqPhone").value.trim();
+ const registration=normalize($("editReqReg").value);
+ const requestType=$("editReqType").value;
+ const status=$("editReqStatus").value;
+ const messageText=$("editReqDetails").value.trim();
+ try{
+  await updateDoc(doc(db,"customerRequests",id),{
+   customerName:name,phone,registration,
+   type:requestType==="garage_visit"?"customer":requestType,
+   requestType,purpose:requestType,
+   status,customerSeen:status==="seen",
+   message:messageText,updatedAt:serverTimestamp()
+  });
+  await loadRequests();
+ }catch(e){alert("Unable to update request: "+e.message)}
+};
+window.deleteRequestRecord=async function(id){
+ const r=allRequests.find(item=>item.id===id);
+ if(!r||!confirm(`Delete request for "${r.customerName||"Customer"}"?`))return;
+ try{
+  await deleteDoc(doc(db,"customerRequests",id));
+  await loadRequests();
+ }catch(e){alert("Delete error: "+e.message)}
+};
+function refreshAddRequestPreview(){
+ if($("newReqMessage").dataset.edited==="1")return;
+ const name=$("newReqName").value.trim()||"Customer";
+ const phone=$("newReqPhone").value.trim();
+ const regRaw=$("newReqReg").value.trim();
+ const registration=regRaw?normalize(regRaw):"";
+ const reqType=$("newReqType").value;
+ const matchedCustomer=customers.find(c=>c.phone===phone)||(registration?findCustomerForVehicle(registration)?.customer:null);
+ const pending=matchedCustomer?bills.filter(b=>b.customerId===matchedCustomer.id||(!b.customerId&&b.customerPhone===matchedCustomer.phone)).reduce((s,b)=>s+num(b.balance),0):0;
+ $("newReqMessage").value=buildRequestMessage(reqType,{name,registration,pending,isNewCustomer:!matchedCustomer});
+}
+window.toggleAddRequestForm=function(force){
+ const wrap=$("addRequestFormWrap");
+ const show=typeof force==="boolean"?force:wrap.classList.contains("hidden");
+ wrap.classList.toggle("hidden",!show);
+ if(show){
+  $("addRequestForm").reset();
+  delete $("newReqMessage").dataset.edited;
+  $("addRequestMessage").textContent="";
+  refreshAddRequestPreview();
+ }
+};
+$("newReqMessage").addEventListener("input",()=>{$("newReqMessage").dataset.edited=$("newReqMessage").value.trim()?"1":"";});
+["newReqName","newReqPhone","newReqType"].forEach(id=>$(id).addEventListener("input",refreshAddRequestPreview));
+$("newReqType").addEventListener("change",refreshAddRequestPreview);
+$("newReqReg").addEventListener("input",()=>{$("newReqReg").value=formatVehicleNumber($("newReqReg").value);refreshAddRequestPreview();});
+$("addRequestForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const name=$("newReqName").value.trim();
+ const phone=$("newReqPhone").value.trim();
+ const regRaw=$("newReqReg").value.trim();
+ const registration=regRaw?normalize(regRaw):"";
+ const reqType=$("newReqType").value;
+ const customMsg=$("newReqMessage").value.trim();
+ if(!name)return message("addRequestMessage","Customer name enter karein.");
+ if(!validPhone(phone))return message("addRequestMessage","Valid 10-digit mobile number enter karein.");
+ const matchedCustomer=customers.find(c=>c.phone===phone)||(registration?findCustomerForVehicle(registration)?.customer:null);
+ const pending=matchedCustomer?bills.filter(b=>b.customerId===matchedCustomer.id||(!b.customerId&&b.customerPhone===matchedCustomer.phone)).reduce((s,b)=>s+num(b.balance),0):0;
+ const defaultMsg=buildRequestMessage(reqType,{name,registration,pending,isNewCustomer:!matchedCustomer});
+ const finalMsg=customMsg||defaultMsg;
+ try{
+  await addDoc(collection(db,"customerRequests"),{
+   type:reqType==="garage_visit"?"customer":reqType,
+   requestType:reqType,purpose:reqType,
+   customerId:matchedCustomer?.id||null,
+   customerName:name,phone,registration,model:"",
+   message:finalMsg,status:"pending",customerSeen:false,
+   createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+  });
+  window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(finalMsg)}`,"_blank");
+  toggleAddRequestForm(false);
+  await loadRequests();
+ }catch(err){message("addRequestMessage","Request save error: "+err.message)}
+});
+window.hideRequestDetails=function(){
+ $("requestDetails").classList.add("hidden");
+ $("serviceList").classList.remove("hidden");
+};
+
+// STOCK
+$("stockForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{
+  await addDoc(collection(db,"stock"),{
+   name:$("stockName").value.trim(),quantity:num($("stockQty").value),
+   rate:num($("stockRate").value),updatedAt:serverTimestamp()
+  });
+  $("stockForm").reset();loadStock();
+ }catch(e){alert(e.message)}
+});
+async function loadStock(){
+ try{
+  const s=await getDocs(collection(db,"stock"));
+  stockItems=s.docs.map(d=>({id:d.id,...d.data()}));
+  renderStock();
+ }catch(e){$("stockList").textContent=e.message}
+}
+function renderStock(){
+ const items=sortByMode(stockItems,$("stockSort").value,x=>x.name,x=>itemTimeMs(x.updatedAt||x.createdAt));
+ const totalQuantity=items.reduce((sum,x)=>sum+num(x.quantity),0);
+ const totalValue=items.reduce((sum,x)=>sum+num(x.quantity)*num(x.rate),0);
+ $("stockList").innerHTML=items.length?`
+  <div class="stock-summary">
+   <div class="item">Stock Items<strong>${items.length}</strong></div>
+   <div class="item">Total Stock Value<strong>${money(totalValue)}</strong></div>
+  </div>
+  <div class="stock-table-wrap notebook-wrap">
+   <table class="stock-table notebook-table">
+    <thead><tr><th>No.</th><th>Part / Item Name</th><th>Quantity</th><th>Rate (₹)</th><th>Stock Value (₹)</th></tr></thead>
+    <tbody>${items.map((x,index)=>`<tr>
+     <td>${index+1}</td><td><b>${safe(x.name)}</b></td>
+     <td class="number">${safe(x.quantity)}</td><td class="number">${money(x.rate)}</td>
+     <td class="number">${money(num(x.quantity)*num(x.rate))}</td>
+    </tr>`).join("")}</tbody>
+    <tfoot><tr><td colspan="2">Total</td><td class="number">${totalQuantity}</td><td></td><td class="number">${money(totalValue)}</td></tr></tfoot>
+   </table>
+  </div>`:"<p>No stock.</p>";
+}
+$("stockSort").addEventListener("change",renderStock);
+
+// LABOUR LIST
+$("labourForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const name=$("labourName").value.trim(),rate=num($("labourRate").value);
+ if(!name)return;
+ try{
+  await addDoc(collection(db,"labour"),{name,rate,updatedAt:serverTimestamp()});
+  $("labourForm").reset();
+  await loadLabour();
+ }catch(error){alert(error.message)}
+});
+async function loadLabour(){
+ try{
+  const [snap,rateSnap]=await Promise.all([getDocs(collection(db,"labour")),getDocs(collection(db,"rates"))]);
+  labourItems=snap.docs.map(d=>({id:d.id,...d.data()}));
+  rateItems=rateSnap.docs.map(d=>({id:d.id,...d.data()}));
+  renderLabour();
+ }catch(error){$("labourList").textContent=error.message}
+}
+function renderLabour(){
+ const rawCharges=[
+  ...labourItems.map(item=>({id:item.id,col:"labour",name:item.name,rate:num(item.rate),updatedAt:item.updatedAt,createdAt:item.createdAt})),
+  ...rateItems.map(item=>({id:item.id,col:"rates",name:item.name,rate:num(item.amount),updatedAt:item.updatedAt,createdAt:item.createdAt}))
+ ];
+ const allCharges=sortByMode(rawCharges,$("labourSort").value,x=>x.name,x=>itemTimeMs(x.updatedAt||x.createdAt));
+ const total=allCharges.reduce((sum,item)=>sum+num(item.rate),0);
+ $("labourList").innerHTML=allCharges.length?`<div class="stock-summary">
+  <div class="item">Charges Items<strong>${allCharges.length}</strong></div>
+  <div class="item">Combined Rate<strong>${money(total)}</strong></div>
+ </div>
+ <div class="notebook-wrap"><table class="notebook-table">
+  <thead><tr><th>No.</th><th>Charge / Work Name</th><th>Rate (₹)</th><th>Action</th></tr></thead>
+  <tbody>${allCharges.map((item,index)=>`<tr><td>${index+1}</td><td>${safe(item.name)}</td><td>${money(item.rate)}</td><td><button type="button" onclick="editLabourItem('${safe(item.id)}','${item.col}')">EDIT</button></td></tr>`).join("")}</tbody>
+  <tfoot><tr><td colspan="2">Listed charges total</td><td colspan="2">${money(total)}</td></tr></tfoot>
+ </table></div>`:"<p>No charges saved.</p>";
+}
+$("labourSort").addEventListener("change",renderLabour);
+window.editLabourItem=async function(id,col="labour"){
+ const item=col==="rates"?rateItems.find(entry=>entry.id===id):labourItems.find(entry=>entry.id===id);
+ if(!item)return;
+ const currentRate=col==="rates"?num(item.amount):num(item.rate);
+ const name=prompt("Charge / work name:",item.name||"");
+ if(name===null)return;
+ const rateText=prompt("Rate (₹):",String(currentRate));
+ if(rateText===null)return;
+ const rate=Number(rateText);
+ if(!name.trim()||!Number.isFinite(rate)||rate<0)return alert("Enter a valid charge name and rate.");
+ try{
+  const payload=col==="rates"?{name:name.trim(),amount:rate,updatedAt:serverTimestamp()}:{name:name.trim(),rate,updatedAt:serverTimestamp()};
+  await updateDoc(doc(db,col,id),payload);
+  await loadLabour();
+ }catch(error){alert("Unable to update charge: "+error.message)}
+};
+
+// HOLIDAY
+window.saveHoliday=async function(){
+ if(!$("holidayDate").value)return alert("Select date.");
+ try{
+  await addDoc(collection(db,"holidays"),{
+   date:$("holidayDate").value,reason:$("holidayReason").value,
+   createdAt:serverTimestamp()
+  });
+  $("holidayDate").value="";$("holidayReason").value="";loadHolidays();
+ }catch(e){alert(e.message)}
+};
+async function loadHolidays(){
+ try{
+  const s=await getDocs(collection(db,"holidays"));
+  const todayStr=new Date().toISOString().slice(0,10);
+  const holidays=s.docs.map(d=>d.data()).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  $("holidayList").innerHTML=holidays.length?`<div class="notebook-wrap"><table class="notebook-table"><thead><tr><th>No.</th><th>Date</th><th>Reason</th></tr></thead><tbody>${holidays.map((x,i)=>{
+   const isComing=x.date&&x.date>=todayStr;
+   return `<tr style="${isComing?"background:color-mix(in srgb,var(--yellow) 18%,transparent)":""}"><td>${i+1}</td><td><b style="${isComing?"color:var(--yellow)":""}">${safe(x.date)}</b>${isComing?' <span class="tag" style="background:var(--yellow);color:#171717">Coming</span>':""}</td><td>${safe(x.reason)}</td></tr>`;
+  }).join("")}</tbody></table></div>`:"<p>No holidays.</p>";
+ }catch(e){$("holidayList").textContent=e.message}
+}
+
+// GARAGE SETTINGS
+function applyGarageSettingsUI(){
+ const g=garageSettings;
+ const headerLogo=$("headerGarageLogo");
+ if(g.logo){
+  headerLogo.src=g.logo;
+  headerLogo.classList.remove("hidden");
+ }else{
+  headerLogo.removeAttribute("src");
+  headerLogo.classList.add("hidden");
+ }
+ const previewWrap=$("garageLogoPreviewWrap");
+ const previewImg=$("garageLogoPreview");
+ if(g.logo){
+  previewImg.src=g.logo;
+  previewWrap.classList.remove("hidden");
+ }else{
+  previewImg.removeAttribute("src");
+  previewWrap.classList.add("hidden");
+ }
+ const custInfo=$("customerGarageInfo");
+ const rows=[];
+ if(g.logo)rows.push(`<img src="${g.logo}" alt="Garage Logo" style="max-height:52px;max-width:150px;object-fit:contain;border-radius:6px;margin-bottom:6px;display:block">`);
+ if(g.name)rows.push(`<div><b>${safe(g.name)}</b></div>`);
+ if(g.phone)rows.push(`<div><b>Mobile:</b> ${safe(g.phone)}</div>`);
+ if(g.address)rows.push(`<div><b>Address:</b> ${safe(g.address)}</div>`);
+ if(g.pan)rows.push(`<div><b>PAN Card:</b> ${safe(g.pan)}</div>`);
+ if(g.shopLicence)rows.push(`<div><b>Shop Licence:</b> ${safe(g.shopLicence)}</div>`);
+ if(g.associationNumber)rows.push(`<div><b>Association No:</b> ${safe(g.associationNumber)}</div>`);
+ if(rows.length){
+  custInfo.innerHTML=rows.join("");
+  custInfo.classList.remove("hidden");
+ }else{
+  custInfo.classList.add("hidden");
+ }
+}
+$("garageLogoFile").addEventListener("change",e=>{
+ const file=e.target.files?.[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=ev=>{
+  const img=new Image();
+  img.onload=async()=>{
+   const max=800;
+   let w=img.width,h=img.height;
+   if(w>max||h>max){
+    if(w>=h){h=Math.round(h*max/w);w=max;}
+    else{w=Math.round(w*max/h);h=max;}
+   }
+   const canvas=document.createElement("canvas");
+   canvas.width=w;canvas.height=h;
+   canvas.getContext("2d").drawImage(img,0,0,w,h);
+   const dataUrl=canvas.toDataURL("image/jpeg",0.75);
+   $("garageLogo").value=dataUrl;
+   garageSettings.logo=dataUrl;
+   applyGarageSettingsUI();
+   await saveGarageSettings();
+  };
+  img.src=ev.target.result;
+ };
+ reader.readAsDataURL(file);
+});
+window.clearGarageLogo=async function(){
+ $("garageLogo").value="";
+ $("garageLogoFile").value="";
+ garageSettings.logo="";
+ applyGarageSettingsUI();
+ await saveGarageSettings();
+};
+async function loadGarageSettings(){
+ try{
+  const s=await getDoc(doc(db,"settings","garage"));
+  if(s.exists()){
+   const x=s.data();
+   garageSettings={
+    name:x.name||"",phone:x.phone||"",address:x.address||"",
+    pan:x.pan||"",shopLicence:x.shopLicence||"",
+    associationNumber:x.associationNumber||"",logo:x.logo||""
+   };
+  }
+  $("garageName").value=garageSettings.name||"";
+  $("garagePhone").value=garageSettings.phone||"";
+  $("garageAddress").value=garageSettings.address||"";
+  $("garagePan").value=garageSettings.pan||"";
+  $("garageShopLicence").value=garageSettings.shopLicence||"";
+  $("garageAssociationNumber").value=garageSettings.associationNumber||"";
+  $("garageLogo").value=garageSettings.logo||"";
+  applyGarageSettingsUI();
+ }catch(e){console.error("Garage settings load:",e)}
+}
+window.saveGarageSettings=async function(){
+ try{
+  const next={
+   name:$("garageName").value.trim(),
+   phone:$("garagePhone").value.trim(),
+   address:$("garageAddress").value.trim(),
+   pan:$("garagePan").value.trim(),
+   shopLicence:$("garageShopLicence").value.trim(),
+   associationNumber:$("garageAssociationNumber").value.trim(),
+   logo:$("garageLogo").value.trim()
+  };
+  await setDoc(doc(db,"settings","garage"),{...next,updatedAt:serverTimestamp()},{merge:true});
+  garageSettings=next;
+  applyGarageSettingsUI();
+  message("settingsMessage","Garage details saved.",true);
+ }catch(e){message("settingsMessage",e.message)}
+};
+loadGarageSettings();
+
+</script>
+</body>
+</html>
+```
