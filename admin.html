@@ -946,6 +946,7 @@ async function loadDashboard(){
   labourItems=ls.docs.map(d=>({id:d.id,...d.data()}));
   rateItems=rs.docs.map(d=>({id:d.id,...d.data()}));
   fillCustomerSelects();
+  startAdminRequestsListener();
   await Promise.all([loadHomeCounts(),loadGarageSettings()]);
  }catch(e){alert("Loading error: "+e.message)}
 }
@@ -1243,7 +1244,7 @@ async function sendCustomerWhatsAppRequest(c,type){
    registration,model:customerVehicle?.model||"",message:text,
    status:"pending",createdAt:serverTimestamp(),updatedAt:serverTimestamp()
   });
-  popup.location.href=`https://wa.me/91${phone}?text=${encodeURIComponent(text)}`;
+  popup.location.href=`https://api.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(text)}`;
  }catch(e){popup.close();alert("Request save nahi hui: "+e.message)}
 }
 window.saveCustomerEdit=async function(){
@@ -1586,7 +1587,7 @@ window.notifyCustomerDueDate=function(){
  $("liveDueDateInfo").textContent=`Admin aur Customer (${dueDate}) ke liye reminder set ho gaya hai.`;
  $("liveDueDateInfo").className="success";
  if(validPhone(phone)){
-  window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`,"_blank");
+  window.open(`https://api.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(msg)}`,"_blank");
  }else{
   alert("Reminder date save ho gayi hai. Customer ka valid 10-digit WhatsApp number nahi mila.");
  }
@@ -2457,7 +2458,14 @@ $("updateBillForm").addEventListener("submit",async e=>{
 });
 
 // ALL REQUESTS
-let allRequests=[];
+let allRequests=[],adminReqUnsub=null;
+function startAdminRequestsListener(){
+ if(adminReqUnsub)return;
+ adminReqUnsub=onSnapshot(collection(db,"customerRequests"),()=>{
+  loadHomeCounts();
+  if(!$("servicePage").classList.contains("hidden")&&$("requestDetails").classList.contains("hidden"))loadRequests();
+ },e=>console.error("Admin requests listener:",e));
+}
 function requestTypeName(request){
  const kind=String(request.requestType||request.serviceType||request.purpose||request.requestFor||request.category||request.type||"").toLowerCase().replace(/[\s-]+/g,"_");
  if(kind.includes("breakdown")||kind.includes("brackdown"))return "Breakdown Service";
@@ -2710,7 +2718,7 @@ $("addRequestForm").addEventListener("submit",async e=>{
    message:finalMsg,status:"pending",customerSeen:false,
    createdAt:serverTimestamp(),updatedAt:serverTimestamp()
   });
-  window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(finalMsg)}`,"_blank");
+  window.open(`https://api.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(finalMsg)}`,"_blank");
   toggleAddRequestForm(false);
   await loadRequests();
  }catch(err){message("addRequestMessage","Request save error: "+err.message)}
