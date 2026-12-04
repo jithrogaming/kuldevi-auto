@@ -1722,7 +1722,7 @@ window.saveLiveVehicleBill=async function(){
   let billNumber=activeLiveBillDoc?.billNumber||"";
   if(billId){
    await updateDoc(doc(db,"bills",billId),{
-    billNumber,customerName:entry.customerName,customerPhone:entry.customerPhone||"",
+    billNumber,customerName:entry.customerName,customerPhone:String(entry.customerPhone||"").replace(/\D/g,"").slice(-10),
     items,parts,labour,discount,total,paid,balance:total-paid,paymentDueDate,
     workDescription:work,repairStatus,payments,updatedAt:serverTimestamp()
    });
@@ -1733,7 +1733,7 @@ window.saveLiveVehicleBill=async function(){
    billNumber=formatVehicleNumber(entry.registration)+"-"+dm;
    const newBill={
     billNumber,
-    customerId:entry.customerId||null,customerName:entry.customerName||"",customerPhone:entry.customerPhone||"",customerAddress:entry.customerAddress||"",
+    customerId:entry.customerId||null,customerName:entry.customerName||"",customerPhone:String(entry.customerPhone||"").replace(/\D/g,"").slice(-10),customerAddress:entry.customerAddress||"",
     vehicleId:null,liveEntryId:entry.id,registration:normalize(entry.registration),model:entry.model||"",
     workDescription:work,items,parts,labour,discount,total,paid,balance:total-paid,paymentDueDate,
     admissionAt:admission,deliveryAt:null,status:"in_garage",repairStatus,
@@ -2047,7 +2047,7 @@ $("createBillForm").addEventListener("submit",async e=>{
  if(!items.length)return message("createBillMessage","Enter at least one bill item.");
  const billCustomerName=$("billCustomerName").value.trim();
  if(!billCustomerName)return message("createBillMessage","Enter the customer name for this bill.");
- const billCustomerPhone=$("billCustomerPhone").value.trim()||c.phone||"";
+ const billCustomerPhone=String($("billCustomerPhone").value.trim()||c.phone||"").replace(/\D/g,"").slice(-10);
  const billReg=normalize($("billVehicleNumber").value)||v.registration;
  const work=items.map(item=>item.description).join("; ");
  const parts=items.reduce((sum,item)=>sum+item.total,0),labour=0;
@@ -2479,7 +2479,7 @@ async function loadRequests(){
    const customer=matchRequestCustomer(request);
    const vehicle=customer&&request.registration?vehicles.find(item=>item.customerId===customer.id&&normalize(item.registration)===normalize(request.registration)):null;
    return customer?{...request,customerId:customer.id,customerName:customer.name,phone:customer.phone,address:customer.address||"",model:request.model||vehicle?.model||""}:request;
-  });
+  }).filter(r=>String(r.status||"").toLowerCase()!=="accepted");
   $("requestDetails").classList.add("hidden");
   $("serviceList").classList.remove("hidden");
   $("serviceList").innerHTML=allRequests.length?`<div class="notebook-wrap"><table class="notebook-table">
