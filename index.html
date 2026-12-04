@@ -530,14 +530,32 @@ function updateStatusPill(elId,list){
  pill.style.color=meta.color;
  pill.classList.remove("hidden");
 }
+function reqAgeMs(r){
+ const ts=r.updatedAt?.toMillis?.()||r.createdAt?.toMillis?.()||new Date(r.updatedAt||r.createdAt||0).getTime()||0;
+ return ts?Date.now()-ts:0;
+}
 function startCustomerRequestsListener(){
  if(customerReqUnsub){customerReqUnsub();customerReqUnsub=null;}
  if(!loggedPhone)return;
  const q=query(collection(db,"customerRequests"),where("phone","==",loggedPhone));
  customerReqUnsub=onSnapshot(q,snap=>{
   const all=snap.docs.map(d=>({id:d.id,...d.data()}));
-  garageReqCache=all.filter(r=>r.sentBy!=="customer").sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
-  yourReqCache=all.filter(r=>r.sentBy==="customer").sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  const H24=24*60*60*1000,H48=48*60*60*1000;
+  garageReqCache=all.filter(r=>{
+   if(r.sentBy==="customer")return false;
+   if(reqAgeMs(r)>=H48){deleteDoc(doc(db,"customerRequests",r.id)).catch(()=>{});return false;}
+   return true;
+  }).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  yourReqCache=all.filter(r=>{
+   if(r.sentBy!=="customer")return false;
+   const st=String(r.status||"pending").toLowerCase();
+   if(st==="accepted")return false;
+   if((st==="waiting"||st==="rejected")&&reqAgeMs(r)>=H24){
+    deleteDoc(doc(db,"customerRequests",r.id)).catch(()=>{});
+    return false;
+   }
+   return true;
+  }).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
   $("garageRequestCount").textContent=garageReqCache.length;
   $("yourRequestCount").textContent=yourReqCache.length;
   updateStatusPill("garageStatusPill",garageReqCache);
