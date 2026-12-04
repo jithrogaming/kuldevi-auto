@@ -38,14 +38,16 @@ hr{border:0;border-top:1px solid var(--border);margin:17px 0}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .tag{display:inline-block;padding:4px 8px;border-radius:5px;background:#444;color:white;font-size:11px}
 .repair-status{display:inline-block;margin:4px 0;padding:5px 10px;border-radius:6px;background:#333;color:var(--yellow);font-weight:bold}
-.dash-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
-.dash-ring{border:2px solid #b58900;border-radius:999px;padding:3px;background:transparent}
-.dash-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 18px;margin:0;color:#222;background:#ffffff;font-size:16px;font-weight:bold;border-radius:999px;border:0;transition:transform .1s ease}
+.dash-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.dash-ring{border:2px solid #b58900;border-radius:18px;padding:3px;background:transparent;display:flex}
+.dash-btn{width:100%;min-height:72px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 12px;margin:0;color:#222;background:#ffffff;font-size:14px;font-weight:bold;border-radius:14px;border:0;text-align:left;transition:transform .1s ease}
 .dash-btn:active{transform:scale(0.97)}
-.dash-left{display:flex;align-items:center;gap:12px}
-.dash-icon{width:24px;text-align:center;font-size:18px;line-height:1}
-.dash-count{min-width:28px;text-align:right;font-size:18px;color:#b58900;font-weight:bold}
-.dash-arrow{color:var(--muted);font-size:18px;line-height:1}
+.dash-left{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.dash-label{line-height:1.2;word-break:break-word}
+.dash-count-box{min-width:30px;padding:4px 7px;border:1.5px solid #b58900;border-radius:7px;text-align:center;font-size:15px;color:#b58900;font-weight:bold;background:#fffdf2}
+.dash-count{font-size:15px;color:#b58900;font-weight:bold}
+.dash-center-btn{justify-content:center;text-align:center}
+.dash-center-btn .dash-left{align-items:center}
 .notebook-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:9px;background:var(--card)}
 .notebook-table{width:100%;min-width:520px;border-collapse:collapse;background-color:var(--card)}
 .notebook-table th,.notebook-table td{padding:10px;text-align:left;border-bottom:1px solid var(--border)}
@@ -95,54 +97,49 @@ hr{border:0;border-top:1px solid var(--border);margin:17px 0}
 
   <!-- CUSTOMER HOME -->
   <section id="customerHomePage" class="page hidden">
-   <div id="homeRequestStatusMsg" class="item hidden" style="border-color:#24b76b;background:color-mix(in srgb,#168342 20%,var(--item))" aria-live="polite"></div>
+   <div id="homeRequestStatusMsg" class="item hidden" style="border-color:#24b76b;background:color-mix(in srgb,#168342 20%,var(--item));padding:9px 11px;font-size:13px" aria-live="polite"></div>
    <div class="dash-list">
     <div class="dash-ring">
      <button class="dash-btn" onclick="openCustomerPage('garageRequestsPage')">
-      <span class="dash-left"><span class="dash-icon">🔔</span><span>Garage Request</span></span>
-      <span style="display:flex;align-items:center;gap:6px"><span id="garageStatusPill" class="tag hidden"></span><strong id="garageRequestCount" class="dash-count">0</strong></span>
+      <span class="dash-left"><span class="dash-label">Garage<br>Request</span><span id="garageStatusPill" class="tag hidden" style="font-size:10px;padding:2px 6px"></span></span>
+      <span class="dash-count-box"><strong id="garageRequestCount" class="dash-count">0</strong></span>
      </button>
     </div>
     <div class="dash-ring">
      <button class="dash-btn" onclick="openCustomerPage('yourRequestsPage')">
-      <span class="dash-left"><span class="dash-icon">📤</span><span>Your Request</span></span>
-      <span style="display:flex;align-items:center;gap:6px"><span id="yourStatusPill" class="tag hidden"></span><strong id="yourRequestCount" class="dash-count">0</strong></span>
+      <span class="dash-left"><span class="dash-label">Your<br>Request</span><span id="yourStatusPill" class="tag hidden" style="font-size:10px;padding:2px 6px"></span></span>
+      <span class="dash-count-box"><strong id="yourRequestCount" class="dash-count">0</strong></span>
      </button>
     </div>
     <div class="dash-ring">
-     <button class="dash-btn" onclick="openCustomerPage('trackingPage')">
-      <span class="dash-left"><span class="dash-icon">🔍</span><span>Track</span></span>
-      <span class="dash-arrow">›</span>
+     <button class="dash-btn dash-center-btn" onclick="sendInstantRequest('repairing','Repair Token Request')">
+      <span class="dash-left"><span class="dash-label">Repair<br>Token</span></span>
      </button>
     </div>
     <div class="dash-ring">
-     <button class="dash-btn" onclick="sendInstantRequest('repairing','Repair Token Request')">
-      <span class="dash-left"><span class="dash-icon">🔧</span><span>Repair Token Request</span></span>
-      <span class="dash-arrow">›</span>
+     <button class="dash-btn dash-center-btn" onclick="sendInstantRequest('service','Service Token Request')">
+      <span class="dash-left"><span class="dash-label">Service<br>Token</span></span>
      </button>
     </div>
     <div class="dash-ring">
-     <button class="dash-btn" onclick="sendInstantRequest('service','Service Token Request')">
-      <span class="dash-left"><span class="dash-icon">🛠️</span><span>Service Token Request</span></span>
-      <span class="dash-arrow">›</span>
+     <button class="dash-btn dash-center-btn" onclick="sendInstantRequest('home_service','Home Service Request')">
+      <span class="dash-left"><span class="dash-label">Home<br>Service</span></span>
      </button>
     </div>
     <div class="dash-ring">
-     <button class="dash-btn" onclick="sendInstantRequest('home_service','Home Service Request')">
-      <span class="dash-left"><span class="dash-icon">🏠</span><span>Home Service Request</span></span>
-      <span class="dash-arrow">›</span>
+     <button class="dash-btn dash-center-btn" onclick="openBreakdownPage()">
+      <span class="dash-left"><span class="dash-label">Breakdown<br>Request</span></span>
      </button>
     </div>
     <div class="dash-ring">
-     <button class="dash-btn" onclick="openBreakdownPage()">
-      <span class="dash-left"><span class="dash-icon">🚨</span><span>Breakdown / Towing Request</span></span>
-      <span class="dash-arrow">›</span>
+     <button class="dash-btn dash-center-btn" onclick="openCustomerPage('trackingPage')">
+      <span class="dash-left"><span class="dash-label">Track</span></span>
      </button>
     </div>
     <div class="dash-ring">
      <button class="dash-btn" onclick="openCustomerPage('customerBillsPage')">
-      <span class="dash-left"><span class="dash-icon">📑</span><span>Bill Details (Old / New) All</span></span>
-      <strong id="customerBillCount" class="dash-count">0</strong>
+      <span class="dash-left"><span class="dash-label">Bill Details</span></span>
+      <span class="dash-count-box"><strong id="customerBillCount" class="dash-count">0</strong></span>
      </button>
     </div>
    </div>
@@ -244,6 +241,13 @@ hr{border:0;border-top:1px solid var(--border);margin:17px 0}
   </section>
 
  </section>
+ <div id="acceptPopupBackdrop" class="hidden" style="position:fixed;inset:0;background:#0009;z-index:1000" onclick="closeAcceptPopup()"></div>
+ <div id="acceptPopupModal" class="card hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,360px);z-index:1001;border:2px solid #168342;margin:0;text-align:center;box-shadow:0 10px 30px #000b">
+  <h3 style="color:#168342;margin-top:0">✅ Request Accepted!</h3>
+  <p id="acceptPopupText" style="margin:8px 0 14px">Ab aapki request accept ho gayi hai! Live repair status dekhne ke liye <b>Track</b> button par jayein.</p>
+  <button type="button" class="green" style="width:100%;margin-bottom:6px" onclick="closeAcceptPopup();openCustomerPage('trackingPage')">🔍 TRACK PAR JAYEIN</button>
+  <button type="button" class="dark" style="width:100%" onclick="closeAcceptPopup()">OK</button>
+ </div>
  <div id="rowActionBackdrop" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:998" onclick="closeRowActionSheet()"></div>
  <div id="rowActionSheet" class="card hidden" style="position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:min(92vw,360px);z-index:999;border:2px solid var(--yellow);margin:0;box-shadow:0 8px 28px #000c">
   <div class="row" style="margin-bottom:8px"><strong id="rowActionTitle" style="color:var(--yellow)">Options</strong><button type="button" class="dark" style="padding:5px 10px" onclick="closeRowActionSheet()">×</button></div>
@@ -534,13 +538,30 @@ function reqAgeMs(r){
  const ts=r.updatedAt?.toMillis?.()||r.createdAt?.toMillis?.()||new Date(r.updatedAt||r.createdAt||0).getTime()||0;
  return ts?Date.now()-ts:0;
 }
+window.showAcceptPopup=function(req){
+ const reg=req?.registration?formatVehicleNumber(req.registration):"aapke vehicle";
+ $("acceptPopupText").innerHTML=`Ab aapki <b>${safe(requestTypeName(req))}</b> (${safe(reg)}) accept ho gayi hai! Live repair status dekhne ke liye <b>Track</b> button par jayein.`;
+ $("acceptPopupBackdrop").classList.remove("hidden");
+ $("acceptPopupModal").classList.remove("hidden");
+};
+window.closeAcceptPopup=function(){
+ $("acceptPopupBackdrop").classList.add("hidden");
+ $("acceptPopupModal").classList.add("hidden");
+};
 function startCustomerRequestsListener(){
  if(customerReqUnsub){customerReqUnsub();customerReqUnsub=null;}
  if(!loggedPhone)return;
  const q=query(collection(db,"customerRequests"),where("phone","==",loggedPhone));
  customerReqUnsub=onSnapshot(q,snap=>{
   const all=snap.docs.map(d=>({id:d.id,...d.data()}));
-  const H24=24*60*60*1000,H48=48*60*60*1000;
+  const H48=48*60*60*1000;
+  const seenAcc=JSON.parse(localStorage.getItem("kuldeviSeenAccepted")||"[]");
+  const newlyAccepted=all.filter(r=>r.sentBy==="customer"&&String(r.status||"").toLowerCase()==="accepted"&&!seenAcc.includes(r.id));
+  if(newlyAccepted.length){
+   newlyAccepted.forEach(r=>seenAcc.push(r.id));
+   localStorage.setItem("kuldeviSeenAccepted",JSON.stringify(seenAcc.slice(-50)));
+   showAcceptPopup(newlyAccepted[0]);
+  }
   garageReqCache=all.filter(r=>{
    if(r.sentBy==="customer")return false;
    if(reqAgeMs(r)>=H48){deleteDoc(doc(db,"customerRequests",r.id)).catch(()=>{});return false;}
@@ -550,7 +571,7 @@ function startCustomerRequestsListener(){
    if(r.sentBy!=="customer")return false;
    const st=String(r.status||"pending").toLowerCase();
    if(st==="accepted")return false;
-   if((st==="waiting"||st==="rejected")&&reqAgeMs(r)>=H24){
+   if((st==="waiting"||st==="rejected")&&reqAgeMs(r)>=H48){
     deleteDoc(doc(db,"customerRequests",r.id)).catch(()=>{});
     return false;
    }
@@ -672,7 +693,7 @@ window.openCustomerRequestDetail=async function(id,mode){
   ${(r.serviceLocation||r.address)?`<div><b>Location / Address:</b> ${safe(r.serviceLocation||r.address)}</div>`:""}
   <hr>
   <div><b>Details:</b><br>${safe(r.message||"")}</div>
-  <div style="margin-top:12px"><button type="button" class="red" onclick="deleteCustomerRequest('${safe(r.id)}','${mode}')">DELETE</button></div>`;
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${mode==="garage"&&String(r.status||"").toLowerCase()!=="accepted"?`<button type="button" class="green" onclick="acceptGarageRequest('${safe(r.id)}')">✅ ACCEPT REQUEST</button>`:""}<button type="button" class="red" onclick="deleteCustomerRequest('${safe(r.id)}','${mode}')">DELETE</button></div>`;
  detailEl.classList.remove("hidden");
 };
 window.closeCustomerRequestDetail=function(mode){
@@ -680,6 +701,13 @@ window.closeCustomerRequestDetail=function(mode){
  const detailEl=$(mode==="garage"?"garageRequestDetailView":"yourRequestDetailView");
  detailEl.classList.add("hidden");
  listEl.classList.remove("hidden");
+};
+window.acceptGarageRequest=async function(id){
+ try{
+  await updateDoc(doc(db,"customerRequests",id),{status:"accepted",customerSeen:true,updatedAt:serverTimestamp()});
+  alert("Request Accepted! Garage ko notification mil gaya hai.");
+  await loadGarageRequestsPage();
+ }catch(e){alert("Error: "+e.message)}
 };
 window.deleteCustomerRequest=async function(id,mode){
  if(!confirm("Kya aap is request ko hatana chahte hain?"))return;
@@ -738,7 +766,6 @@ window.sendInstantRequest=async function(reqType,title){
   return;
  }
  const garagePhone=String(garageSettings.phone||"8866972211").replace(/\D/g,"");
- const popup=validPhone(garagePhone)?window.open("about:blank","_blank"):null;
  const regFormatted=formatVehicleNumber(registration);
  const msg=`${title} — Name: ${name}, Mobile: ${phone}, Vehicle: ${regFormatted}${model?" ("+model+")":""}${address?", Address: "+address:""}${liveLoc?", Location: "+liveLoc:""}`;
  const autoReply="🙏 Dhanyavaad! Garage aapse bahut hi jaldi sampark karega. Thanks!";
@@ -756,12 +783,10 @@ window.sendInstantRequest=async function(reqType,title){
   if(validPhone(garagePhone)){
    const waText=`Namaste Kuldevi Auto, mujhe *${title}* chahiye.\nName: ${name}\nMobile: ${phone}\nVehicle: ${regFormatted}${model?" ("+model+")":""}${address?"\nAddress: "+address:""}${liveLoc?"\nLocation: "+liveLoc:""}`;
    waUrl=`https://api.whatsapp.com/send?phone=91${garagePhone}&text=${encodeURIComponent(waText)}`;
-   if(popup)popup.location.href=waUrl;
   }
   showCustomerThankYou(title,waUrl);
   await loadCustomerRequestCounts();
  }catch(err){
-  if(popup)popup.close();
   alert("Request bhejne me error: "+err.message);
  }
 };
