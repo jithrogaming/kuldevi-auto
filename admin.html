@@ -2,121 +2,197 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Kuldevi Auto</title>
-
+<meta name="theme-color" content="#ea580c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kuldevi Auto">
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap');
 :root{
- --bg:#111;--card:#202020;--item:#292929;--text:#fff;
- --muted:#aaa;--border:#444;--yellow:#ffd000;--input:#292929;
+ --bg:#0f172a;--card:#1e293b;--item:#0f172a;--text:#f1f5f9;
+ --muted:#94a3b8;--border:#334155;--yellow:#fb923c;--input:#0f172a;
 }
 body.light{
- --bg:#f2f3f5;--card:#fff;--item:#f4f4f4;--text:#222;
- --muted:#666;--border:#ddd;--input:#fff;
+ --bg:#f8fafc;--card:#ffffff;--item:#f8fafc;--text:#0f172a;
+ --muted:#64748b;--border:#e2e8f0;--yellow:#ea580c;--input:#ffffff;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:85px}
-header{position:relative;width:100%;max-width:950px;margin:0 auto;height:130px;background:var(--card);text-align:center;padding:10px 14px;border-bottom:4px solid var(--yellow);overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;min-height:100%;margin:0;background:#090e17;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+body{display:flex;justify-content:center;align-items:flex-start}
+.app-frame{width:100%;max-width:480px;min-height:100vh;background:var(--bg);color:var(--text);position:relative;display:flex;flex-direction:column;box-shadow:0 0 35px rgba(0,0,0,0.8);overflow-x:hidden;margin:0 auto;padding-bottom:84px}
+
+/* BOOT & SPLASH (MATCHING SHIV CONSTRUCTION) */
+.splash-overlay{position:fixed;inset:0;z-index:2000;display:flex;justify-content:center;align-items:center;padding:24px;background:#f8fafc}
+.splash-overlay.brand-stage{background:radial-gradient(circle at 50% 38%,rgba(245,158,11,0.42) 0%,transparent 65%),linear-gradient(180deg,#5c5346 0%,#3d3935 55%,#1e242b 100%)}
+.boot-white-card{width:100%;max-width:340px;background:#fff;border-radius:24px;padding:38px 24px;text-align:center;box-shadow:0 12px 35px rgba(15,23,42,0.08);border:1px solid #f1f5f9;color:#0f172a}
+.boot-logo-box{width:96px;height:96px;margin:0 auto 18px auto;border-radius:22px;overflow:hidden;border:2px solid #fde68a;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.06)}
+.boot-logo-box img{width:100%;height:100%;object-fit:cover}
+.splash-brand-logo{width:112px;height:112px;border-radius:26px;background:#fff;padding:6px;margin:0 auto 22px auto;box-shadow:0 10px 28px rgba(0,0,0,0.35);overflow:hidden}
+.splash-brand-logo img{width:100%;height:100%;object-fit:cover;border-radius:20px}
+.build-dream-tag{font-size:12px;font-weight:900;color:#fde68a;text-transform:uppercase;letter-spacing:2.5px;margin-bottom:6px}
+.title-shiv{font-family:'Montserrat',sans-serif;font-size:46px;font-weight:900;line-height:0.95;text-transform:uppercase;background:linear-gradient(180deg,#fff7cc 0%,#ffc000 35%,#ff7300 70%,#cc3700 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.35))}
+.title-construction{font-family:'Montserrat',sans-serif;font-size:26px;font-weight:900;background:linear-gradient(180deg,#fff2b2 0%,#ffa500 40%,#ff5e00 75%,#b32d00 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.35))}
+.splash-loader{margin:30px auto 0 auto;width:44px;height:44px;border:4px solid rgba(255,183,3,0.25);border-top:4px solid #ffb703;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+/* HEADER (OLD LAYOUT + NEW ORANGE/LIGHT COLOR) */
+header{position:relative;width:100%;height:130px;background:linear-gradient(135deg,#ea580c,#c2410c);text-align:center;padding:10px 14px;border-bottom:4px solid #ea580c;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center}
 header .header-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-header .header-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.45);padding:6px 16px;border-radius:14px}
-header h1{margin:4px 0;color:var(--yellow);font-size:25px}
-header p{margin:4px 0 0;color:#fff}
-main{max-width:950px;margin:auto;padding:12px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;margin:12px 0}
-h2,h3{margin-top:5px}
-input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid var(--border);border-radius:7px;font-size:15px;background:var(--input);color:var(--text)}
-textarea{min-height:85px}
-label{font-weight:bold;font-size:14px}
-button{padding:12px 14px;border:0;border-radius:8px;background:var(--yellow);color:#171717;font-weight:bold;cursor:pointer;margin:4px 2px}
-button.dark{background:#333;color:white}
-button.red{background:#c62828;color:white}
-button.green{background:#168342;color:white}
-button:disabled{opacity:.5}
-.hidden{display:none!important}
-.muted{color:var(--muted);font-size:13px}
-.error{color:#ff5252}
-.success{color:#24b76b}
-hr{border:0;border-top:1px solid var(--border);margin:17px 0}
-.wide{width:100%;text-align:left;padding:19px;margin:6px 0;color:white;background:linear-gradient(90deg,#171717,#555);font-size:16px;border-radius:10px}
-body.light .wide{background:linear-gradient(90deg,#444,#aaa);color:white}
-.dash-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
-.dash-ring{border:2px solid #b58900;border-radius:18px;padding:3px;background:transparent;display:flex}
-.dash-btn{width:100%;min-height:70px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 12px;margin:0;color:white;background:linear-gradient(90deg,#171717,#555);font-size:14px;font-weight:bold;border-radius:14px;border:0;text-align:left;transition:transform .1s ease}
+header .header-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.42);padding:6px 16px;border-radius:14px}
+header h1{margin:4px 0;color:#ffd000;font-size:23px}
+header p{margin:4px 0 0;color:#fff;font-size:13px}
+.dash-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.dash-ring{border:2px solid #ea580c;border-radius:18px;padding:3px;background:var(--card);display:flex;box-shadow:0 3px 10px rgba(234,88,12,0.08)}
+.dash-btn{width:100%;min-height:74px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 12px;margin:0;color:var(--text);background:linear-gradient(135deg,var(--card),var(--item));font-size:14.5px;font-weight:800;border-radius:14px;border:0;text-align:left;transition:transform .1s ease}
 .dash-btn:active{transform:scale(0.97)}
-body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
 .dash-left{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
-.dash-label{line-height:1.2;word-break:break-word}
-.dash-count-box{min-width:30px;padding:4px 7px;border:1.5px solid #b58900;border-radius:7px;text-align:center;font-size:15px;color:var(--yellow);font-weight:bold;background:rgba(0,0,0,0.35)}
-.dash-count{font-size:15px;color:var(--yellow);font-weight:bold}
+.dash-label{line-height:1.25}
 .dash-center-btn{justify-content:center;text-align:center}
 .dash-center-btn .dash-left{align-items:center}
-.req-type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 12px}
-.req-type-btn{padding:11px 8px;border-radius:9px;border:2px solid var(--border);background:var(--item);color:var(--text);font-size:13px;font-weight:bold;cursor:pointer;margin:0}
-.req-type-btn.active{border-color:var(--yellow);background:#168342;color:#fff}
-.top-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.small-btn{width:100%;min-height:65px;background:var(--card);color:var(--text);border:1px solid var(--yellow)}
-.item{background:var(--item);border:1px solid var(--border);padding:13px;border-radius:9px;margin:9px 0}
-.item strong,.page-title{color:var(--yellow)}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.amount{font-size:21px;color:var(--yellow);font-weight:bold}
-.tag{display:inline-block;padding:4px 8px;border-radius:5px;background:#444;color:white;font-size:11px}
-.repair-status{display:inline-block;margin:6px 0;padding:5px 9px;border-radius:6px;background:#333;color:var(--yellow);font-weight:bold}
-.repair-status-select{width:auto;min-width:190px;margin:6px 4px 6px 0;padding:9px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:repeat(2,1fr);background:var(--card);border-top:2px solid var(--yellow);padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
-.nav-btn{background:transparent;color:var(--text);margin:0;padding:7px 2px;font-size:11px;min-width:0}
-.nav-btn span{display:block;font-size:20px;margin-bottom:4px}
-.nav-btn.active{color:var(--yellow)}
- .bill-box{background:var(--item);padding:14px;border-radius:10px;margin:10px 0}
-.bill-table-wrap{overflow-x:auto;margin:10px 0}
-.bill-table{width:100%;border-collapse:collapse;min-width:760px;background:var(--card)}
-.bill-table th,.bill-table td{border:1px solid var(--border);padding:9px;text-align:left}
-.bill-table th{background:var(--item);color:var(--yellow)}
-.bill-table input{margin:0;min-width:70px;padding:9px}
-.bill-table select{margin:0;min-width:160px;padding:9px}
-.stock-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.stock-summary .item{margin:0;text-align:center}
-.stock-summary strong{display:block;color:var(--yellow);font-size:20px;margin-top:5px}
-.stock-table-wrap{overflow-x:auto;margin:12px 0}
-.stock-table{width:100%;border-collapse:collapse;min-width:560px;background:var(--card)}
-.stock-table th,.stock-table td{border:1px solid var(--border);padding:11px;text-align:left}
-.stock-table th{background:var(--item);color:var(--yellow);white-space:nowrap}
-.stock-table tbody tr:nth-child(even){background:var(--item)}
-.stock-table td.number{text-align:right;white-space:nowrap}
-.stock-table tfoot{font-weight:bold;background:var(--item)}
-.stock-table tfoot td:last-child{color:var(--yellow)}
-.notebook-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:9px;background:var(--card)}
-.notebook-table{width:100%;min-width:640px;border-collapse:collapse;background-color:var(--card);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 42px,var(--border) 43px)}
-.notebook-table th,.notebook-table td{padding:12px 10px;height:44px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--border)}
-.notebook-table th{height:auto;background:var(--item);color:var(--yellow);white-space:nowrap}
-.notebook-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--item) 65%,transparent)}
-.notebook-table .row-actions{white-space:nowrap}
-.notebook-table .row-actions button{padding:8px;margin:2px}
-.live-entry-row{cursor:pointer}
-.live-entry-row:hover{background:color-mix(in srgb,var(--yellow) 12%,var(--item))!important}
-.live-entry-details td{height:auto;white-space:normal;background:var(--card)}
-.notebook-table input,.notebook-table select{margin:0}
-.bill-table .item-description{min-width:180px}
-.bill-table .item-type{min-width:110px}
-.bill-table .item-catalog{min-width:180px}
-.bill-summary{max-width:400px;margin-left:auto}
+.dash-count-box{border:2px solid #ea580c;border-radius:10px;padding:4px 10px;background:#fff1e6;flex-shrink:0}
+body:not(.light) .dash-count-box{background:#0f172a}
+.dash-count{font-size:17px;font-weight:900;color:#ea580c}
+
+main{width:100%;padding:12px 14px;flex:1}
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:15px;margin:10px 0;box-shadow:0 4px 12px rgba(0,0,0,0.03)}
+h2,h3{margin-top:4px}
+input,select,textarea{width:100%;padding:10px 12px;margin:6px 0 11px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;background:var(--input);color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:#ea580c}
+textarea{min-height:80px}
+label{font-weight:800;font-size:12.5px;color:var(--text)}
+button{padding:11px 13px;border:0;border-radius:10px;background:#ea580c;color:#fff;font-weight:800;cursor:pointer;margin:4px 2px;font-size:13px}
+button.dark{background:#334155;color:#fff}
+button.red{background:#dc2626;color:#fff}
+button.green{background:#16a34a;color:#fff}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:12.5px}
+.error{color:#ef4444}
+.success{color:#16a34a}
+hr{border:0;border-top:1px solid var(--border);margin:15px 0}
+
+/* DASHBOARD CARDS (MATCHING SHIV CONSTRUCTION) */
+.workspace-banner{padding:6px 2px 10px}
+.workspace-title{font-size:21px;font-weight:900;color:var(--text);margin:0}
+.workspace-date{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.dashboard-grid{display:flex;flex-direction:column;gap:12px}
+.shiv-pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dash-card{background:var(--card);border-radius:18px;padding:14px 15px;border:1.5px solid var(--border);display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.03);transition:transform .1s;width:100%;text-align:left;color:var(--text);margin:0}
+.dash-card:active{transform:scale(0.98)}
+.dash-icon-box{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;flex-shrink:0}
+.dash-body{flex:1;min-width:0}
+.dash-title{font-size:14.5px;font-weight:800;color:var(--text);margin-bottom:2px;display:block}
+.dash-desc{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.3;display:block}
+.dc-live{border-left:5px solid #dc2626}
+.dc-live .dash-icon-box{background:#fee2e2;color:#dc2626}
+.dc-req{border-left:5px solid #2563eb}
+.dc-req .dash-icon-box{background:#e8f1ff;color:#2563eb}
+.dc-cust{border-left:5px solid #16a34a}
+.dc-cust .dash-icon-box{background:#dcfce7;color:#16a34a}
+.dc-bill{border-left:5px solid #1976b5}
+.dc-bill .dash-icon-box{background:#e0f2fe;color:#1976b5}
+.dc-stock{border-left:5px solid #ea580c}
+.dc-stock .dash-icon-box{background:#fff1e6;color:#ea580c}
+.dc-charges{border-left:5px solid #7c3aed}
+.dc-charges .dash-icon-box{background:#f3e8ff;color:#7c3aed}
+.dc-track{border-left:5px solid #0d9488}
+.dc-track .dash-icon-box{background:#ccfbf1;color:#0d9488}
+.dc-holiday{border-left:5px solid #d97706}
+.dc-holiday .dash-icon-box{background:#fef3c7;color:#d97706}
+.shiv-pill{background:#ea580c;color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;min-width:26px;text-align:center}
+.shiv-mini-btn{background:#16a34a;color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:8px;margin:0;white-space:nowrap}
+
+/* ITEM LISTS & TABLES */
+.item{background:var(--item);border:1.5px solid var(--border);border-radius:12px;padding:12px;margin:8px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#ea580c;color:#fff}
+.tag.green{background:#16a34a;color:#fff}
+.tag.red{background:#dc2626;color:#fff}
+.tag.blue{background:#0284c7;color:#fff}
+.bill-box{background:var(--item);border:1.5px solid var(--border);border-radius:12px;padding:12px;margin:10px 0}
+.bill-table-wrap,.notebook-wrap{width:100%;overflow-x:auto;border-radius:12px;border:1.5px solid var(--border);background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,0.03)}
+.notebook-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:0}
+.notebook-table th,.notebook-table td{border:1px solid var(--border);padding:8px 6px;text-align:left;vertical-align:middle}
+.notebook-table th{background:var(--item);font-weight:800;font-size:12px;color:var(--text);white-space:nowrap}
+.notebook-table td.number{text-align:right;font-weight:700;white-space:nowrap}
+.notebook-table tfoot td{background:var(--item);font-weight:800}
+.live-entry-row{cursor:pointer;user-select:none;-webkit-user-select:none}
+.live-entry-row:active{background:rgba(234,88,12,0.1)}
+.stock-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.stock-summary .item{margin:0;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.stock-summary strong{font-size:16px;color:#ea580c}
+.bill-table{width:100%;border-collapse:collapse;font-size:12px;margin:0}
+.bill-table th,.bill-table td{border:1px solid var(--border);padding:7px 5px;text-align:left;vertical-align:middle}
+.bill-table th{background:var(--item);font-weight:800}
+.bill-table input,.bill-table select{margin:0;padding:6px 7px;font-size:12px;border-radius:7px}
+.bill-header-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.bill-header-grid p{margin:3px 0;font-size:12.5px}
+.bill-brand-panel{text-align:right}
+.bill-brand-name{display:inline-block;border:1.5px solid var(--yellow);border-radius:8px;padding:5px 10px;font-weight:800;color:var(--yellow);margin-bottom:6px;font-size:13px}
+.bill-status-select{margin:0;padding:6px 8px;font-size:12px}
+.bill-summary{max-width:420px;margin-left:auto}
 .customer-menu-wrap,.customer-action-wrap{position:relative}
-.customer-menu{position:absolute;z-index:20;top:100%;left:6px;right:6px;background:var(--card);border:1px solid var(--yellow);border-radius:9px;padding:7px;box-shadow:0 5px 18px #0008}
+.customer-menu{position:absolute;z-index:20;top:100%;left:6px;right:6px;background:var(--card);border:1.5px solid var(--yellow);border-radius:10px;padding:7px;box-shadow:0 5px 18px rgba(0,0,0,0.2)}
 .customer-menu button{display:block;width:100%;text-align:left;margin:3px 0}
 .customer-action-wrap{margin:9px 0}
 .customer-action-wrap .item{margin:0}
-.customer-entry{display:block;width:100%;text-align:left;background:transparent;color:var(--text);font-size:16px;margin:0;padding:4px 0}
+.customer-entry{display:block;width:100%;text-align:left;background:transparent;color:var(--text);font-size:15px;margin:0;padding:4px 0}
 .customer-action-menu{top:auto;bottom:calc(100% - 8px)}
-.customer-action-hint{display:block;margin-top:7px}
-@media(max-width:500px){main{padding:9px}.card{padding:13px}.nav-btn{font-size:10px}}
+.customer-action-hint{display:block;margin-top:6px}
+
+/* SHIV-STYLE ITEM PICKER & AUTOCOMPLETE */
+.item-pick-wrap{display:flex;align-items:center;gap:4px;position:relative;min-width:165px}
+.item-pick-wrap input{flex:1;min-width:115px;font-size:12px;padding:6px 8px;border-radius:7px;font-weight:700}
+.list-pick-btn{padding:4px 7px;font-size:10px;line-height:1.1;border-radius:7px;background:var(--item);color:#1976b5;border:1.5px solid var(--border);margin:0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:34px;font-weight:800}
+.item-suggest-box{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:80;background:var(--card);border:1.5px solid #ea580c;border-radius:10px;max-height:210px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.25);-webkit-overflow-scrolling:touch}
+.item-suggest-opt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:12px;border-bottom:1px solid var(--border);cursor:pointer;background:transparent;color:var(--text);width:100%;text-align:left;margin:0;border-radius:0;font-weight:700}
+.item-suggest-opt:hover,.item-suggest-opt:active{background:var(--item)}
+.picker-modal-list{max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;-webkit-overflow-scrolling:touch}
+.picker-row-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 12px;margin:0;border-radius:10px;border:1px solid var(--border);background:var(--item);color:var(--text);font-size:12.5px;font-weight:700;text-align:left}
+.picker-row-btn:hover{border-color:#ea580c}
+.picker-rate{color:#15803d;font-weight:800;white-space:nowrap;font-size:12.5px}
+.picker-sort-btn{padding:8px 10px;font-size:11px;font-weight:800;border-radius:8px;background:var(--item);color:#ea580c;border:1.5px solid #ea580c;margin:0;white-space:nowrap}
+
+/* FIXED BOTTOM NAVIGATION BAR (480px SHIV STYLE) */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:6px 6px 8px;z-index:900;box-shadow:0 -4px 16px rgba(0,0,0,0.08)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;border-radius:12px;border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;margin:0}
+.nav-btn span{font-size:18px;line-height:1}
+.nav-btn.active{background:rgba(234,88,12,0.12);color:#ea580c}
+.sub-tabs-strip{display:flex;gap:4px;background:var(--item);border:1px solid var(--border);padding:4px;border-radius:12px;width:100%;margin:8px 0}
+.sub-tab-btn{flex:1;padding:9px 4px;border:none;border-radius:9px;background:transparent;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;text-align:center;margin:0}
+.sub-tab-btn.active{background:var(--card);color:#ea580c;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
+.page-title{font-size:18px;font-weight:900;margin:6px 0 10px}
 </style>
 </head>
-
 <body>
 
+<div id="bootSplashOverlay" class="splash-overlay">
+ <div id="bootWhiteCardStage" class="boot-white-card">
+  <div class="boot-logo-box">
+   <img id="bootCardLogoImg" alt="Kuldevi Auto">
+  </div>
+  <div style="font-size:21px;font-weight:900;color:#0f172a" id="bootCardCompName">Kuldevi Auto</div>
+  <div style="font-size:13.5px;font-weight:700;color:#64748b;margin-top:4px">Garage &amp; Bill Book</div>
+  <div style="font-size:13px;font-weight:700;color:#64748b;margin-top:22px">App load ho raha hai...</div>
+ </div>
+ <div id="brandSplashStage" class="hidden" style="text-align:center">
+  <div class="splash-brand-logo">
+   <img id="splashBrandLogoImg" alt="Kuldevi Auto">
+  </div>
+  <div class="build-dream-tag">YOUR TRUSTED GARAGE</div>
+  <div class="title-shiv">KULDEVI</div>
+  <div class="title-construction">AUTO</div>
+  <div class="splash-loader"></div>
+ </div>
+</div>
+
+<div class="app-frame">
 <header>
  <img id="headerGarageLogo" class="header-bg hidden" alt="Garage Header">
  <div class="header-content">
-  <h1><button type="button" id="refreshAppBtn" onclick="location.reload()" style="background:rgba(17,17,17,0.75);color:var(--yellow);border:2px solid #e53935;border-radius:999px;padding:7px 22px;font-size:22px;font-weight:bold;box-shadow:0 0 0 3px rgba(229,57,53,0.28);margin:4px 0">KULDEVI AUTO</button></h1>
+  <h1><button type="button" id="refreshAppBtn" onclick="location.reload()" style="background:rgba(17,17,17,0.75);color:#ffd000;border:2px solid #ea580c;border-radius:999px;padding:7px 22px;font-size:21px;font-weight:900;box-shadow:0 0 0 3px rgba(234,88,12,0.28);margin:4px 0">KULDEVI AUTO</button></h1>
   <p id="welcomeText" class="hidden">Welcome</p>
  </div>
 </header>
@@ -135,7 +211,7 @@ body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
 </section>
 
 <!-- CUSTOMER LIVE REPAIR TRACKING -->
-<section id="customerTrackingSection" class="card">
+<section id="customerTrackingSection" class="card hidden">
  <button id="trackingHomeBackBtn" type="button" class="dark hidden" onclick="goHome()">← HOME</button>
  <h2>Track Your Vehicle Repair</h2>
  <p class="muted">Live repair progress dekhne ke liye vehicle number aur registered mobile number enter karein.</p>
@@ -168,14 +244,9 @@ body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
     <span class="dash-count-box"><strong id="serviceRequestCount" class="dash-count">0</strong></span>
    </button>
   </div>
-  <div class="dash-ring">
+  <div class="dash-ring" style="grid-column:span 2">
    <button id="customerListButton" class="dash-btn dash-center-btn" type="button" onclick="openPage('customerPage')">
-    <span class="dash-left"><span class="dash-label">Customer<br>List</span></span>
-   </button>
-  </div>
-  <div class="dash-ring">
-   <button class="dash-btn dash-center-btn" onclick="openPage('businessPage')">
-    <span class="dash-left"><span class="dash-label">BILL</span></span>
+    <span class="dash-left"><span class="dash-label">Customer &amp; Bill</span></span>
    </button>
   </div>
   <div class="dash-ring">
@@ -195,7 +266,7 @@ body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
   </div>
   <div class="dash-ring">
    <button class="dash-btn" onclick="openPage('holidayPage')">
-    <span class="dash-left"><span class="dash-label">Holyday</span><span id="nextHolidayBadge" style="font-size:11px"></span></span>
+    <span class="dash-left"><span class="dash-label">Holyday</span><span id="nextHolidayBadge" style="font-size:11px;color:#ea580c;font-weight:800"></span></span>
    </button>
   </div>
  </div>
@@ -409,7 +480,7 @@ body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
 <section id="customerPage" class="page hidden">
  <div class="card">
   <button class="dark" onclick="goHome()">← HOME</button>
-  <h2 class="page-title">Customer List</h2>
+  <h2 class="page-title">Customer &amp; Bill</h2>
   <button class="green" onclick="openPage('addCustomerPage')">＋ ADD CUSTOMER</button>
   <input id="customerSearch" placeholder="Search customer, mobile or vehicle">
   <select id="customerSort" aria-label="Sort customers">
@@ -427,6 +498,96 @@ body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
  <div class="card">
   <button class="dark" onclick="openPage('customerPage')">← BACK</button>
   <div id="customerDetailsContent"></div>
+ </div>
+</section>
+
+<!-- SHIV-STYLE 2-TAB CUSTOMER BILL PAGE -->
+<section id="shivBillPage" class="page hidden">
+ <div class="card">
+  <div class="row" style="margin-bottom:8px">
+   <button type="button" class="dark" onclick="closeShivBillEditor()">← BACK</button>
+   <div style="display:flex;gap:6px">
+    <button type="button" class="dark" onclick="printShivBill()">🖨️</button>
+    <button type="button" class="green" onclick="shareShivBillWA()">📲</button>
+   </div>
+  </div>
+  <h2 class="page-title" style="color:#ea580c">Bill &amp; Payment</h2>
+  <div class="bill-box" style="margin-bottom:8px">
+   <div id="shivBillCustInfo" style="font-size:13px;line-height:1.5"></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+    <div>
+     <label>Vehicle</label>
+     <select id="shivBillVehicleSelect" style="margin:3px 0 0;padding:7px;font-size:12px"></select>
+    </div>
+    <div>
+     <label>Bill Date</label>
+     <input id="shivBillDateInput" type="date" style="margin:3px 0 0;padding:7px;font-size:12px">
+    </div>
+   </div>
+  </div>
+
+  <div class="sub-tabs-strip">
+   <button type="button" id="shivTabBillBtn" class="sub-tab-btn active" onclick="switchShivBillTab('bill')">1. Bill (Parts &amp; Charges)</button>
+   <button type="button" id="shivTabPayBtn" class="sub-tab-btn" onclick="switchShivBillTab('payment')">2. Payment (Advance / Last)</button>
+  </div>
+
+  <div id="shivPaneBill">
+   <div class="bill-table-wrap">
+    <table class="bill-table">
+     <thead><tr><th>No</th><th>Items</th><th>Rate</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+     <tbody id="shivBillItemsBody"></tbody>
+    </table>
+   </div>
+   <button type="button" class="dark" style="width:100%;margin-top:8px" onclick="addShivBillItemRow()">＋ Add Item (Parts / Charges)</button>
+  </div>
+
+  <div id="shivPanePayment" class="hidden">
+   <div class="bill-table-wrap">
+    <table class="bill-table">
+     <thead><tr><th>No</th><th>Date</th><th>Type</th><th>Mode</th><th>Amount ₹</th><th></th></tr></thead>
+     <tbody id="shivBillPayBody"></tbody>
+    </table>
+   </div>
+   <div class="item" style="margin-top:10px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+     <div>
+      <label>Date</label>
+      <input id="shivPayDateInput" type="date" style="margin:3px 0 8px;padding:8px;font-size:12.5px">
+     </div>
+     <div>
+      <label>Payment Type</label>
+      <select id="shivPayStageInput" style="margin:3px 0 8px;padding:8px;font-size:12.5px">
+       <option value="Advance">Advance</option>
+       <option value="Bichme">Bichme (Mid)</option>
+       <option value="Last">Last (Final)</option>
+      </select>
+     </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+     <div>
+      <label>Mode</label>
+      <select id="shivPayModeInput" style="margin:3px 0 8px;padding:8px;font-size:12.5px">
+       <option value="Offline">Offline (Cash)</option>
+       <option value="Online">Online</option>
+      </select>
+     </div>
+     <div>
+      <label>Amount ₹</label>
+      <input id="shivPayAmountInput" type="number" min="0" step="0.01" placeholder="₹ Amount" style="margin:3px 0 8px;padding:8px;font-size:12.5px">
+     </div>
+    </div>
+    <button type="button" class="green" style="width:100%" onclick="addShivBillPayment()">＋ Add Payment</button>
+   </div>
+  </div>
+
+  <div class="bill-box" style="border:2px solid #1976b5;margin-top:12px">
+   <div class="row" style="font-size:13px"><span>Total Bill:</span><b id="shivBillSumTotal" style="color:#1976b5">₹0</b></div>
+   <div class="row" style="font-size:13px;margin-top:4px;color:#16a34a"><span>Total Paid:</span><b id="shivBillSumPaid">₹0</b></div>
+   <div class="row" style="font-size:15px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);color:#ea580c"><b>Balance (Baki):</b><b id="shivBillSumBalance">₹0</b></div>
+  </div>
+
+  <button type="button" class="green" style="width:100%;margin-top:8px;padding:13px" onclick="saveShivBill()">💾 SAVE BILL</button>
+  <p id="shivBillSaveMsg" class="muted"></p>
  </div>
 </section>
 
@@ -495,9 +656,13 @@ body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
 <!-- BUSINESS DETAILS -->
 <section id="businessPage" class="page hidden">
  <div class="card">
-  <button class="dark" onclick="goHome()">← BACK</button>
-  <h2 class="page-title">Bill</h2>
-  <button class="green" onclick="showCreateBill()">＋ CREATE NEW BILL</button>
+  <div class="row" style="margin-bottom:8px">
+   <button class="dark" onclick="goHome()">← HOME</button>
+   <button class="green" onclick="openPage('livePage')">🔧 LIVE BILL BANAYEIN</button>
+  </div>
+  <h2 class="page-title">Bill Book &amp; History</h2>
+  <p class="muted" style="margin-top:-4px;margin-bottom:8px">Live section me bill create aur save karne par sabhi bills yahan history me save rahenge.</p>
+  <button class="dark" onclick="showCreateBill()">＋ CREATE MANUAL BILL</button>
   <div id="businessTotals"></div>
   <input id="billSearch" placeholder="Search bill, customer or vehicle">
   <select id="billSort" aria-label="Sort bills">
@@ -642,10 +807,31 @@ body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
   </div>
   <button onclick="saveGarageSettings()">SAVE GARAGE DETAILS</button>
   <p id="settingsMessage" class="muted"></p>
+
+  <hr>
+  <h3>💾 Backup &amp; Restore (Data Backup)</h3>
+  <p class="muted">Apne pure garage data (Customers, Vehicles, Stock, Charges, Live Entries, Bills, Holidays &amp; Settings) ki JSON backup file download ya restore karein.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+   <button type="button" class="green" onclick="downloadGarageBackup()">⬇ DOWNLOAD BACKUP (JSON)</button>
+  </div>
+  <label style="margin-top:8px;display:block">Backup File (.json) se Restore Karein</label>
+  <input id="restoreBackupFile" type="file" accept=".json,application/json">
+  <button type="button" class="dark" onclick="restoreGarageBackup()">⬆ RESTORE BACKUP</button>
+  <p id="backupRestoreMsg" class="muted"></p>
  </div>
 </section>
 
 </section>
+<div id="billItemPickerBackdrop" class="hidden" style="position:fixed;inset:0;background:#0009;z-index:1000" onclick="closeBillItemPicker()"></div>
+<div id="billItemPickerModal" class="card hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);z-index:1001;border:2px solid var(--yellow);margin:0;box-shadow:0 10px 30px #000c">
+ <div class="row" style="margin-bottom:6px"><strong style="color:var(--yellow);font-size:14px">📋 Item / Charge Select Karein</strong><button type="button" class="dark" style="padding:4px 10px" onclick="closeBillItemPicker()">×</button></div>
+ <div style="display:flex;gap:6px;align-items:center;margin:4px 0 8px">
+  <input id="billPickerSearch" placeholder="🔍 Filter (clutch, oil, charge...)" style="flex:1;font-size:12px;padding:8px 10px;margin:0">
+  <button type="button" id="billPickerSortBtn" class="picker-sort-btn" onclick="toggleBillPickerSort()">A–Z ⇅</button>
+ </div>
+ <div id="billPickerList" class="picker-modal-list"></div>
+ <button type="button" class="dark" style="width:100%;font-size:12.5px;padding:9px" onclick="closeBillItemPicker()">Close</button>
+</div>
 <div id="rowActionBackdrop" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:998" onclick="closeRowActionSheet()"></div>
 <div id="rowActionSheet" class="card hidden" style="position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:min(92vw,360px);z-index:999;border:2px solid var(--yellow);margin:0;box-shadow:0 8px 28px #000c">
  <div class="row" style="margin-bottom:8px"><strong id="rowActionTitle" style="color:var(--yellow)">Options</strong><button type="button" class="dark" style="padding:5px 10px" onclick="closeRowActionSheet()">×</button></div>
@@ -657,6 +843,7 @@ body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
  <button class="nav-btn active" data-page="homePage" onclick="openPage('homePage')"><span>⌂</span>Home</button>
  <button class="nav-btn" data-page="settingsPage" onclick="openPage('settingsPage')"><span>⚙</span>Setting</button>
 </nav>
+</div>
 
 <script type="module">
 
@@ -822,7 +1009,35 @@ window.setTheme=function(theme){
  document.body.classList.toggle("light",theme==="light");
  localStorage.setItem("kuldeviTheme",theme);
 };
-setTheme(localStorage.getItem("kuldeviTheme")||"dark");
+setTheme(localStorage.getItem("kuldeviTheme")||"light");
+
+const DEFAULT_KULDEVI_LOGO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='36' fill='%23ffffff'/%3E%3Ccircle cx='100' cy='100' r='86' fill='none' stroke='%23ea580c' stroke-width='6'/%3E%3Ctext x='100' y='92' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='28' fill='%230f172a'%3EKULDEVI%3C/text%3E%3Ctext x='100' y='122' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='24' fill='%23ea580c'%3EAUTO%3C/text%3E%3Crect x='50' y='138' width='100' height='20' rx='5' fill='%23dc2626'/%3E%3Ctext x='100' y='152' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='11' fill='%23ffffff' letter-spacing='1'%3ERAJKOT%3C/text%3E%3C/svg%3E";
+(function initKuldeviSplash(){
+ const bootImg=$("bootCardLogoImg"),splashImg=$("splashBrandLogoImg"),thumbImg=$("headerThumbLogo");
+ if(bootImg)bootImg.src=DEFAULT_KULDEVI_LOGO;
+ if(splashImg)splashImg.src=DEFAULT_KULDEVI_LOGO;
+ if(thumbImg)thumbImg.src=DEFAULT_KULDEVI_LOGO;
+ const ov=$("bootSplashOverlay"),s1=$("bootWhiteCardStage"),s2=$("brandSplashStage");
+ if(ov&&s1&&s2){
+  setTimeout(()=>{
+   s1.classList.add("hidden");
+   s2.classList.remove("hidden");
+   ov.classList.add("brand-stage");
+   setTimeout(()=>{ov.classList.add("hidden");},900);
+  },700);
+ }
+})();
+
+window.toggleQuickTheme=function(){
+ const isLight=document.body.classList.contains("light");
+ setTheme(isLight?"dark":"light");
+};
+function updateHomeDate(){
+ const el=$("homeTodayDate");
+ if(!el)return;
+ el.textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+updateHomeDate();
 
 // NAVIGATION
 window.openPage=function(id){
@@ -919,7 +1134,7 @@ onAuthStateChanged(auth,user=>{
  if(user)verifyAdmin(user);
  else{
   $("loginSection").classList.remove("hidden");
-  $("customerTrackingSection").classList.remove("hidden");
+  $("customerTrackingSection").classList.add("hidden");
   $("trackingHomeBackBtn").classList.add("hidden");
   $("adminSection").classList.add("hidden");
   $("bottomNav").classList.add("hidden");
@@ -1131,13 +1346,10 @@ function renderCustomers(){
    const c=customers.find(x=>x.id===el.dataset.id);
    if(!c)return;
    openRowActionSheet(c.name||"Customer",`
-    <button type="button" class="green" onclick="closeRowActionSheet();openCustomer('${safe(c.id)}')">RE-EDIT</button>
-    <button type="button" class="dark" onclick="closeRowActionSheet();customerListAction('${safe(c.id)}','service')">SERVICE REQUEST</button>
-    <button type="button" class="dark" onclick="closeRowActionSheet();customerListAction('${safe(c.id)}','visit')">VISIT REQUEST</button>
-    <button type="button" class="dark" onclick="closeRowActionSheet();customerListAction('${safe(c.id)}','payment')">PAYMENT REQUEST</button>
-    <button type="button" class="dark" onclick="closeRowActionSheet();customerListAction('${safe(c.id)}','bill')">EDIT BILL</button>
-    <button type="button" class="dark" onclick="closeRowActionSheet();customerListAction('${safe(c.id)}','block')">${c.blocked?'UNBLOCK':'BLOCK'}</button>
-    <button type="button" class="red" onclick="closeRowActionSheet();deleteCustomerRecord('${safe(c.id)}')">DELETE</button>
+    <button type="button" class="green" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(c.id)}'})">🧾 ＋ NEW BILL</button>
+    <button type="button" class="dark" onclick="closeRowActionSheet();openCustomer('${safe(c.id)}')">✏️ EDIT / DETAILS</button>
+    <button type="button" class="dark" onclick="closeRowActionSheet();customerListAction('${safe(c.id)}','block')">${c.blocked?'UNBLOCK':'🚫 BLOCK'}</button>
+    <button type="button" class="red" onclick="closeRowActionSheet();deleteCustomerRecord('${safe(c.id)}')">🗑️ DELETE</button>
    `);
   }
  );
@@ -1177,7 +1389,14 @@ window.openCustomer=function(id){
  <h3>Vehicle Details</h3>
  <div class="notebook-wrap"><table class="notebook-table"><thead><tr><th>No.</th><th>Vehicle Number</th><th>Model</th><th></th></tr></thead><tbody id="editVehiclesBody">${vs.map((v,i)=>`<tr><td>${i+1}</td><td><input class="edit-vehicle-registration" data-vehicle-id="${safe(v.id)}" value="${safe(formatVehicleNumber(v.registration)||v.registration)}" maxlength="13" aria-label="Vehicle number"></td><td><input class="edit-vehicle-model" data-vehicle-id="${safe(v.id)}" value="${safe(v.model||"")}" aria-label="Vehicle model"></td><td></td></tr>`).join("")}</tbody></table></div>
  <button type="button" class="dark" onclick="addCustomerDetailVehicle()">＋ ADD VEHICLE</button>
- <button class="green" onclick="saveCustomerEdit()">SAVE ALL DETAILS</button>`;
+ <button class="green" onclick="saveCustomerEdit()">SAVE ALL DETAILS</button>
+ <hr>
+ <div class="row" style="margin-bottom:8px">
+  <h3 style="margin:0">🧾 Bills (Notebook Format)</h3>
+  <button type="button" class="green" style="margin:0" onclick="openShivBillEditor({customerId:'${safe(id)}'})">＋ NEW BILL</button>
+ </div>
+ <div id="custDetailBillsWrap"></div>`;
+ renderCustomerDetailBills(id);
  document.querySelectorAll(".edit-vehicle-registration").forEach(input=>input.addEventListener("input",()=>{input.value=formatVehicleNumber(input.value)}));
  openPage("customerDetailsPage");
 };
@@ -1489,14 +1708,157 @@ function renderLiveEntries(){
   [entry.customerName,entry.customerPhone,entry.registration].some(value=>String(value||"").toLowerCase().includes(search))
  );
  $("liveList").innerHTML=list.length?`<div class="notebook-wrap"><table class="notebook-table">
-  <thead><tr><th>Customer Name</th><th>Mobile Number</th><th>Vehicle Number</th></tr></thead>
-  <tbody>${list.map(entry=>`
-   <tr class="live-entry-row" role="button" tabindex="0" onclick="openLiveBill('${safe(entry.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLiveBill('${safe(entry.id)}')}">
-    <td><b>${safe(entry.customerName||"Customer")}</b> <span class="tag">${entry.entryType==="online"?"ONLINE":"OFFLINE"}</span></td>
-    <td>${safe(entry.customerPhone||"—")}</td>
-    <td>${safe(formatVehicleNumber(entry.registration)||"—")}</td>
-   </tr>`).join("")}</tbody></table></div>`:"<p>No entries found.</p>";
+  <thead><tr><th>No</th><th>Customer &amp; Vehicle</th><th>Mobile</th><th>Status</th></tr></thead>
+  <tbody>${list.map((entry,idx)=>{
+   const st=entry.repairStatus||"waiting";
+   return `
+   <tr class="live-entry-row live-main-row" data-id="${safe(entry.id)}">
+    <td>${idx+1}</td>
+    <td>
+     <b>${safe(entry.customerName||"Customer")}</b> <span class="tag">${entry.entryType==="online"?"ONLINE":"OFFLINE"}</span>
+     <br><small style="color:var(--muted);font-weight:700">${safe(formatVehicleNumber(entry.registration)||"—")}</small>
+    </td>
+    <td style="font-size:11.5px">${safe(entry.customerPhone||"—")}</td>
+    <td>
+     <select class="bill-status-select" aria-label="Status" onclick="event.stopPropagation()" onchange="updateLiveEntryStatusDirect('${safe(entry.id)}',this.value)">
+      <option value="waiting" ${st==="waiting"?"selected":""}>0. Waiting</option>
+      <option value="repair_started" ${st==="repair_started"?"selected":""}>1. Repair Start</option>
+      <option value="complete_soon" ${st==="complete_soon"?"selected":""}>2. Complete Soon</option>
+      <option value="repair_completed" ${st==="repair_completed"?"selected":""}>3. Complete</option>
+     </select>
+    </td>
+   </tr>`;
+  }).join("")}</tbody></table></div><p class="muted" style="font-size:11px;margin-top:4px">💡 Long Press karke Bill kholein ya entry delete karein.</p><p id="liveStatusDirectMsg" class="muted"></p>`:"<p>No entries found.</p>";
+ bindRowLongPress($("liveList"),".live-main-row",
+  el=>{
+   const en=liveEntries.find(x=>x.id===el.dataset.id);
+   if(en&&(en.repairStatus||"waiting")!=="waiting")openBillFromLiveEntry(en.id);
+  },
+  el=>{
+   const en=liveEntries.find(x=>x.id===el.dataset.id);
+   if(!en)return;
+   const canBill=(en.repairStatus||"waiting")!=="waiting";
+   openRowActionSheet(en.customerName||"Live Entry",`
+    ${canBill?`<button type="button" class="green" onclick="closeRowActionSheet();openBillFromLiveEntry('${safe(en.id)}')">🧾 BILL BANAYEIN / EDIT</button>`:""}
+    <button type="button" class="red" onclick="closeRowActionSheet();deleteLiveEntryRecord('${safe(en.id)}')">🗑️ REMOVE LIVE ENTRY</button>
+   `);
+  }
+ );
 }
+window.deleteLiveEntryRecord=async function(id){
+ if(!confirm("Kya aap is live entry ko hatana chahte hain?"))return;
+ try{
+  await deleteDoc(doc(db,"liveEntries",id));
+  liveEntries=liveEntries.filter(e=>e.id!==id);
+  renderLiveEntries();
+  if(typeof loadHomeCounts==="function")loadHomeCounts();
+ }catch(e){alert("Delete error: "+e.message);}
+};
+
+async function ensureCustomerAndVehicleForEntry(entry){
+ const phone=String(entry.customerPhone||"").replace(/\D/g,"").slice(-10);
+ const name=String(entry.customerName||"Customer").trim();
+ const addr=String(entry.customerAddress||entry.address||entry.serviceLocation||entry.location||"").trim();
+ const reg=normalize(entry.registration||"");
+ const model=String(entry.model||entry.vehicleModel||"").trim();
+ let cust=customers.find(c=>(phone&&String(c.phone||"").replace(/\D/g,"").slice(-10)===phone)||(!phone&&String(c.name||"").toLowerCase()===name.toLowerCase()));
+ if(!cust){
+  const cData={name,phone,address:addr,entryType:entry.entryType||"offline",createdAt:serverTimestamp()};
+  const cRef=await addDoc(collection(db,"customers"),cData);
+  cust={id:cRef.id,...cData};
+  customers.push(cust);
+ }else{
+  const patch={};
+  if(!cust.address&&addr){patch.address=addr;cust.address=addr;}
+  if(!cust.phone&&phone){patch.phone=phone;cust.phone=phone;}
+  if(Object.keys(patch).length){
+   patch.updatedAt=serverTimestamp();
+   await updateDoc(doc(db,"customers",cust.id),patch);
+  }
+ }
+ let veh=vehicles.find(v=>v.customerId===cust.id&&normalize(v.registration)===reg);
+ if(!veh&&reg){
+  const vData={customerId:cust.id,customerPhone:phone||cust.phone||"",registration:reg,model,createdAt:serverTimestamp()};
+  const vRef=await addDoc(collection(db,"vehicles"),vData);
+  veh={id:vRef.id,...vData};
+  vehicles.push(veh);
+ }else if(veh&&!veh.model&&model){
+  veh.model=model;
+  await updateDoc(doc(db,"vehicles",veh.id),{model,updatedAt:serverTimestamp()});
+ }
+ return {cust,veh};
+}
+
+window.openBillFromLiveEntry=async function(entryId){
+ const entry=liveEntries.find(e=>e.id===entryId);
+ if(!entry)return;
+ const {cust,veh}=await ensureCustomerAndVehicleForEntry(entry);
+ openShivBillEditor({customerId:cust.id,billId:entry.linkedBillId||null,liveEntry:entry,vehicleReg:veh?.registration||entry.registration});
+};
+
+window.updateLiveEntryStatusDirect=async function(entryId,repairStatus){
+ const entry=liveEntries.find(e=>e.id===entryId);
+ if(!entry)return;
+ try{
+  const updates={repairStatus,updatedAt:serverTimestamp()};
+  let cust=null,veh=null;
+  if(repairStatus!=="waiting"){
+   const ensured=await ensureCustomerAndVehicleForEntry(entry);
+   cust=ensured.cust;veh=ensured.veh;
+   if(cust){updates.customerId=cust.id;entry.customerId=cust.id;}
+   if(veh){updates.vehicleId=veh.id;entry.vehicleId=veh.id;}
+  }
+  if(repairStatus==="repair_completed"){
+   updates.status="completed";
+   updates.billStatus="delivered";
+   updates.deliveredAt=serverTimestamp();
+   if(!entry.linkedBillId&&cust){
+    const billData={
+     customerId:cust.id,
+     customerName:cust.name||entry.customerName||"Customer",
+     customerPhone:cust.phone||entry.customerPhone||"",
+     vehicleId:veh?.id||entry.vehicleId||null,
+     registration:normalize(entry.registration||veh?.registration||""),
+     items:entry.work?[{description:entry.work,rate:0,quantity:1,amount:0}]:[],
+     payments:[],
+     total:0,paid:0,balance:0,
+     repairStatus:"repair_completed",
+     billStatus:"delivered",
+     liveEntryId:entry.id,
+     date:new Date().toISOString().slice(0,10),
+     createdAt:serverTimestamp(),
+     updatedAt:serverTimestamp()
+    };
+    const bRef=await addDoc(collection(db,"bills"),billData);
+    updates.linkedBillId=bRef.id;
+    entry.linkedBillId=bRef.id;
+    bills.unshift({id:bRef.id,...billData});
+   }else if(entry.linkedBillId){
+    await updateDoc(doc(db,"bills",entry.linkedBillId),{repairStatus:"repair_completed",billStatus:"delivered",updatedAt:serverTimestamp()});
+   }
+   if(entry.customerRequestId){
+    try{await updateDoc(doc(db,"customerRequests",entry.customerRequestId),{repairStatus:"repair_completed",updatedAt:serverTimestamp()});}catch(err){}
+   }
+   entry.status="completed";
+   entry.billStatus="delivered";
+  }else{
+   if(entry.linkedBillId){
+    await updateDoc(doc(db,"bills",entry.linkedBillId),{repairStatus,updatedAt:serverTimestamp()});
+   }
+   if(entry.customerRequestId){
+    try{await updateDoc(doc(db,"customerRequests",entry.customerRequestId),{repairStatus,updatedAt:serverTimestamp()});}catch(err){}
+   }
+  }
+  await updateDoc(doc(db,"liveEntries",entryId),updates);
+  entry.repairStatus=repairStatus;
+  renderLiveEntries();
+  if(typeof loadHomeCounts==="function")loadHomeCounts();
+  if(typeof renderCustomers==="function")renderCustomers();
+  message("liveStatusDirectMsg",repairStatus==="repair_completed"?"Complete! Live se hatakar Customer Bill section me save ho gaya.":"Status updated: "+repairStatusName(repairStatus)+(repairStatus==="repair_started"?" — Customer List me add ho gaya, ab Bill bana sakte hain.":""),true);
+ }catch(e){
+  message("liveStatusDirectMsg","Status update error: "+e.message);
+ }
+};
 window.closeLiveBillView=function(){
  $("liveBillView").classList.add("hidden");
  $("liveListView").classList.remove("hidden");
@@ -1517,12 +1879,133 @@ function updateLiveBillTotals(){
  $("liveBillPaidTotal").textContent=money(totalPaid);
  $("liveBillBalance").textContent=money(Math.max(0,itemsTotal-totalPaid));
 }
+function allCatalogEntries(){
+ return [
+  ...stockItems.map(s=>({kind:"stock",id:s.id,name:s.name||"",rate:num(s.rate),meta:`Part · ${num(s.quantity)} qty`})),
+  ...labourItems.map(l=>({kind:"labour",id:l.id,name:l.name||"",rate:num(l.rate),meta:"Charge"})),
+  ...rateItems.map(r=>({kind:"rate",id:r.id,name:r.name||"",rate:num(r.amount),meta:"Charge"}))
+ ];
+}
+let billPickerSortDir="az";
+function sortCatalogList(arr){
+ return [...arr].sort((a,b)=>{
+  const cmp=String(a.name||"").localeCompare(String(b.name||""),undefined,{sensitivity:"base"});
+  return billPickerSortDir==="za"?-cmp:cmp;
+ });
+}
+window.toggleBillPickerSort=function(){
+ billPickerSortDir=billPickerSortDir==="az"?"za":"az";
+ const btn=$("billPickerSortBtn");
+ if(btn)btn.textContent=billPickerSortDir==="az"?"A–Z ⇅":"Z–A ⇅";
+ renderBillPickerList($("billPickerSearch").value);
+};
+function filterCatalogEntries(q){
+ const raw=String(q||"").trim().toLowerCase();
+ const all=allCatalogEntries();
+ if(!raw)return sortCatalogList(all);
+ if(raw==="charge"||raw==="charges"||raw==="labour"||raw==="labor"){
+  return sortCatalogList(all.filter(x=>x.kind!=="stock"));
+ }
+ if(raw==="part"||raw==="parts"||raw==="stock"){
+  return sortCatalogList(all.filter(x=>x.kind==="stock"));
+ }
+ const words=raw.split(/\s+/).filter(Boolean);
+ return sortCatalogList(all.filter(x=>{
+  const hay=(x.name+" "+x.meta).toLowerCase();
+  return words.every(w=>hay.includes(w));
+ }));
+}
+let activePickerRow=null;
+window.openBillItemPicker=function(row){
+ activePickerRow=row;
+ $("billPickerSearch").value="";
+ const btn=$("billPickerSortBtn");
+ if(btn)btn.textContent=billPickerSortDir==="az"?"A–Z ⇅":"Z–A ⇅";
+ renderBillPickerList("");
+ $("billItemPickerBackdrop").classList.remove("hidden");
+ $("billItemPickerModal").classList.remove("hidden");
+ setTimeout(()=>$("billPickerSearch").focus(),60);
+};
+window.closeBillItemPicker=function(){
+ $("billItemPickerBackdrop").classList.add("hidden");
+ $("billItemPickerModal").classList.add("hidden");
+ activePickerRow=null;
+};
+function applyEntryToRow(row,entry){
+ const desc=row.querySelector(".item-description");
+ desc.value=entry.name;
+ desc.dataset.stockId=entry.kind==="stock"?entry.id:"";
+ row.querySelector(".item-rate").value=entry.rate;
+ if(!num(row.querySelector(".item-qty").value))row.querySelector(".item-qty").value=1;
+ const sug=row.querySelector(".item-suggest-box");
+ if(sug)sug.classList.add("hidden");
+ updateLiveBillTotals();
+}
+function renderBillPickerList(q){
+ const items=filterCatalogEntries(q);
+ $("billPickerList").innerHTML=items.length?items.map(it=>`
+  <button type="button" class="picker-row-btn" data-kind="${it.kind}" data-id="${safe(it.id)}">
+   <span>${safe(it.name)} <small class="muted" style="font-size:10.5px">(${safe(it.meta)})</small></span>
+   <span class="picker-rate">${money(it.rate)}</span>
+  </button>`).join(""):'<p class="muted" style="text-align:center;font-size:12px">Koi item nahi mila—aap seedha box me apna item likh sakte hain.</p>';
+ $("billPickerList").querySelectorAll(".picker-row-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+   const match=allCatalogEntries().find(x=>x.kind===btn.dataset.kind&&x.id===btn.dataset.id);
+   if(match&&activePickerRow)applyEntryToRow(activePickerRow,match);
+   closeBillItemPicker();
+  });
+ });
+}
+$("billPickerSearch").addEventListener("input",e=>renderBillPickerList(e.target.value));
+
 window.addLiveBillItemRow=function(item={}){
  const row=document.createElement("tr");
- row.innerHTML=`<td class="item-serial"></td><td><input class="item-description" placeholder="Item / vigat" value="${safe(item.description||"")}" data-stock-id="${safe(item.stockId||"")}"></td><td><input class="item-rate" type="number" min="0" step="0.01" value="${num(item.rate)}" aria-label="Rate"></td><td><input class="item-qty" type="number" min="0" step="0.01" value="${item.quantity??1}" aria-label="Qty"></td><td class="item-total">₹0</td><td><button type="button" class="red" aria-label="Remove">×</button></td>`;
- row.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",updateLiveBillTotals));
- row.querySelector("button").addEventListener("click",()=>{
-  if(liveBillRows().length===1){row.querySelector(".item-description").value="";row.querySelector(".item-rate").value=0;row.querySelector(".item-qty").value=1;row.querySelector(".item-description").dataset.stockId="";}
+ row.innerHTML=`<td class="item-serial" style="font-size:11.5px"></td><td><div class="item-pick-wrap"><input class="item-description" placeholder="Item / charge likhein..." value="${safe(item.description||"")}" data-stock-id="${safe(item.stockId||"")}"><button type="button" class="list-pick-btn"><span>List</span><span>▼</span></button><div class="item-suggest-box hidden"></div></div></td><td><input class="item-rate" type="number" min="0" step="0.01" value="${num(item.rate)}" aria-label="Rate" style="font-size:12px;padding:6px"></td><td><input class="item-qty" type="number" min="0" step="0.01" value="${item.quantity??1}" aria-label="Qty" style="font-size:12px;padding:6px"></td><td class="item-total" style="font-size:12px">₹0</td><td><button type="button" class="red remove-row-btn" aria-label="Remove" style="padding:4px 8px;font-size:12px">×</button></td>`;
+ const descInput=row.querySelector(".item-description");
+ const sugBox=row.querySelector(".item-suggest-box");
+ let hideSugTimer=null;
+ let interactingSug=false;
+ function showSug(q){
+  const matches=filterCatalogEntries(q).slice(0,15);
+  if(!matches.length){sugBox.classList.add("hidden");return;}
+  sugBox.innerHTML=matches.map(m=>`<button type="button" class="item-suggest-opt" data-kind="${m.kind}" data-id="${safe(m.id)}"><span>${safe(m.name)} <small class="muted" style="font-size:10.5px">(${safe(m.meta)})</small></span><span class="picker-rate">${money(m.rate)}</span></button>`).join("");
+  sugBox.querySelectorAll(".item-suggest-opt").forEach(opt=>{
+   opt.addEventListener("click",()=>{
+    clearTimeout(hideSugTimer);
+    interactingSug=false;
+    const match=allCatalogEntries().find(x=>x.kind===opt.dataset.kind&&x.id===opt.dataset.id);
+    if(match)applyEntryToRow(row,match);
+   });
+  });
+  sugBox.classList.remove("hidden");
+ }
+ sugBox.addEventListener("touchstart",()=>{interactingSug=true;clearTimeout(hideSugTimer);},{passive:true});
+ sugBox.addEventListener("pointerdown",()=>{interactingSug=true;clearTimeout(hideSugTimer);});
+ sugBox.addEventListener("scroll",()=>{interactingSug=true;clearTimeout(hideSugTimer);},{passive:true});
+ descInput.addEventListener("input",()=>{
+  clearTimeout(hideSugTimer);
+  descInput.dataset.stockId="";
+  const q=descInput.value.trim();
+  updateLiveBillTotals();
+  if(!q){sugBox.classList.add("hidden");return;}
+  showSug(q);
+ });
+ descInput.addEventListener("focus",()=>{
+  clearTimeout(hideSugTimer);
+  const q=descInput.value.trim();
+  if(q)showSug(q);
+ });
+ descInput.addEventListener("blur",()=>{
+  clearTimeout(hideSugTimer);
+  hideSugTimer=setTimeout(()=>{
+   if(!interactingSug)sugBox.classList.add("hidden");
+   interactingSug=false;
+  },650);
+ });
+ row.querySelector(".list-pick-btn").addEventListener("click",()=>openBillItemPicker(row));
+ row.querySelectorAll(".item-rate,.item-qty").forEach(inp=>inp.addEventListener("input",updateLiveBillTotals));
+ row.querySelector(".remove-row-btn").addEventListener("click",()=>{
+  if(liveBillRows().length===1){descInput.value="";descInput.dataset.stockId="";row.querySelector(".item-rate").value=0;row.querySelector(".item-qty").value=1;}
   else row.remove();
   updateLiveBillTotals();
  });
@@ -1753,13 +2236,34 @@ window.saveLiveVehicleBill=async function(){
  const work=items.map(i=>i.description).join("; ");
  const admission=entry.entryAt||new Date().toISOString();
  try{
+  items.forEach(it=>{
+   if(!it.stockId){
+    const matchedStock=stockItems.find(s=>String(s.name||"").trim().toLowerCase()===it.description.toLowerCase());
+    if(matchedStock)it.stockId=matchedStock.id;
+   }
+  });
   let billId=activeLiveBillDoc?.id||entry.linkedBillId||null;
   let billNumber=activeLiveBillDoc?.billNumber||"";
   if(billId){
-   await updateDoc(doc(db,"bills",billId),{
-    billNumber,customerName:entry.customerName,customerPhone:String(entry.customerPhone||"").replace(/\D/g,"").slice(-10),
-    items,parts,labour,discount,total,paid,balance:total-paid,paymentDueDate,
-    workDescription:work,repairStatus,payments,updatedAt:serverTimestamp()
+   const billRef=doc(db,"bills",billId);
+   await runTransaction(db,async transaction=>{
+    const billSnap=await transaction.get(billRef);
+    const oldItems=billSnap.exists()?(billSnap.data().items||[]):[];
+    const stockChanges=new Map();
+    oldItems.forEach(it=>{if(it.stockId)stockChanges.set(it.stockId,(stockChanges.get(it.stockId)||0)+num(it.quantity));});
+    items.forEach(it=>{if(it.stockId)stockChanges.set(it.stockId,(stockChanges.get(it.stockId)||0)-num(it.quantity));});
+    const stockRefs=[...stockChanges.keys()].map(id=>doc(db,"stock",id));
+    const stockSnaps=await Promise.all(stockRefs.map(ref=>transaction.get(ref)));
+    stockSnaps.forEach(snap=>{
+     if(!snap.exists())return;
+     const next=Math.max(0,num(snap.data().quantity)+stockChanges.get(snap.id));
+     transaction.update(snap.ref,{quantity:next,updatedAt:serverTimestamp()});
+    });
+    transaction.update(billRef,{
+     billNumber,customerName:entry.customerName,customerPhone:String(entry.customerPhone||"").replace(/\D/g,"").slice(-10),
+     items,parts,labour,discount,total,paid,balance:total-paid,paymentDueDate,
+     workDescription:work,repairStatus,payments,updatedAt:serverTimestamp()
+    });
    });
    activeLiveBillDoc={...activeLiveBillDoc,id:billId,billNumber,items,parts,labour,discount,total,paid,balance:total-paid,paymentDueDate,workDescription:work,repairStatus,payments};
   }else{
@@ -1775,10 +2279,23 @@ window.saveLiveVehicleBill=async function(){
     payments,visits:[{entryAt:admission,exitAt:null,reason:"Live entry"}],
     createdAt:serverTimestamp(),updatedAt:serverTimestamp()
    };
-   const ref=await addDoc(collection(db,"bills"),newBill);
-   billId=ref.id;
+   const billRef=doc(collection(db,"bills"));
+   await runTransaction(db,async transaction=>{
+    const stockUsage=new Map();
+    items.forEach(it=>{if(it.stockId)stockUsage.set(it.stockId,(stockUsage.get(it.stockId)||0)+num(it.quantity));});
+    const stockRefs=[...stockUsage.keys()].map(id=>doc(db,"stock",id));
+    const stockSnaps=await Promise.all(stockRefs.map(ref=>transaction.get(ref)));
+    stockSnaps.forEach(snap=>{
+     if(!snap.exists())return;
+     const next=Math.max(0,num(snap.data().quantity)-stockUsage.get(snap.id));
+     transaction.update(snap.ref,{quantity:next,updatedAt:serverTimestamp()});
+    });
+    transaction.set(billRef,newBill);
+   });
+   billId=billRef.id;
    activeLiveBillDoc={id:billId,...newBill};
   }
+  await loadStock();
   await updateDoc(doc(db,"liveEntries",entry.id),{
    billId,billAmount:total,billNumber,repairStatus,paymentDueDate,updatedAt:serverTimestamp()
   });
@@ -2634,19 +3151,14 @@ window.showRequestDetails=function(id){
   ${(request.serviceLocation||request.location||request.address)?`<div><b>Location / Address:</b> ${safe(request.serviceLocation||request.location||request.address)}</div>`:""}
   <hr><div><b>Details:</b><br>${safe(details)}</div>
   <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">
-   <button type="button" class="green" onclick="handleAdminRequestStatus('${safe(request.id)}','accepted')">✅ ACCEPT</button>
-   <button type="button" style="background:var(--yellow);color:#171717" onclick="handleAdminRequestStatus('${safe(request.id)}','waiting')">⏳ WAITING</button>
-   <button type="button" class="red" onclick="handleAdminRequestStatus('${safe(request.id)}','rejected')">❌ REJECT</button>
-  </div>
-  <div style="margin-top:8px">
    <button type="button" class="dark" onclick="editRequestRecord('${safe(request.id)}')">RE-EDIT</button>
    <button type="button" class="red" onclick="deleteRequestRecord('${safe(request.id)}')">DELETE</button>
   </div>`;
  $("requestDetails").classList.remove("hidden");
 };
 window.handleAdminRequestStatus=async function(id,newStatus){
- const r=incomingRequests.find(item=>item.id===id)||allRequests.find(item=>item.id===id);
- if(!r)return;
+ const r=incomingRequests.find(item=>item.id===id);
+ if(!r||r.sentBy!=="customer")return;
  try{
   await updateDoc(doc(db,"customerRequests",id),{
    status:newStatus,updatedAt:serverTimestamp()
@@ -2879,16 +3391,52 @@ function renderStock(){
   </div>
   <div class="stock-table-wrap notebook-wrap">
    <table class="stock-table notebook-table">
-    <thead><tr><th>No.</th><th>Part / Item Name</th><th>Quantity</th><th>Rate (₹)</th><th>Stock Value (₹)</th></tr></thead>
-    <tbody>${items.map((x,index)=>`<tr>
+    <thead><tr><th>No.</th><th>Part / Item Name</th><th>Qty</th><th>Rate (₹)</th><th>Value (₹)</th></tr></thead>
+    <tbody>${items.map((x,index)=>`<tr class="live-entry-row stock-row" data-id="${safe(x.id)}">
      <td>${index+1}</td><td><b>${safe(x.name)}</b></td>
      <td class="number">${safe(x.quantity)}</td><td class="number">${money(x.rate)}</td>
      <td class="number">${money(num(x.quantity)*num(x.rate))}</td>
     </tr>`).join("")}</tbody>
     <tfoot><tr><td colspan="2">Total</td><td class="number">${totalQuantity}</td><td></td><td class="number">${money(totalValue)}</td></tr></tfoot>
    </table>
-  </div>`:"<p>No stock.</p>";
+  </div>
+  <p class="muted" style="font-size:11px;margin-top:4px">💡 Kisi bhi part par Long Press karke Edit ya Delete karein.</p>`:"<p>No stock.</p>";
+ bindRowLongPress($("stockList"),".stock-row",
+  el=>editStockItem(el.dataset.id),
+  el=>{
+   const it=stockItems.find(x=>x.id===el.dataset.id);
+   if(!it)return;
+   openRowActionSheet(it.name||"Part",`
+    <button type="button" class="green" onclick="closeRowActionSheet();editStockItem('${safe(it.id)}')">✏️ EDIT PART</button>
+    <button type="button" class="red" onclick="closeRowActionSheet();deleteStockItem('${safe(it.id)}')">🗑️ DELETE PART</button>
+   `);
+  }
+ );
 }
+window.editStockItem=async function(id){
+ const item=stockItems.find(x=>x.id===id);
+ if(!item)return;
+ const name=prompt("Part / Item Name:",item.name||"");
+ if(name===null)return;
+ const qtyText=prompt("Quantity:",String(num(item.quantity)));
+ if(qtyText===null)return;
+ const rateText=prompt("Rate (₹):",String(num(item.rate)));
+ if(rateText===null)return;
+ const quantity=Number(qtyText),rate=Number(rateText);
+ if(!name.trim()||!Number.isFinite(quantity)||quantity<0||!Number.isFinite(rate)||rate<0)return alert("Valid name, quantity, aur rate enter karein.");
+ try{
+  await updateDoc(doc(db,"stock",id),{name:name.trim(),quantity,rate,updatedAt:serverTimestamp()});
+  await loadStock();
+ }catch(e){alert("Stock update error: "+e.message)}
+};
+window.deleteStockItem=async function(id){
+ const item=stockItems.find(x=>x.id===id);
+ if(!item||!confirm(`Delete stock item "${item.name}"?`))return;
+ try{
+  await deleteDoc(doc(db,"stock",id));
+  await loadStock();
+ }catch(e){alert("Delete error: "+e.message)}
+};
 $("stockSort").addEventListener("change",renderStock);
 
 // LABOUR LIST
@@ -2922,11 +3470,31 @@ function renderLabour(){
   <div class="item">Combined Rate<strong>${money(total)}</strong></div>
  </div>
  <div class="notebook-wrap"><table class="notebook-table">
-  <thead><tr><th>No.</th><th>Charge / Work Name</th><th>Rate (₹)</th><th>Action</th></tr></thead>
-  <tbody>${allCharges.map((item,index)=>`<tr><td>${index+1}</td><td>${safe(item.name)}</td><td>${money(item.rate)}</td><td><button type="button" onclick="editLabourItem('${safe(item.id)}','${item.col}')">EDIT</button></td></tr>`).join("")}</tbody>
-  <tfoot><tr><td colspan="2">Listed charges total</td><td colspan="2">${money(total)}</td></tr></tfoot>
- </table></div>`:"<p>No charges saved.</p>";
+  <thead><tr><th>No.</th><th>Charge / Work Name</th><th>Rate (₹)</th></tr></thead>
+  <tbody>${allCharges.map((item,index)=>`<tr class="live-entry-row charge-row" data-id="${safe(item.id)}" data-col="${safe(item.col)}"><td>${index+1}</td><td><b>${safe(item.name)}</b></td><td class="number">${money(item.rate)}</td></tr>`).join("")}</tbody>
+  <tfoot><tr><td colspan="2">Listed charges total</td><td class="number">${money(total)}</td></tr></tfoot>
+ </table></div>
+ <p class="muted" style="font-size:11px;margin-top:4px">💡 Kisi bhi charge par Long Press karke Edit ya Delete karein.</p>`:"<p>No charges saved.</p>";
+ bindRowLongPress($("labourList"),".charge-row",
+  el=>editLabourItem(el.dataset.id,el.dataset.col),
+  el=>{
+   const ch=allCharges.find(x=>x.id===el.dataset.id&&x.col===el.dataset.col);
+   if(!ch)return;
+   openRowActionSheet(ch.name||"Charge",`
+    <button type="button" class="green" onclick="closeRowActionSheet();editLabourItem('${safe(ch.id)}','${safe(ch.col)}')">✏️ EDIT CHARGE</button>
+    <button type="button" class="red" onclick="closeRowActionSheet();deleteLabourItem('${safe(ch.id)}','${safe(ch.col)}')">🗑️ DELETE CHARGE</button>
+   `);
+  }
+ );
 }
+window.deleteLabourItem=async function(id,col="labour"){
+ const item=col==="rates"?rateItems.find(entry=>entry.id===id):labourItems.find(entry=>entry.id===id);
+ if(!item||!confirm(`Delete charge "${item.name||""}"?`))return;
+ try{
+  await deleteDoc(doc(db,col,id));
+  await loadLabour();
+ }catch(e){alert("Delete charge error: "+e.message);}
+};
 $("labourSort").addEventListener("change",renderLabour);
 window.editLabourItem=async function(id,col="labour"){
  const item=col==="rates"?rateItems.find(entry=>entry.id===id):labourItems.find(entry=>entry.id===id);
@@ -3076,6 +3644,329 @@ window.saveGarageSettings=async function(){
  }catch(e){message("settingsMessage",e.message)}
 };
 loadGarageSettings();
+
+
+window.downloadGarageBackup=async function(){
+ const msg=$("backupRestoreMsg");
+ msg.className="muted";
+ msg.textContent="Backup taiyaar ho raha hai...";
+ try{
+  const cols=["customers","vehicles","stock","labour","rates","liveEntries","bills","holidays","customerRequests","settings"];
+  const data={exportedAt:new Date().toISOString(),app:"Kuldevi Auto",collections:{}};
+  for(const colName of cols){
+   const snap=await getDocs(collection(db,colName));
+   data.collections[colName]=snap.docs.map(d=>({id:d.id,...d.data()}));
+  }
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=`kuldevi_auto_backup_${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  msg.className="success";
+  msg.textContent="Backup JSON file successfully download ho gayi.";
+ }catch(err){
+  msg.className="error";
+  msg.textContent="Backup error: "+err.message;
+ }
+};
+
+window.restoreGarageBackup=async function(){
+ const msg=$("backupRestoreMsg");
+ const fileInput=$("restoreBackupFile");
+ const file=fileInput?.files?.[0];
+ if(!file){msg.className="error";msg.textContent="Pehle JSON backup file select karein.";return;}
+ if(!confirm("Kya aap is backup file ka data restore karna chahte hain? Existing matching records update ho jayenge."))return;
+ msg.className="muted";
+ msg.textContent="Data restore ho raha hai...";
+ try{
+  const text=await file.text();
+  const parsed=JSON.parse(text);
+  const cols=parsed?.collections;
+  if(!cols||typeof cols!=="object")throw new Error("Invalid backup file format.");
+  const allowed=["customers","vehicles","stock","labour","rates","liveEntries","bills","holidays","customerRequests","settings"];
+  let totalDocs=0;
+  for(const colName of allowed){
+   const rows=Array.isArray(cols[colName])?cols[colName]:[];
+   for(let i=0;i<rows.length;i+=350){
+    const batch=writeBatch(db);
+    const chunk=rows.slice(i,i+350);
+    chunk.forEach(item=>{
+     const {id,...fields}=item;
+     if(!id)return;
+     batch.set(doc(db,colName,String(id)),fields,{merge:true});
+     totalDocs++;
+    });
+    await batch.commit();
+   }
+  }
+  fileInput.value="";
+  if(typeof loadAllData==="function")await loadAllData();
+  msg.className="success";
+  msg.textContent=`Restore complete! ${totalDocs} records restore ho gaye.`;
+ }catch(err){
+  msg.className="error";
+  msg.textContent="Restore error: "+err.message;
+ }
+};
+
+let activeShivBillState={customerId:null,billId:null,liveEntry:null,payments:[],returnPage:"customerDetailsPage"};
+
+window.renderCustomerDetailBills=function(custId){
+ const wrap=$("custDetailBillsWrap");
+ if(!wrap)return;
+ const custBills=bills.filter(b=>b.customerId===custId).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+ if(!custBills.length){
+  wrap.innerHTML='<p class="muted">Abhi koi bill nahi hai. Upar <b>＋ NEW BILL</b> par click karke naya bill banayein.</p>';
+  return;
+ }
+ wrap.innerHTML=`<div class="notebook-wrap"><table class="notebook-table">
+  <thead><tr><th>No</th><th>Date</th><th>Vehicle</th><th>Total</th><th>Paid</th><th>Baki</th></tr></thead>
+  <tbody>${custBills.map((b,i)=>{
+   const tot=num(b.total||b.grandTotal||0);
+   const paid=Array.isArray(b.payments)?b.payments.reduce((s,p)=>s+num(p.amount),0):num(b.paid||0);
+   const bal=Math.max(0,tot-paid);
+   return `<tr class="live-entry-row cust-bill-row" data-id="${safe(b.id)}">
+    <td>${i+1}</td>
+    <td style="font-size:11px">${safe(b.date||"—")}</td>
+    <td style="font-size:11.5px"><b>${safe(formatVehicleNumber(b.registration)||"—")}</b></td>
+    <td class="number">${money(tot)}</td>
+    <td class="number" style="color:#16a34a">${money(paid)}</td>
+    <td class="number" style="color:#ea580c">${money(bal)}</td>
+   </tr>`;
+  }).join("")}</tbody></table></div><p class="muted" style="font-size:11px;margin-top:4px">💡 Tap: Bill kholein · Long Press: Edit / Print / Delete</p>`;
+ bindRowLongPress(wrap,".cust-bill-row",
+  el=>openShivBillEditor({customerId:custId,billId:el.dataset.id}),
+  el=>{
+   const b=custBills.find(x=>x.id===el.dataset.id);
+   if(!b)return;
+   openRowActionSheet(`Bill - ${formatVehicleNumber(b.registration)||b.date||""}`,`
+    <button type="button" class="green" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'})">✏️ EDIT BILL / PAYMENT</button>
+    <button type="button" class="dark" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'}).then(()=>window.print())">🖨️ PRINT BILL</button>
+    <button type="button" class="red" onclick="closeRowActionSheet();deleteCustBillRecord('${safe(b.id)}','${safe(custId)}')">🗑️ DELETE BILL</button>
+   `);
+  }
+ );
+};
+window.deleteCustBillRecord=async function(billId,custId){
+ if(!confirm("Kya aap is bill ko delete karna chahte hain?"))return;
+ try{
+  await deleteDoc(doc(db,"bills",billId));
+  bills=bills.filter(b=>b.id!==billId);
+  renderCustomerDetailBills(custId);
+ }catch(e){alert("Delete bill error: "+e.message);}
+};
+
+window.switchShivBillTab=function(tab){
+ $("shivPaneBill").classList.toggle("hidden",tab!=="bill");
+ $("shivPanePayment").classList.toggle("hidden",tab!=="payment");
+ $("shivTabBillBtn").classList.toggle("active",tab==="bill");
+ $("shivTabPayBtn").classList.toggle("active",tab==="payment");
+};
+
+window.openShivBillEditor=async function({customerId,billId=null,liveEntry=null,vehicleReg=""}){
+ const c=customers.find(x=>x.id===customerId);
+ if(!c)return alert("Customer not found.");
+ try{
+  const [ss,ls,rs]=await Promise.all([getDocs(collection(db,"stock")),getDocs(collection(db,"labour")),getDocs(collection(db,"rates"))]);
+  stockItems=ss.docs.map(d=>({id:d.id,...d.data()}));
+  labourItems=ls.docs.map(d=>({id:d.id,...d.data()}));
+  rateItems=rs.docs.map(d=>({id:d.id,...d.data()}));
+ }catch(e){}
+ const existingBill=billId?(bills.find(b=>b.id===billId)||null):null;
+ activeShivBillState={
+  customerId,
+  billId:existingBill?existingBill.id:null,
+  liveEntry:liveEntry||null,
+  payments:Array.isArray(existingBill?.payments)?JSON.parse(JSON.stringify(existingBill.payments)):[],
+  returnPage:liveEntry?"livePage":"customerDetailsPage"
+ };
+ $("shivBillCustInfo").innerHTML=`<b>${safe(c.name)}</b> · 📞 ${safe(c.phone||"—")}`;
+ const custVehs=vehicles.filter(v=>v.customerId===customerId);
+ const sel=$("shivBillVehicleSelect");
+ sel.innerHTML=custVehs.length?custVehs.map(v=>`<option value="${safe(v.registration)}">${safe(formatVehicleNumber(v.registration))} ${v.model?"("+safe(v.model)+")":""}</option>`).join("")
+  :`<option value="${safe(vehicleReg||existingBill?.registration||"")}">${safe(formatVehicleNumber(vehicleReg||existingBill?.registration||"Vehicle"))}</option>`;
+ if(existingBill?.registration)sel.value=existingBill.registration;
+ else if(vehicleReg)sel.value=vehicleReg;
+ $("shivBillDateInput").value=existingBill?.date||new Date().toISOString().slice(0,10);
+ $("shivPayDateInput").value=new Date().toISOString().slice(0,10);
+ $("shivPayAmountInput").value="";
+ $("shivBillSaveMsg").textContent="";
+ $("shivBillItemsBody").innerHTML="";
+ const items=existingBill?.items?.length?existingBill.items:(liveEntry?.work?[{description:liveEntry.work,rate:0,quantity:1}]:[{}]);
+ items.forEach(it=>addShivBillItemRow(it));
+ renderShivBillPayments();
+ updateShivBillTotals();
+ switchShivBillTab("bill");
+ openPage("shivBillPage");
+};
+
+window.closeShivBillEditor=function(){
+ if(activeShivBillState.returnPage==="customerDetailsPage"&&activeShivBillState.customerId){
+  openCustomer(activeShivBillState.customerId);
+ }else{
+  openPage(activeShivBillState.returnPage||"homePage");
+ }
+};
+
+window.addShivBillItemRow=function(item={}){
+ const row=document.createElement("tr");
+ row.innerHTML=`<td class="shiv-serial" style="font-size:11.5px"></td><td><div class="item-pick-wrap"><input class="item-description" placeholder="Parts / charge..." value="${safe(item.description||"")}" data-stock-id="${safe(item.stockId||"")}"><button type="button" class="list-pick-btn"><span>List</span><span>▼</span></button><div class="item-suggest-box hidden"></div></div></td><td><input class="item-rate" type="number" min="0" step="0.01" value="${num(item.rate)}" style="font-size:12px;padding:6px"></td><td><input class="item-qty" type="number" min="0" step="0.01" value="${item.quantity??1}" style="font-size:12px;padding:6px"></td><td class="shiv-row-total" style="font-size:12px;font-weight:800">₹0</td><td><button type="button" class="red" style="padding:4px 8px;font-size:12px" onclick="if($('shivBillItemsBody').querySelectorAll('tr').length>1){this.closest('tr').remove();updateShivBillTotals();}">×</button></td>`;
+ const descInput=row.querySelector(".item-description");
+ const sugBox=row.querySelector(".item-suggest-box");
+ let hideTimer=null,interacting=false;
+ function showSug(q){
+  const matches=filterCatalogEntries(q).slice(0,15);
+  if(!matches.length){sugBox.classList.add("hidden");return;}
+  sugBox.innerHTML=matches.map(m=>`<button type="button" class="item-suggest-opt" data-kind="${m.kind}" data-id="${safe(m.id)}"><span>${safe(m.name)} <small class="muted" style="font-size:10.5px">(${safe(m.meta)})</small></span><span class="picker-rate">${money(m.rate)}</span></button>`).join("");
+  sugBox.querySelectorAll(".item-suggest-opt").forEach(opt=>{
+   opt.addEventListener("click",()=>{
+    clearTimeout(hideTimer);interacting=false;
+    const match=allCatalogEntries().find(x=>x.kind===opt.dataset.kind&&x.id===opt.dataset.id);
+    if(match){
+     descInput.value=match.name;
+     descInput.dataset.stockId=match.kind==="stock"?match.id:"";
+     row.querySelector(".item-rate").value=match.rate;
+     if(!num(row.querySelector(".item-qty").value))row.querySelector(".item-qty").value=1;
+     sugBox.classList.add("hidden");
+     updateShivBillTotals();
+    }
+   });
+  });
+  sugBox.classList.remove("hidden");
+ }
+ sugBox.addEventListener("touchstart",()=>{interacting=true;clearTimeout(hideTimer);},{passive:true});
+ sugBox.addEventListener("pointerdown",()=>{interacting=true;clearTimeout(hideTimer);});
+ sugBox.addEventListener("scroll",()=>{interacting=true;clearTimeout(hideTimer);},{passive:true});
+ descInput.addEventListener("input",()=>{clearTimeout(hideTimer);descInput.dataset.stockId="";updateShivBillTotals();const q=descInput.value.trim();if(!q){sugBox.classList.add("hidden");return;}showSug(q);});
+ descInput.addEventListener("focus",()=>{clearTimeout(hideTimer);const q=descInput.value.trim();if(q)showSug(q);});
+ descInput.addEventListener("blur",()=>{clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(!interacting)sugBox.classList.add("hidden");interacting=false;},650);});
+ row.querySelector(".list-pick-btn").addEventListener("click",()=>openBillItemPicker(row));
+ row.querySelectorAll(".item-rate,.item-qty").forEach(inp=>inp.addEventListener("input",updateShivBillTotals));
+ $("shivBillItemsBody").appendChild(row);
+ updateShivBillTotals();
+};
+
+window.updateShivBillTotals=function(){
+ let total=0;
+ [...$("shivBillItemsBody").querySelectorAll("tr")].forEach((r,i)=>{
+  r.querySelector(".shiv-serial").textContent=i+1;
+  const amt=num(r.querySelector(".item-rate").value)*num(r.querySelector(".item-qty").value);
+  total+=amt;
+  r.querySelector(".shiv-row-total").textContent=money(amt);
+ });
+ const paid=activeShivBillState.payments.reduce((s,p)=>s+num(p.amount),0);
+ $("shivBillSumTotal").textContent=money(total);
+ $("shivBillSumPaid").textContent=money(paid);
+ $("shivBillSumBalance").textContent=money(Math.max(0,total-paid));
+ return {total,paid,balance:Math.max(0,total-paid)};
+};
+
+window.renderShivBillPayments=function(){
+ const tb=$("shivBillPayBody");
+ tb.innerHTML=activeShivBillState.payments.length?activeShivBillState.payments.map((p,i)=>`
+  <tr>
+   <td>${i+1}</td>
+   <td style="font-size:11px">${safe(p.date||"—")}</td>
+   <td style="font-size:11.5px"><b>${safe(p.stage||"Advance")}</b></td>
+   <td style="font-size:11.5px">${safe(p.mode||"Offline")}</td>
+   <td style="color:#16a34a"><b>${money(p.amount)}</b></td>
+   <td><button type="button" class="red" style="padding:3px 7px;font-size:11px" onclick="activeShivBillState.payments.splice(${i},1);renderShivBillPayments();updateShivBillTotals();">×</button></td>
+  </tr>`).join(""):'<tr><td colspan="6" class="muted" style="text-align:center">Abhi koi payment record nahi hai.</td></tr>';
+};
+
+window.addShivBillPayment=function(){
+ const amt=num($("shivPayAmountInput").value);
+ if(amt<=0)return alert("Valid payment amount likhein.");
+ activeShivBillState.payments.push({
+  date:$("shivPayDateInput").value||new Date().toISOString().slice(0,10),
+  stage:$("shivPayStageInput").value||"Advance",
+  mode:$("shivPayModeInput").value||"Offline",
+  amount:amt
+ });
+ $("shivPayAmountInput").value="";
+ renderShivBillPayments();
+ updateShivBillTotals();
+};
+
+window.saveShivBill=async function(){
+ const c=customers.find(x=>x.id===activeShivBillState.customerId);
+ if(!c)return;
+ const items=[...$("shivBillItemsBody").querySelectorAll("tr")].map(r=>{
+  const desc=r.querySelector(".item-description").value.trim();
+  const stockId=r.querySelector(".item-description").dataset.stockId||null;
+  const rate=num(r.querySelector(".item-rate").value);
+  const quantity=num(r.querySelector(".item-qty").value);
+  return {description:desc,stockId,rate,quantity,amount:rate*quantity};
+ }).filter(it=>it.description);
+ const {total,paid,balance}=updateShivBillTotals();
+ const existingBill=activeShivBillState.billId?bills.find(b=>b.id===activeShivBillState.billId):null;
+ const oldItems=existingBill?.items||[];
+ const payload={
+  customerId:c.id,
+  customerName:c.name||"Customer",
+  customerPhone:c.phone||"",
+  registration:normalize($("shivBillVehicleSelect").value||""),
+  date:$("shivBillDateInput").value||new Date().toISOString().slice(0,10),
+  items,
+  payments:activeShivBillState.payments,
+  total,paid,balance,
+  updatedAt:serverTimestamp()
+ };
+ try{
+  const stockDelta=new Map();
+  const findStockId=(it)=>{
+   if(it.stockId)return it.stockId;
+   const m=stockItems.find(s=>String(s.name||"").trim().toLowerCase()===String(it.description||"").trim().toLowerCase());
+   return m?m.id:null;
+  };
+  oldItems.forEach(it=>{const sid=findStockId(it);if(sid)stockDelta.set(sid,(stockDelta.get(sid)||0)+num(it.quantity));});
+  items.forEach(it=>{const sid=findStockId(it);if(sid)stockDelta.set(sid,(stockDelta.get(sid)||0)-num(it.quantity));});
+  for(const [sid,delta] of stockDelta.entries()){
+   if(!delta)continue;
+   await runTransaction(db,async tx=>{
+    const sRef=doc(db,"stock",sid);
+    const sSnap=await tx.get(sRef);
+    if(sSnap.exists()){
+     const nextQ=Math.max(0,num(sSnap.data().quantity)+delta);
+     tx.update(sRef,{quantity:nextQ,updatedAt:serverTimestamp()});
+    }
+   });
+  }
+  if(activeShivBillState.billId){
+   await updateDoc(doc(db,"bills",activeShivBillState.billId),payload);
+   const idx=bills.findIndex(b=>b.id===activeShivBillState.billId);
+   if(idx>=0)bills[idx]={...bills[idx],...payload};
+  }else{
+   payload.createdAt=serverTimestamp();
+   const ref=await addDoc(collection(db,"bills"),payload);
+   activeShivBillState.billId=ref.id;
+   bills.unshift({id:ref.id,...payload});
+   if(activeShivBillState.liveEntry){
+    await updateDoc(doc(db,"liveEntries",activeShivBillState.liveEntry.id),{linkedBillId:ref.id,updatedAt:serverTimestamp()});
+    activeShivBillState.liveEntry.linkedBillId=ref.id;
+   }
+  }
+  if(typeof loadStock==="function")await loadStock();
+  message("shivBillSaveMsg","✅ Bill & Payments save ho gaye!",true);
+ }catch(e){
+  message("shivBillSaveMsg","Save error: "+e.message);
+ }
+};
+
+window.printShivBill=function(){window.print();};
+window.shareShivBillWA=function(){
+ const c=customers.find(x=>x.id===activeShivBillState.customerId);
+ if(!c)return;
+ const {total,paid,balance}=updateShivBillTotals();
+ const reg=formatVehicleNumber($("shivBillVehicleSelect").value||"");
+ const msg=`*KULDEVI AUTO - Bill*%0ACustomer: ${c.name}%0AVehicle: ${reg}%0ATotal: ${money(total)}%0APaid: ${money(paid)}%0A*Balance: ${money(balance)}*`;
+ const ph=String(c.phone||"").replace(/\D/g,"").slice(-10);
+ window.open(ph?`https://api.whatsapp.com/send?phone=91${ph}&text=${msg}`:`https://api.whatsapp.com/send?text=${msg}`,"_blank");
+};
 
 </script>
 </body>
