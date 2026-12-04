@@ -142,7 +142,7 @@ hr{border:0;border-top:1px solid var(--border);margin:17px 0}
     <div class="dash-ring">
      <button class="dash-btn" onclick="openCustomerPage('customerBillsPage')">
       <span class="dash-left"><span class="dash-icon">📑</span><span>Bill Details (Old / New) All</span></span>
-      <span class="dash-arrow">›</span>
+      <strong id="customerBillCount" class="dash-count">0</strong>
      </button>
     </div>
    </div>
@@ -552,6 +552,7 @@ function startCustomerRequestsListener(){
 }
 async function loadCustomerRequestCounts(){
  startCustomerRequestsListener();
+ startCustomerBillsListener();
 }
 let garageReqCache=[],yourReqCache=[],rowLongPressTimer=null,rowLongPressed=false;
 window.closeRowActionSheet=function(){
@@ -888,30 +889,41 @@ $("trackingForm").addEventListener("submit",e=>{
 });
 
 // 7. BILL DETAILS (OLD / NEW) ALL
-let customerBillsCache=[];
-async function loadCustomerBills(){
+let customerBillsCache=[],customerBillsUnsub=null;
+function renderCustomerBillsList(){
  const listEl=$("customerBillsList");
- const detailEl=$("customerBillDetailView");
- detailEl.classList.add("hidden");
- listEl.classList.remove("hidden");
- if(!loggedPhone){listEl.innerHTML="<p>Please login first.</p>";return;}
- listEl.innerHTML='<p class="muted">Bills load ho rahe hain...</p>';
- try{
-  const snap=await getDocs(query(collection(db,"bills"),where("customerPhone","==",loggedPhone)));
+ if(!listEl)return;
+ $("customerBillCount").textContent=customerBillsCache.length;
+ listEl.innerHTML=customerBillsCache.length?`<div class="notebook-wrap"><table class="notebook-table">
+  <thead><tr><th>No.</th><th>Bill No.</th><th>Vehicle</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead>
+  <tbody>${customerBillsCache.map((b,i)=>`<tr class="live-entry-row" onclick="openCustomerBillDetail('${safe(b.id)}')">
+   <td>${i+1}</td><td><b>${safe(b.billNumber||"—")}</b></td>
+   <td>${safe(formatVehicleNumber(b.registration)||b.registration)}</td>
+   <td>${money(b.total)}</td><td>${money(b.paid)}</td><td>${money(b.balance)}</td>
+  </tr>`).join("")}</tbody></table></div>`:"<p>Abhi koi bill nahi mila.</p>";
+}
+function startCustomerBillsListener(){
+ if(customerBillsUnsub){customerBillsUnsub();customerBillsUnsub=null;}
+ if(!loggedPhone){$("customerBillCount").textContent="0";return;}
+ const q=query(collection(db,"bills"),where("customerPhone","==",loggedPhone));
+ customerBillsUnsub=onSnapshot(q,snap=>{
   customerBillsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
   customerBillsCache.sort((a,b)=>{
    const at=a.updatedAt?.toMillis?.()||new Date(a.deliveryAt||a.admissionAt||0).getTime()||0;
    const bt=b.updatedAt?.toMillis?.()||new Date(b.deliveryAt||b.admissionAt||0).getTime()||0;
    return bt-at;
   });
-  listEl.innerHTML=customerBillsCache.length?`<div class="notebook-wrap"><table class="notebook-table">
-   <thead><tr><th>No.</th><th>Bill No.</th><th>Vehicle</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead>
-   <tbody>${customerBillsCache.map((b,i)=>`<tr class="live-entry-row" onclick="openCustomerBillDetail('${safe(b.id)}')">
-    <td>${i+1}</td><td><b>${safe(b.billNumber||"—")}</b></td>
-    <td>${safe(formatVehicleNumber(b.registration)||b.registration)}</td>
-    <td>${money(b.total)}</td><td>${money(b.paid)}</td><td>${money(b.balance)}</td>
-   </tr>`).join("")}</tbody></table></div>`:"<p>Abhi koi bill nahi mila.</p>";
- }catch(e){listEl.textContent="Bills load error: "+e.message}
+  renderCustomerBillsList();
+ },e=>console.error("Bills listener:",e));
+}
+async function loadCustomerBills(){
+ const listEl=$("customerBillsList");
+ const detailEl=$("customerBillDetailView");
+ detailEl.classList.add("hidden");
+ listEl.classList.remove("hidden");
+ if(!loggedPhone){listEl.innerHTML="<p>Please login first.</p>";return;}
+ startCustomerBillsListener();
+ renderCustomerBillsList();
 }
 window.openCustomerBillDetail=function(id){
  const b=customerBillsCache.find(x=>x.id===id);
