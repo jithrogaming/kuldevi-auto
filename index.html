@@ -7,66 +7,75 @@
 
 <style>
 :root{
- --bg:#f2f3f5;--card:#ffffff;--item:#f7f7f7;--text:#222222;
- --muted:#666666;--border:#dddddd;--yellow:#ffd000;--input:#ffffff;
+ --bg:#f8fafc;--card:#ffffff;--item:#f8fafc;--text:#0f172a;
+ --muted:#64748b;--border:#e2e8f0;--yellow:#ea580c;--input:#ffffff;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:85px}
-header{position:relative;width:100%;max-width:950px;margin:0 auto;height:130px;background:var(--card);text-align:center;padding:10px 14px;border-bottom:4px solid var(--yellow);overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;min-height:100%;margin:0;background:#090e17;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+body{display:flex;justify-content:center;align-items:flex-start}
+.app-frame{width:100%;max-width:480px;min-height:100vh;background:var(--bg);color:var(--text);position:relative;display:flex;flex-direction:column;box-shadow:0 0 35px rgba(0,0,0,0.8);overflow-x:hidden;margin:0 auto;padding-bottom:84px}
+header{position:relative;width:100%;height:130px;background:linear-gradient(135deg,#ea580c,#c2410c);text-align:center;padding:10px 14px;border-bottom:4px solid #ea580c;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center}
 header .header-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-header .header-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.45);padding:6px 16px;border-radius:14px}
-header h1{margin:4px 0;color:var(--yellow);font-size:25px}
-header p{margin:4px 0 0;color:#fff}
-main{max-width:950px;margin:auto;padding:12px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;margin:12px 0}
-h2,h3{margin-top:5px}
-input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid var(--border);border-radius:7px;font-size:15px;background:var(--input);color:var(--text)}
-textarea{min-height:85px}
-label{font-weight:bold;font-size:14px}
-button{padding:12px 14px;border:0;border-radius:8px;background:var(--yellow);color:#171717;font-weight:bold;cursor:pointer;margin:4px 2px}
-button.dark{background:#333;color:white}
-button.green{background:#168342;color:white}
-button.red{background:#c62828;color:white}
+header .header-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.42);padding:6px 16px;border-radius:14px}
+header h1{margin:4px 0;color:#ffd000;font-size:23px}
+header p{margin:4px 0 0;color:#fff;font-size:13px}
+main{width:100%;padding:12px 14px;flex:1}
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:15px;margin:10px 0;box-shadow:0 4px 12px rgba(0,0,0,0.03)}
+h2,h3{margin-top:4px}
+input,select,textarea{width:100%;padding:10px 12px;margin:6px 0 11px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;background:var(--input);color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:#ea580c}
+textarea{min-height:80px}
+label{font-weight:800;font-size:12.5px;color:var(--text)}
+button{padding:11px 13px;border:0;border-radius:10px;background:#ea580c;color:#fff;font-weight:800;cursor:pointer;margin:4px 2px;font-size:13px}
+button.dark{background:#334155;color:#fff}
+button.green{background:#16a34a;color:#fff}
+button.red{background:#dc2626;color:#fff}
 button:disabled{opacity:.5}
 .hidden{display:none!important}
-.muted{color:var(--muted);font-size:13px}
-.error{color:#ff5252}
-.success{color:#24b76b}
-hr{border:0;border-top:1px solid var(--border);margin:17px 0}
-.item{background:var(--item);border:1px solid var(--border);padding:13px;border-radius:9px;margin:9px 0}
-.item strong,.page-title{color:#b58900}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.tag{display:inline-block;padding:4px 8px;border-radius:5px;background:#444;color:white;font-size:11px}
-.repair-status{display:inline-block;margin:4px 0;padding:5px 10px;border-radius:6px;background:#333;color:var(--yellow);font-weight:bold}
-.dash-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
-.dash-ring{border:2px solid #b58900;border-radius:18px;padding:3px;background:transparent;display:flex}
-.dash-btn{width:100%;min-height:72px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 12px;margin:0;color:#222;background:#ffffff;font-size:14px;font-weight:bold;border-radius:14px;border:0;text-align:left;transition:transform .1s ease}
+.muted{color:var(--muted);font-size:12.5px}
+.error{color:#dc2626}
+.success{color:#16a34a}
+hr{border:0;border-top:1px solid var(--border);margin:15px 0}
+.item{background:var(--item);border:1.5px solid var(--border);padding:12px;border-radius:12px;margin:8px 0}
+.item strong,.page-title{color:#ea580c}
+.page-title{font-size:18px;font-weight:900;margin:6px 0 10px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;padding:4px 9px;border-radius:999px;background:#ea580c;color:#fff;font-size:11px;font-weight:800}
+.repair-status{display:inline-block;margin:4px 0;padding:5px 10px;border-radius:7px;background:#fff1e6;color:#ea580c;border:1px solid #fed7aa;font-weight:800;font-size:12.5px}
+.dash-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.dash-ring{border:2px solid #ea580c;border-radius:18px;padding:3px;background:var(--card);display:flex;box-shadow:0 3px 10px rgba(234,88,12,0.08)}
+.dash-btn{width:100%;min-height:74px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 12px;margin:0;color:var(--text);background:linear-gradient(135deg,var(--card),var(--item));font-size:14.5px;font-weight:800;border-radius:14px;border:0;text-align:left;transition:transform .1s ease}
 .dash-btn:active{transform:scale(0.97)}
 .dash-left{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
-.dash-label{line-height:1.2;word-break:break-word}
-.dash-count-box{min-width:30px;padding:4px 7px;border:1.5px solid #b58900;border-radius:7px;text-align:center;font-size:15px;color:#b58900;font-weight:bold;background:#fffdf2}
-.dash-count{font-size:15px;color:#b58900;font-weight:bold}
+.dash-label{line-height:1.25;word-break:break-word}
+.dash-count-box{border:2px solid #ea580c;border-radius:10px;padding:4px 10px;background:#fff1e6;flex-shrink:0}
+.dash-count{font-size:16px;color:#ea580c;font-weight:900}
 .dash-center-btn{justify-content:center;text-align:center}
 .dash-center-btn .dash-left{align-items:center}
-.notebook-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:9px;background:var(--card)}
-.notebook-table{width:100%;min-width:520px;border-collapse:collapse;background-color:var(--card)}
-.notebook-table th,.notebook-table td{padding:10px;text-align:left;border-bottom:1px solid var(--border)}
-.notebook-table th{background:var(--item);color:#b58900}
-.live-entry-row{cursor:pointer}
-.live-entry-row:hover{background:color-mix(in srgb,var(--yellow) 12%,var(--item))!important}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:repeat(2,1fr);background:var(--card);border-top:2px solid var(--yellow);padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
-.nav-btn{background:transparent;color:var(--text);margin:0;padding:7px 2px;font-size:11px;min-width:0}
-.nav-btn span{display:block;font-size:20px;margin-bottom:4px}
-.nav-btn.active{color:var(--yellow)}
-@media(max-width:500px){main{padding:9px}.card{padding:13px}}
+.notebook-wrap{width:100%;overflow-x:auto;margin:10px 0;border:1.5px solid var(--border);border-radius:12px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,0.03)}
+.notebook-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:0;background:var(--card)}
+.notebook-table th,.notebook-table td{padding:8px 6px;text-align:left;border:1px solid var(--border);vertical-align:middle}
+.notebook-table th{background:var(--item);color:var(--text);font-weight:800;font-size:12px;white-space:nowrap}
+.notebook-table td.number{text-align:right;font-weight:700;white-space:nowrap}
+.live-entry-row{cursor:pointer;user-select:none;-webkit-user-select:none}
+.live-entry-row:active{background:rgba(234,88,12,0.1)}
+.sub-tabs-strip{display:flex;gap:4px;background:var(--item);border:1px solid var(--border);padding:4px;border-radius:12px;width:100%;margin:8px 0}
+.sub-tab-btn{flex:1;padding:9px 4px;border:none;border-radius:9px;background:transparent;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;text-align:center;margin:0}
+.sub-tab-btn.active{background:var(--card);color:#ea580c;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:900;display:grid;grid-template-columns:repeat(2,1fr);background:var(--card);border-top:1px solid var(--border);padding:6px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,0.08)}
+.nav-btn{background:transparent;color:var(--muted);margin:0;padding:6px 2px;font-size:11px;font-weight:800;min-width:0;border-radius:12px}
+.nav-btn span{display:block;font-size:19px;margin-bottom:2px}
+.nav-btn.active{color:#ea580c;background:rgba(234,88,12,0.12)}
+@media(max-width:500px){main{padding:10px}.card{padding:13px}}
 </style>
 </head>
 <body>
+<div class="app-frame">
 
 <header>
  <img id="headerGarageLogo" class="header-bg hidden" alt="Garage Header">
  <div class="header-content">
-  <h1><button type="button" id="refreshAppBtn" onclick="location.reload()" style="background:rgba(17,17,17,0.75);color:var(--yellow);border:2px solid #e53935;border-radius:999px;padding:7px 22px;font-size:22px;font-weight:bold;box-shadow:0 0 0 3px rgba(229,57,53,0.28);margin:4px 0">KULDEVI AUTO</button></h1>
+  <h1><button type="button" id="refreshAppBtn" onclick="location.reload()" style="background:rgba(17,17,17,0.75);color:var(--yellow);border:2px solid #ea580c;border-radius:999px;padding:7px 22px;font-size:21px;font-weight:900;box-shadow:0 0 0 3px rgba(234,88,12,0.28);margin:4px 0">KULDEVI AUTO</button></h1>
   <p id="customerWelcomeText" class="hidden">Welcome</p>
  </div>
 </header>
@@ -259,6 +268,7 @@ hr{border:0;border-top:1px solid var(--border);margin:17px 0}
  <button class="nav-btn active" data-page="customerHomePage" onclick="openCustomerPage('customerHomePage')"><span>⌂</span>Home</button>
  <button class="nav-btn" data-page="customerProfilePage" onclick="openCustomerPage('customerProfilePage')"><span>👤</span>Profile</button>
 </nav>
+</div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -940,12 +950,21 @@ function renderCustomerBillsList(){
  if(!listEl)return;
  $("customerBillCount").textContent=customerBillsCache.length;
  listEl.innerHTML=customerBillsCache.length?`<div class="notebook-wrap"><table class="notebook-table">
-  <thead><tr><th>No.</th><th>Bill No.</th><th>Vehicle</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead>
-  <tbody>${customerBillsCache.map((b,i)=>`<tr class="live-entry-row" onclick="openCustomerBillDetail('${safe(b.id)}')">
-   <td>${i+1}</td><td><b>${safe(b.billNumber||"—")}</b></td>
-   <td>${safe(formatVehicleNumber(b.registration)||b.registration)}</td>
-   <td>${money(b.total)}</td><td>${money(b.paid)}</td><td>${money(b.balance)}</td>
-  </tr>`).join("")}</tbody></table></div>`:"<p>Abhi koi bill nahi mila.</p>";
+  <thead><tr><th>No</th><th>Date</th><th>Vehicle</th><th>Total</th><th>Paid</th><th>Baki</th></tr></thead>
+  <tbody>${customerBillsCache.map((b,i)=>{
+   const tot=num(b.total||b.grandTotal||0);
+   const paid=Array.isArray(b.payments)?b.payments.reduce((s,p)=>s+num(p.amount),0):num(b.paid||0);
+   const bal=Math.max(0,tot-paid);
+   const dt=b.date||(b.deliveryAt||b.admissionAt?formatDate(b.deliveryAt||b.admissionAt):"—");
+   return `<tr class="live-entry-row" onclick="openCustomerBillDetail('${safe(b.id)}')">
+   <td>${i+1}</td>
+   <td style="font-size:11px">${safe(dt)}</td>
+   <td><b>${safe(formatVehicleNumber(b.registration)||b.registration||"—")}</b></td>
+   <td class="number">${money(tot)}</td>
+   <td class="number" style="color:#16a34a">${money(paid)}</td>
+   <td class="number" style="color:#ea580c"><b>${money(bal)}</b></td>
+  </tr>`;
+  }).join("")}</tbody></table></div>`:"<p>Abhi koi bill nahi mila.</p>";
 }
 function startCustomerBillsListener(){
  if(customerBillsUnsub){customerBillsUnsub();customerBillsUnsub=null;}
@@ -970,11 +989,21 @@ async function loadCustomerBills(){
  startCustomerBillsListener();
  renderCustomerBillsList();
 }
+window.switchCustBillTab=function(tab){
+ const bp=$("custPaneBill"),pp=$("custPanePay"),bb=$("custTabBillBtn"),pb=$("custTabPayBtn");
+ if(bp)bp.classList.toggle("hidden",tab!=="bill");
+ if(pp)pp.classList.toggle("hidden",tab!=="payment");
+ if(bb)bb.classList.toggle("active",tab==="bill");
+ if(pb)pb.classList.toggle("active",tab==="payment");
+};
 window.openCustomerBillDetail=function(id){
  const b=customerBillsCache.find(x=>x.id===id);
  if(!b)return;
  const items=b.items||[];
  const payments=b.payments||[];
+ const tot=num(b.total||b.grandTotal||0);
+ const paid=payments.length?payments.reduce((s,p)=>s+num(p.amount),0):num(b.paid||0);
+ const bal=Math.max(0,tot-paid);
  const g=garageSettings;
  const gParts=[];
  if(g.phone)gParts.push(`Mo: ${safe(g.phone)}`);
@@ -984,32 +1013,47 @@ window.openCustomerBillDetail=function(id){
  if(g.associationNumber)gParts.push(`Association No: ${safe(g.associationNumber)}`);
  $("customerBillsList").classList.add("hidden");
  $("customerBillDetailView").innerHTML=`
-  <button type="button" class="dark" onclick="closeCustomerBillDetail()">← BACK TO ALL BILLS</button>
-  <div class="item" style="margin-top:10px">
+  <div class="row" style="margin-bottom:6px">
+   <button type="button" class="dark" onclick="closeCustomerBillDetail()">← BACK TO ALL BILLS</button>
+   <button type="button" class="dark" onclick="window.print()">🖨️ Print</button>
+  </div>
+  <div class="item" style="margin-top:6px">
    ${g.logo?`<img src="${g.logo}" alt="Logo" style="max-height:48px;max-width:140px;object-fit:contain;margin-bottom:6px;display:block">`:""}
-   <strong style="font-size:18px">${safe(g.name||"Kuldevi Auto")}</strong>
-   ${gParts.length?`<div class="muted" style="font-size:12px;margin-top:4px">${gParts.join(" | ")}</div>`:""}
+   <strong style="font-size:17px">${safe(g.name||"Kuldevi Auto")}</strong>
+   ${gParts.length?`<div class="muted" style="font-size:11.5px;margin-top:4px">${gParts.join(" | ")}</div>`:""}
   </div>
   <div class="item">
-   <div class="row"><b>Bill No</b><strong>${safe(b.billNumber||"—")}</strong></div>
+   ${b.billNumber?`<div class="row"><b>Bill No</b><strong>${safe(b.billNumber)}</strong></div>`:""}
    <div><b>Customer:</b> ${safe(b.customerName||"")}</div>
    <div><b>Mobile:</b> ${safe(b.customerPhone||"")}</div>
    <div><b>Vehicle:</b> ${safe(formatVehicleNumber(b.registration)||b.registration||"")}${b.model?` (${safe(b.model)})`:""}</div>
-   <div><b>Admit Date:</b> ${safe(formatDate(b.admissionAt))}</div>
-   <div><b>Delivery Date:</b> ${safe(formatDate(b.deliveryAt))}</div>
-   <div><b>Status:</b> ${safe(b.status||"")}</div>
-   ${b.paymentDueDate?`<div><b>Payment Due Date:</b> <strong style="color:var(--yellow)">${safe(b.paymentDueDate)}</strong></div>`:""}
+   <div><b>Bill Date:</b> ${safe(b.date||formatDate(b.deliveryAt||b.admissionAt))}</div>
+   ${b.paymentDueDate?`<div><b>Payment Due Date:</b> <strong style="color:#ea580c">${safe(b.paymentDueDate)}</strong></div>`:""}
   </div>
-  <div class="notebook-wrap"><table class="notebook-table">
-   <thead><tr><th>No</th><th>Items</th><th>Rate</th><th>Qty</th><th>Total</th></tr></thead>
-   <tbody>${items.map((it,i)=>`<tr><td>${i+1}</td><td>${safe(it.description)}</td><td>${money(it.rate)}</td><td>${safe(it.quantity??1)}</td><td>${money(it.total)}</td></tr>`).join("")}</tbody>
-  </table></div>
-  <div class="item">
-   <div class="row">Total <strong>${money(b.total)}</strong></div>
-   <div class="row">Paid <b>${money(b.paid)}</b></div>
-   <div class="row">Balance <strong>${money(b.balance)}</strong></div>
+  <div class="sub-tabs-strip">
+   <button type="button" id="custTabBillBtn" class="sub-tab-btn active" onclick="switchCustBillTab('bill')">1. Bill (Parts &amp; Charges)</button>
+   <button type="button" id="custTabPayBtn" class="sub-tab-btn" onclick="switchCustBillTab('payment')">2. Payment (${payments.length})</button>
   </div>
-  ${payments.length?`<div class="notebook-wrap"><table class="notebook-table"><thead><tr><th>No</th><th>Date</th><th>Mode</th><th>Amount</th></tr></thead><tbody>${payments.map((p,i)=>`<tr><td>${i+1}</td><td>${safe(formatDate(p.date))}</td><td>${safe(p.method||"")}</td><td>${money(p.amount)}</td></tr>`).join("")}</tbody></table></div>`:""}`;
+  <div id="custPaneBill">
+   <div class="notebook-wrap"><table class="notebook-table">
+    <thead><tr><th>No</th><th>Items</th><th>Rate</th><th>Qty</th><th>Total</th></tr></thead>
+    <tbody>${items.length?items.map((it,i)=>{
+     const rowAmt=num(it.amount??it.total??(num(it.rate)*num(it.quantity??1)));
+     return `<tr><td>${i+1}</td><td><b>${safe(it.description)}</b></td><td class="number">${money(it.rate)}</td><td class="number">${safe(it.quantity??1)}</td><td class="number">${money(rowAmt)}</td></tr>`;
+    }).join(""):'<tr><td colspan="5" class="muted" style="text-align:center">No items</td></tr>'}</tbody>
+   </table></div>
+  </div>
+  <div id="custPanePay" class="hidden">
+   <div class="notebook-wrap"><table class="notebook-table">
+    <thead><tr><th>No</th><th>Date</th><th>Type</th><th>Mode</th><th>Amount ₹</th></tr></thead>
+    <tbody>${payments.length?payments.map((p,i)=>`<tr><td>${i+1}</td><td style="font-size:11px">${safe(p.date||formatDate(p.createdAt)||"—")}</td><td><b>${safe(p.stage||"Advance")}</b></td><td>${safe(p.mode||p.method||"Offline")}</td><td class="number" style="color:#16a34a">${money(p.amount)}</td></tr>`).join(""):'<tr><td colspan="5" class="muted" style="text-align:center">Abhi koi payment record nahi hai.</td></tr>'}</tbody>
+   </table></div>
+  </div>
+  <div class="item" style="border:2px solid #1976b5">
+   <div class="row"><span>Total Bill:</span><strong style="color:#1976b5">${money(tot)}</strong></div>
+   <div class="row" style="margin-top:4px;color:#16a34a"><span>Total Paid:</span><b>${money(paid)}</b></div>
+   <div class="row" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);color:#ea580c"><b>Balance (Baki):</b><strong>${money(bal)}</strong></div>
+  </div>`;
  $("customerBillDetailView").classList.remove("hidden");
 };
 window.closeCustomerBillDetail=function(){
