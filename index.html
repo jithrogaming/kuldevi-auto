@@ -718,9 +718,9 @@ async function loadYourRequestsPage(){
  }catch(e){el.textContent="Error loading your requests: "+e.message}
 }
 
-function showCustomerThankYou(title){
+function showCustomerThankYou(title,waUrl=""){
  const box=$("homeRequestStatusMsg");
- box.innerHTML=`<strong>✅ ${safe(title)} Bhej Di Gayi Hai!</strong><br><span>🙏 Dhanyavaad! Garage aapse bahut hi jaldi sampark karega. Thanks!</span>`;
+ box.innerHTML=`<strong>✅ ${safe(title)} App me Bhej Di Gayi Hai!</strong><br><span>🙏 Dhanyavaad! Garage aapse bahut hi jaldi sampark karega. Thanks!</span>${waUrl?`<div style="margin-top:8px"><a href="${waUrl}" target="_blank" rel="noopener"><button type="button" class="green">💬 WhatsApp par Bhejein</button></a></div>`:""}`;
  box.classList.remove("hidden");
 }
 
@@ -752,11 +752,13 @@ window.sendInstantRequest=async function(reqType,title){
    message:msg,status:"pending",customerSeen:false,
    createdAt:serverTimestamp(),updatedAt:serverTimestamp()
   });
-  if(popup){
+  let waUrl="";
+  if(validPhone(garagePhone)){
    const waText=`Namaste Kuldevi Auto, mujhe *${title}* chahiye.\nName: ${name}\nMobile: ${phone}\nVehicle: ${regFormatted}${model?" ("+model+")":""}${address?"\nAddress: "+address:""}${liveLoc?"\nLocation: "+liveLoc:""}`;
-   popup.location.href=`https://wa.me/91${garagePhone}?text=${encodeURIComponent(waText)}`;
+   waUrl=`https://api.whatsapp.com/send?phone=91${garagePhone}&text=${encodeURIComponent(waText)}`;
+   if(popup)popup.location.href=waUrl;
   }
-  showCustomerThankYou(title);
+  showCustomerThankYou(title,waUrl);
   await loadCustomerRequestCounts();
  }catch(err){
   if(popup)popup.close();
@@ -796,7 +798,7 @@ window.submitBreakdownRequest=async function(withWhatsApp){
   });
   if(popup){
    const waText=`🚨 *Breakdown / Towing Request* — Kuldevi Auto\nName: ${name}\nMobile: ${phone}\nVehicle: ${regFormatted}${model?" ("+model+")":""}\nLive Location: ${location}${note?"\nNote: "+note:""}`;
-   popup.location.href=`https://wa.me/91${garagePhone}?text=${encodeURIComponent(waText)}`;
+   popup.location.href=`https://api.whatsapp.com/send?phone=91${garagePhone}&text=${encodeURIComponent(waText)}`;
   }
   message("breakdownMessage","🙏 Dhanyavaad! Aapki Breakdown / Towing Request bhej di gayi hai. Garage aapse bahut hi jaldi sampark karega. Thanks!",true);
   await loadCustomerRequestCounts();
