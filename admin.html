@@ -39,15 +39,20 @@ button:disabled{opacity:.5}
 hr{border:0;border-top:1px solid var(--border);margin:17px 0}
 .wide{width:100%;text-align:left;padding:19px;margin:6px 0;color:white;background:linear-gradient(90deg,#171717,#555);font-size:16px;border-radius:10px}
 body.light .wide{background:linear-gradient(90deg,#444,#aaa);color:white}
-.dash-list{display:flex;flex-direction:column;gap:10px;margin-top:4px}
-.dash-ring{border:2px solid #b58900;border-radius:999px;padding:3px;background:transparent}
-.dash-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 18px;margin:0;color:white;background:linear-gradient(90deg,#171717,#555);font-size:16px;font-weight:bold;border-radius:999px;border:0;transition:transform .1s ease}
+.dash-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.dash-ring{border:2px solid #b58900;border-radius:18px;padding:3px;background:transparent;display:flex}
+.dash-btn{width:100%;min-height:70px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 12px;margin:0;color:white;background:linear-gradient(90deg,#171717,#555);font-size:14px;font-weight:bold;border-radius:14px;border:0;text-align:left;transition:transform .1s ease}
 .dash-btn:active{transform:scale(0.97)}
 body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
-.dash-left{display:flex;align-items:center;gap:12px}
-.dash-icon{width:24px;text-align:center;font-size:18px;line-height:1}
-.dash-count{min-width:28px;text-align:right;font-size:18px;color:var(--yellow);font-weight:bold}
-.dash-arrow{color:var(--muted);font-size:18px;line-height:1}
+.dash-left{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.dash-label{line-height:1.2;word-break:break-word}
+.dash-count-box{min-width:30px;padding:4px 7px;border:1.5px solid #b58900;border-radius:7px;text-align:center;font-size:15px;color:var(--yellow);font-weight:bold;background:rgba(0,0,0,0.35)}
+.dash-count{font-size:15px;color:var(--yellow);font-weight:bold}
+.dash-center-btn{justify-content:center;text-align:center}
+.dash-center-btn .dash-left{align-items:center}
+.req-type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 12px}
+.req-type-btn{padding:11px 8px;border-radius:9px;border:2px solid var(--border);background:var(--item);color:var(--text);font-size:13px;font-weight:bold;cursor:pointer;margin:0}
+.req-type-btn.active{border-color:var(--yellow);background:#168342;color:#fff}
 .top-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .small-btn{width:100%;min-height:65px;background:var(--card);color:var(--text);border:1px solid var(--yellow)}
 .item{background:var(--item);border:1px solid var(--border);padding:13px;border-radius:9px;margin:9px 0}
@@ -153,50 +158,44 @@ body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
  <div class="dash-list">
   <div class="dash-ring">
    <button class="dash-btn" onclick="openPage('livePage')">
-    <span class="dash-left"><span class="dash-icon">🟡</span><span>Live</span></span>
-    <strong id="liveTodayCount" class="dash-count">0</strong>
+    <span class="dash-left"><span class="dash-label">Live &amp;<br>Request</span></span>
+    <span class="dash-count-box"><strong id="liveTodayCount" class="dash-count">0</strong></span>
    </button>
   </div>
   <div class="dash-ring">
    <button class="dash-btn" onclick="openPage('servicePage')">
-    <span class="dash-left"><span class="dash-icon">🔔</span><span>Request</span></span>
-    <strong id="serviceRequestCount" class="dash-count">0</strong>
+    <span class="dash-left"><span class="dash-label">Your<br>Request</span><span id="yourReqHomeBadge" class="tag hidden" style="font-size:10px;padding:2px 6px"></span></span>
+    <span class="dash-count-box"><strong id="serviceRequestCount" class="dash-count">0</strong></span>
    </button>
   </div>
   <div class="dash-ring">
-   <button id="customerListButton" class="dash-btn" type="button" onclick="openPage('customerPage')">
-    <span class="dash-left"><span class="dash-icon">👥</span><span>Customer List</span></span>
-    <span class="dash-arrow">›</span>
+   <button id="customerListButton" class="dash-btn dash-center-btn" type="button" onclick="openPage('customerPage')">
+    <span class="dash-left"><span class="dash-label">Customer<br>List</span></span>
    </button>
   </div>
   <div class="dash-ring">
-   <button class="dash-btn" onclick="openPage('businessPage')">
-    <span class="dash-left"><span class="dash-icon">📑</span><span>Bill</span></span>
-    <span class="dash-arrow">›</span>
+   <button class="dash-btn dash-center-btn" onclick="openPage('businessPage')">
+    <span class="dash-left"><span class="dash-label">BILL</span></span>
    </button>
   </div>
   <div class="dash-ring">
-   <button class="dash-btn" onclick="openPage('stockPage')">
-    <span class="dash-left"><span class="dash-icon">📦</span><span>Stock List</span></span>
-    <span class="dash-arrow">›</span>
+   <button class="dash-btn dash-center-btn" onclick="openPage('stockPage')">
+    <span class="dash-left"><span class="dash-label">Stock</span></span>
    </button>
   </div>
   <div class="dash-ring">
-   <button class="dash-btn" onclick="openPage('labourPage')">
-    <span class="dash-left"><span class="dash-icon">🛠️</span><span>Charges List</span></span>
-    <span class="dash-arrow">›</span>
+   <button class="dash-btn dash-center-btn" onclick="openPage('labourPage')">
+    <span class="dash-left"><span class="dash-label">Charges</span></span>
    </button>
   </div>
   <div class="dash-ring">
-   <button class="dash-btn" onclick="openPage('customerTrackingSection')">
-    <span class="dash-left"><span class="dash-icon">🔍</span><span>Track</span></span>
-    <span class="dash-arrow">›</span>
+   <button class="dash-btn dash-center-btn" onclick="openPage('customerTrackingSection')">
+    <span class="dash-left"><span class="dash-label">Track</span></span>
    </button>
   </div>
   <div class="dash-ring">
    <button class="dash-btn" onclick="openPage('holidayPage')">
-    <span class="dash-left"><span class="dash-icon">📅</span><span>Holiday</span></span>
-    <span id="nextHolidayBadge" class="dash-arrow">›</span>
+    <span class="dash-left"><span class="dash-label">Holyday</span><span id="nextHolidayBadge" style="font-size:11px"></span></span>
    </button>
   </div>
  </div>
@@ -207,7 +206,9 @@ body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
  <div class="card">
   <div id="liveListView">
    <button class="dark" onclick="goHome()">← HOME</button>
-   <h2 class="page-title">Live</h2>
+   <h2 class="page-title">Live &amp; Request</h2>
+   <div id="incomingReqDetails" class="item hidden"></div>
+   <div id="incomingCustomerRequestsBox" class="hidden" style="margin-bottom:14px"></div>
    <button class="green" onclick="showLiveEntryForm()">＋ ADD NEW ENTRY</button>
 
    <div id="liveEntryForm" class="item hidden">
@@ -367,34 +368,33 @@ body.light .dash-btn{background:linear-gradient(90deg,#444,#888);color:white}
  </div>
 </section>
 
-<!-- SERVICE REQUEST -->
+<!-- YOUR REQUEST (GARAGE TO CUSTOMER) -->
 <section id="servicePage" class="page hidden">
  <div class="card">
   <button class="dark" onclick="goHome()">← HOME</button>
-  <h2 class="page-title">Request</h2>
-  <button type="button" class="green" onclick="toggleAddRequestForm()">＋ ADD REQUEST</button>
+  <h2 class="page-title">Your Request</h2>
+  <label>Request Option Select Karein</label>
+  <div class="req-type-grid">
+   <button type="button" class="req-type-btn" data-rtype="service" onclick="selectYourReqOption('service')">1. Service Request</button>
+   <button type="button" class="req-type-btn" data-rtype="garage_visit" onclick="selectYourReqOption('garage_visit')">2. Visit Request</button>
+   <button type="button" class="req-type-btn" data-rtype="payment" onclick="selectYourReqOption('payment')">3. Payment Request</button>
+   <button type="button" class="req-type-btn" data-rtype="puc" onclick="selectYourReqOption('puc')">4. PUC Request</button>
+  </div>
   <div id="addRequestFormWrap" class="item hidden">
-   <h3>Send New Request</h3>
+   <h3 id="addRequestFormHeading">Send Request</h3>
    <form id="addRequestForm">
+    <input type="hidden" id="newReqType" value="service">
     <label>Customer Name</label>
-    <input id="newReqName" required placeholder="Customer name">
+    <input id="newReqName" required placeholder="Customer name (auto-fill)">
     <label>Mobile Number</label>
     <input id="newReqPhone" required maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
     <label>Vehicle Number</label>
     <input id="newReqReg" maxlength="13" placeholder="GJ03MS3266 (optional)">
-    <label>Request Type</label>
-    <select id="newReqType">
-     <option value="service">Service Request</option>
-     <option value="breakdown">Breakdown Service</option>
-     <option value="home_service">Home Service</option>
-     <option value="repairing">Repairing</option>
-     <option value="garage_visit">Visit Request</option>
-     <option value="payment">Payment Request</option>
-    </select>
+    <p id="newReqAutoMatch" class="muted"></p>
     <label>Message / Details</label>
-    <textarea id="newReqMessage" placeholder="Optional message (auto-fills if empty)"></textarea>
-    <button type="submit" class="green">SEND &amp; SAVE REQUEST</button>
-    <button type="button" class="dark" onclick="toggleAddRequestForm(false)">CANCEL</button>
+    <textarea id="newReqMessage" placeholder="Optional message (auto-fills)"></textarea>
+    <button type="submit" class="green" style="width:100%">SEND REQUEST (APP + WHATSAPP)</button>
+    <button type="button" class="dark" style="width:100%;margin-top:6px" onclick="toggleAddRequestForm(false)">CANCEL</button>
    </form>
    <p id="addRequestMessage" class="muted"></p>
   </div>
@@ -984,17 +984,36 @@ async function loadHomeCounts(){
    getDocs(collection(db,"holidays"))
   ]);
   const liveCount=liveSnap.docs.filter(d=>d.data().status==="in_garage").length;
-  const H48=48*60*60*1000;
-  const serviceCount=requestSnap.docs.filter(d=>{
+  const H24=24*60*60*1000,H48=48*60*60*1000;
+  let incomingReqCount=0,yourReqCount=0,hasAccepted=false,hasSeen=false;
+  requestSnap.docs.forEach(d=>{
    const r=d.data();
    const st=String(r.status||"pending").toLowerCase();
-   if(st==="accepted")return false;
    const ts=r.updatedAt?.toMillis?.()||r.createdAt?.toMillis?.()||0;
-   if(r.sentBy!=="customer"&&ts&&(Date.now()-ts)>=H48){deleteDoc(doc(db,"customerRequests",d.id)).catch(()=>{});return false;}
-   return st==="pending";
-  }).length;
-  $("liveTodayCount").textContent=liveCount;
-  $("serviceRequestCount").textContent=serviceCount;
+   if(r.sentBy==="customer"){
+    if(st==="accepted"||st==="rejected")return;
+    if(st==="waiting"&&ts&&(Date.now()-ts)>=H24){deleteDoc(doc(db,"customerRequests",d.id)).catch(()=>{});return;}
+    incomingReqCount++;
+   }else{
+    if(ts&&(Date.now()-ts)>=H48){deleteDoc(doc(db,"customerRequests",d.id)).catch(()=>{});return;}
+    yourReqCount++;
+    if(st==="accepted")hasAccepted=true;
+    else if(r.customerSeen||st==="seen")hasSeen=true;
+   }
+  });
+  $("liveTodayCount").textContent=liveCount+incomingReqCount;
+  $("serviceRequestCount").textContent=yourReqCount;
+  const badgeYour=$("yourReqHomeBadge");
+  if(badgeYour){
+   if(hasAccepted||hasSeen){
+    badgeYour.textContent=hasAccepted?"Accepted":"Seen";
+    badgeYour.style.background="#168342";
+    badgeYour.style.color="#fff";
+    badgeYour.classList.remove("hidden");
+   }else{
+    badgeYour.classList.add("hidden");
+   }
+  }
   const todayStr=new Date().toISOString().slice(0,10);
   const upcoming=holidaySnap.docs.map(d=>d.data()).filter(h=>h.date&&h.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date));
   const badge=$("nextHolidayBadge");
@@ -1002,9 +1021,9 @@ async function loadHomeCounts(){
    const next=upcoming[0];
    const parts=next.date.split("-");
    const label=parts.length===3?`${parts[2]}/${parts[1]}/${parts[0]}`:next.date;
-   badge.innerHTML=`<span class="tag" style="background:var(--yellow);color:#171717;font-weight:bold;font-size:12px">${safe(label)}${next.reason?" · "+safe(next.reason):""}</span>`;
+   badge.innerHTML=`<span class="tag" style="background:var(--yellow);color:#171717;font-weight:bold;font-size:11px">${safe(label)}</span>`;
   }else{
-   badge.textContent="›";
+   badge.textContent="";
   }
  }catch(e){console.error("Unable to load home counts:",e)}
 }
@@ -1223,6 +1242,9 @@ function buildRequestMessage(type,{name="Customer",registration="",pending=0,isN
  if(type==="home_service"){
   return `Namaste ${name}, Kuldevi Auto (Manharpur-1, Rajkot) se aapke ${regText} ki home service online booking receive ho gayi hai. Kripya apna address aur time confirm karein. Call: 8866972211.`;
  }
+ if(type==="puc"){
+  return `Namaste ${name}, Kuldevi Auto (Manharpur-1, Rajkot) se yaad dilate hain ki aapke ${regText} ka PUC renew/check karwane ka samay ho gaya hai. Kripya garage visit karein ya app par confirm karein. Contact: 8866972211. Dhanyavaad.`;
+ }
  return `Namaste ${name}, Kuldevi Auto (Manharpur-1, Rajkot) se aapke ${regText} ki repairing ke liye aap hamari online app se Online Booking aur live repair status track kar sakte hain. Call/WhatsApp: 8866972211. Dhanyavaad.`;
 }
 async function sendCustomerWhatsAppRequest(c,type){
@@ -1233,19 +1255,22 @@ async function sendCustomerWhatsAppRequest(c,type){
  const customerBills=bills.filter(b=>b.customerId===c.id||(!b.customerId&&b.customerPhone===c.phone));
  const pending=customerBills.reduce((sum,b)=>sum+num(b.balance),0);
  const text=buildRequestMessage(type,{name:c.name,registration,pending,isNewCustomer:false});
- const popup=window.open("about:blank","_blank");
- if(!popup)return alert("WhatsApp kholne ke liye pop-ups allow karein.");
  try{
   await addDoc(collection(db,"customerRequests"),{
    type:type==="visit"?"customer":type,
    requestType:type==="visit"?"garage_visit":type,
    purpose:type==="visit"?"garage_visit":type,
+   sentBy:"garage",
    customerId:c.id,customerName:c.name,phone:c.phone,
    registration,model:customerVehicle?.model||"",message:text,
-   status:"pending",createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+   status:"pending",customerSeen:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()
   });
-  popup.location.href=`https://api.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(text)}`;
- }catch(e){popup.close();alert("Request save nahi hui: "+e.message)}
+  await loadHomeCounts();
+  openRowActionSheet("Request App me Bhej Di Gayi!",`
+   <p class="success" style="margin:4px 0">✅ ${safe(c.name)} ko direct App me request chali gayi hai.</p>
+   <a href="https://api.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(text)}" target="_blank" rel="noopener"><button type="button" class="green" style="width:100%">💬 Optional: WhatsApp par bhi Bhejein</button></a>
+  `);
+ }catch(e){alert("Request save nahi hui: "+e.message)}
 }
 window.saveCustomerEdit=async function(){
  const c=customers.find(x=>x.id===currentCustomerId);
@@ -1386,6 +1411,7 @@ async function loadLiveEntries(){
    return {...entry,linkedBillId:bill?.id||null,billAmount:bill?.total,billNumber:bill?.billNumber,billStatus:bill?.status||null};
   });
   bills=liveBills;
+  await loadIncomingCustomerRequests();
   renderLiveEntries();
  }catch(e){$("liveList").textContent="Loading error: "+e.message}
 }
@@ -2459,13 +2485,68 @@ $("updateBillForm").addEventListener("submit",async e=>{
 
 // ALL REQUESTS
 let allRequests=[],adminReqUnsub=null;
+let incomingRequests=[];
 function startAdminRequestsListener(){
  if(adminReqUnsub)return;
  adminReqUnsub=onSnapshot(collection(db,"customerRequests"),()=>{
   loadHomeCounts();
   if(!$("servicePage").classList.contains("hidden")&&$("requestDetails").classList.contains("hidden"))loadRequests();
+  if(!$("livePage").classList.contains("hidden")&&$("liveBillView").classList.contains("hidden")&&$("incomingReqDetails").classList.contains("hidden"))loadIncomingCustomerRequests();
  },e=>console.error("Admin requests listener:",e));
 }
+async function loadIncomingCustomerRequests(){
+ const box=$("incomingCustomerRequestsBox"),det=$("incomingReqDetails");
+ if(!box)return;
+ try{
+  const s=await getDocs(collection(db,"customerRequests"));
+  const H24=24*60*60*1000;
+  incomingRequests=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>{
+   if(r.sentBy!=="customer")return false;
+   const st=String(r.status||"pending").toLowerCase();
+   if(st==="accepted"||st==="rejected")return false;
+   const ts=r.updatedAt?.toMillis?.()||r.createdAt?.toMillis?.()||0;
+   if(st==="waiting"&&ts&&(Date.now()-ts)>=H24){deleteDoc(doc(db,"customerRequests",r.id)).catch(()=>{});return false;}
+   return true;
+  }).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  if(!incomingRequests.length){box.classList.add("hidden");box.innerHTML="";return;}
+  det.classList.add("hidden");
+  box.innerHTML=`<h3 style="margin-bottom:6px">Incoming Customer Requests (${incomingRequests.length})</h3>
+   <div class="notebook-wrap"><table class="notebook-table">
+    <thead><tr><th>No</th><th>Customer</th><th>Vehicle</th><th>Request</th><th>Status</th></tr></thead>
+    <tbody>${incomingRequests.map((r,i)=>{
+     const st=String(r.status||"pending").toLowerCase();
+     const badgeStyle=st==="waiting"?"background:#b58900;color:#111":"";
+     return `<tr class="live-entry-row" onclick="openIncomingRequestDetail('${safe(r.id)}')">
+      <td>${i+1}</td><td><b>${safe(r.customerName||"Customer")}</b></td>
+      <td>${safe(formatVehicleNumber(r.registration)||r.registration||"—")}</td>
+      <td>${safe(requestTypeName(r))}</td>
+      <td><span class="tag" style="${badgeStyle}">${st==="waiting"?"Waiting":"New"}</span></td>
+     </tr>`;
+    }).join("")}</tbody>
+   </table></div>`;
+  box.classList.remove("hidden");
+ }catch(e){console.error(e)}
+}
+window.openIncomingRequestDetail=function(id){
+ const r=incomingRequests.find(x=>x.id===id);
+ if(!r)return;
+ const det=$("incomingReqDetails");
+ det.innerHTML=`
+  <button type="button" class="dark" onclick="closeIncomingRequestDetail()">← CLOSE</button>
+  <h3 style="margin-top:8px">${safe(r.customerName||"Customer")} — ${safe(requestTypeName(r))}</h3>
+  <div><b>Mobile:</b> ${safe(r.phone||"—")}</div>
+  <div><b>Vehicle:</b> ${safe(formatVehicleNumber(r.registration)||r.registration||"—")}${r.model?` (${safe(r.model)})`:""}</div>
+  <div><b>Date:</b> ${safe(formatDate(r.createdAt||r.updatedAt))}</div>
+  ${(r.serviceLocation||r.address)?`<div><b>Location / Address:</b> ${safe(r.serviceLocation||r.address)}</div>`:""}
+  <div style="margin-top:6px"><b>Details:</b> ${safe(r.message||"")}</div>
+  <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+   <button type="button" class="green" onclick="handleAdminRequestStatus('${safe(r.id)}','accepted')">✅ ACCEPT</button>
+   <button type="button" style="background:var(--yellow);color:#171717" onclick="handleAdminRequestStatus('${safe(r.id)}','waiting')">⏳ WAITING</button>
+   <button type="button" class="red" onclick="handleAdminRequestStatus('${safe(r.id)}','rejected')">❌ REJECT</button>
+  </div>`;
+ det.classList.remove("hidden");
+};
+window.closeIncomingRequestDetail=function(){$("incomingReqDetails").classList.add("hidden");};
 function requestTypeName(request){
  const kind=String(request.requestType||request.serviceType||request.purpose||request.requestFor||request.category||request.type||"").toLowerCase().replace(/[\s-]+/g,"_");
  if(kind.includes("breakdown")||kind.includes("brackdown"))return "Breakdown Service";
@@ -2473,6 +2554,7 @@ function requestTypeName(request){
  if(kind.includes("repair"))return "Repairing";
  if(kind.includes("service"))return "Service Request";
  if(kind.includes("payment"))return "Payment Request";
+ if(kind.includes("puc"))return "PUC Request";
  if(kind.includes("visit")||kind.includes("customer"))return "Visit Request";
  return kind?kind.replace(/_/g," ").replace(/\b\w/g,char=>char.toUpperCase()):"Request";
 }
@@ -2497,14 +2579,14 @@ async function loadRequests(){
    const vehicle=customer&&request.registration?vehicles.find(item=>item.customerId===customer.id&&normalize(item.registration)===normalize(request.registration)):null;
    return customer?{...request,customerId:customer.id,customerName:customer.name,phone:customer.phone,address:customer.address||"",model:request.model||vehicle?.model||""}:request;
   }).filter(r=>{
-   if(String(r.status||"").toLowerCase()==="accepted")return false;
+   if(r.sentBy==="customer")return false;
    const ts=r.updatedAt?.toMillis?.()||r.createdAt?.toMillis?.()||0;
-   if(r.sentBy!=="customer"&&ts&&(Date.now()-ts)>=H48){
+   if(ts&&(Date.now()-ts)>=H48){
     deleteDoc(doc(db,"customerRequests",r.id)).catch(()=>{});
     return false;
    }
    return true;
-  });
+  }).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
   $("requestDetails").classList.add("hidden");
   $("serviceList").classList.remove("hidden");
   $("serviceList").innerHTML=allRequests.length?`<div class="notebook-wrap"><table class="notebook-table">
@@ -2563,7 +2645,7 @@ window.showRequestDetails=function(id){
  $("requestDetails").classList.remove("hidden");
 };
 window.handleAdminRequestStatus=async function(id,newStatus){
- const r=allRequests.find(item=>item.id===id);
+ const r=incomingRequests.find(item=>item.id===id)||allRequests.find(item=>item.id===id);
  if(!r)return;
  try{
   await updateDoc(doc(db,"customerRequests",id),{
@@ -2597,14 +2679,17 @@ window.handleAdminRequestStatus=async function(id,newStatus){
      updatedAt:serverTimestamp()
     });
    }
+   closeIncomingRequestDetail();
    await loadLiveEntries();
    await loadRequests();
    await loadHomeCounts();
-   alert("Request Accepted! Vehicle Live panel me chala gaya hai.");
+   alert("Request Accepted! Vehicle Live panel me aa gaya hai.");
   }else{
+   closeIncomingRequestDetail();
+   await loadIncomingCustomerRequests();
    await loadRequests();
    await loadHomeCounts();
-   alert("Request status updated: "+newStatus.toUpperCase());
+   alert(newStatus==="rejected"?"Request Rejected aur Live & Request panel se hata di gayi.":"Request Waiting me set ho gayi (24 hours rahegi).");
   }
  }catch(e){alert("Status update error: "+e.message)}
 };
@@ -2669,6 +2754,34 @@ window.deleteRequestRecord=async function(id){
   await loadRequests();
  }catch(e){alert("Delete error: "+e.message)}
 };
+let lastMatchedReqCustId=null;
+function tryAutoFillReqCustomer(source){
+ const nameQ=$("newReqName").value.trim().toLowerCase();
+ const phoneQ=$("newReqPhone").value.trim();
+ const regQ=normalize($("newReqReg").value);
+ let matched=null,matchedVeh=null;
+ if(source==="phone"&&phoneQ.length>=6){
+  matched=customers.find(c=>String(c.phone||"").includes(phoneQ));
+ }else if(source==="reg"&&regQ.length>=4){
+  const m=findCustomerForVehicle(regQ);
+  if(m){matched=m.customer;matchedVeh=m.vehicle;}
+ }else if(source==="name"&&nameQ.length>=2){
+  matched=customers.find(c=>String(c.name||"").toLowerCase().includes(nameQ));
+ }
+ if(matched&&matched.id!==lastMatchedReqCustId){
+  lastMatchedReqCustId=matched.id;
+  if(source!=="name")$("newReqName").value=matched.name||"";
+  if(source!=="phone")$("newReqPhone").value=matched.phone||"";
+  const v=matchedVeh||vehicles.find(x=>x.customerId===matched.id);
+  if(source!=="reg"&&v)$("newReqReg").value=formatVehicleNumber(v.registration||"");
+  $("newReqAutoMatch").textContent=`Customer matched: ${matched.name} (${matched.phone})`;
+  $("newReqAutoMatch").className="success";
+ }else if(!matched){
+  lastMatchedReqCustId=null;
+  $("newReqAutoMatch").textContent="";
+ }
+ refreshAddRequestPreview();
+}
 function refreshAddRequestPreview(){
  if($("newReqMessage").dataset.edited==="1")return;
  const name=$("newReqName").value.trim()||"Customer";
@@ -2680,21 +2793,26 @@ function refreshAddRequestPreview(){
  const pending=matchedCustomer?bills.filter(b=>b.customerId===matchedCustomer.id||(!b.customerId&&b.customerPhone===matchedCustomer.phone)).reduce((s,b)=>s+num(b.balance),0):0;
  $("newReqMessage").value=buildRequestMessage(reqType,{name,registration,pending,isNewCustomer:!matchedCustomer});
 }
+window.selectYourReqOption=function(type){
+ document.querySelectorAll(".req-type-btn").forEach(b=>b.classList.toggle("active",b.dataset.rtype===type));
+ $("newReqType").value=type;
+ const labels={service:"1. Service Request",garage_visit:"2. Visit Request",payment:"3. Payment Request",puc:"4. PUC Request"};
+ $("addRequestFormHeading").textContent=labels[type]||"Send Request";
+ $("addRequestFormWrap").classList.remove("hidden");
+ delete $("newReqMessage").dataset.edited;
+ $("addRequestMessage").textContent="";
+ refreshAddRequestPreview();
+};
 window.toggleAddRequestForm=function(force){
  const wrap=$("addRequestFormWrap");
  const show=typeof force==="boolean"?force:wrap.classList.contains("hidden");
  wrap.classList.toggle("hidden",!show);
- if(show){
-  $("addRequestForm").reset();
-  delete $("newReqMessage").dataset.edited;
-  $("addRequestMessage").textContent="";
-  refreshAddRequestPreview();
- }
+ if(!show){document.querySelectorAll(".req-type-btn").forEach(b=>b.classList.remove("active"));lastMatchedReqCustId=null;}
 };
 $("newReqMessage").addEventListener("input",()=>{$("newReqMessage").dataset.edited=$("newReqMessage").value.trim()?"1":"";});
-["newReqName","newReqPhone","newReqType"].forEach(id=>$(id).addEventListener("input",refreshAddRequestPreview));
-$("newReqType").addEventListener("change",refreshAddRequestPreview);
-$("newReqReg").addEventListener("input",()=>{$("newReqReg").value=formatVehicleNumber($("newReqReg").value);refreshAddRequestPreview();});
+$("newReqName").addEventListener("input",()=>tryAutoFillReqCustomer("name"));
+$("newReqPhone").addEventListener("input",()=>tryAutoFillReqCustomer("phone"));
+$("newReqReg").addEventListener("input",()=>{$("newReqReg").value=formatVehicleNumber($("newReqReg").value);tryAutoFillReqCustomer("reg");});
 $("addRequestForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const name=$("newReqName").value.trim();
@@ -2713,14 +2831,18 @@ $("addRequestForm").addEventListener("submit",async e=>{
   await addDoc(collection(db,"customerRequests"),{
    type:reqType==="garage_visit"?"customer":reqType,
    requestType:reqType,purpose:reqType,
+   sentBy:"garage",
    customerId:matchedCustomer?.id||null,
    customerName:name,phone,registration,model:"",
    message:finalMsg,status:"pending",customerSeen:false,
    createdAt:serverTimestamp(),updatedAt:serverTimestamp()
   });
-  window.open(`https://api.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(finalMsg)}`,"_blank");
   toggleAddRequestForm(false);
   await loadRequests();
+  openRowActionSheet("Request App me Bhej Di Gayi!",`
+   <p class="success" style="margin:4px 0">✅ ${safe(name)} ko direct App me request chali gayi hai.</p>
+   <a href="https://api.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(finalMsg)}" target="_blank" rel="noopener"><button type="button" class="green" style="width:100%">💬 Optional: WhatsApp par bhi Bhejein</button></a>
+  `);
  }catch(err){message("addRequestMessage","Request save error: "+err.message)}
 });
 window.hideRequestDetails=function(){
