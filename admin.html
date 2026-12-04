@@ -983,7 +983,15 @@ async function loadHomeCounts(){
    getDocs(collection(db,"holidays"))
   ]);
   const liveCount=liveSnap.docs.filter(d=>d.data().status==="in_garage").length;
-  const serviceCount=requestSnap.docs.filter(d=>(d.data().status||"pending")==="pending").length;
+  const H48=48*60*60*1000;
+  const serviceCount=requestSnap.docs.filter(d=>{
+   const r=d.data();
+   const st=String(r.status||"pending").toLowerCase();
+   if(st==="accepted")return false;
+   const ts=r.updatedAt?.toMillis?.()||r.createdAt?.toMillis?.()||0;
+   if(r.sentBy!=="customer"&&ts&&(Date.now()-ts)>=H48){deleteDoc(doc(db,"customerRequests",d.id)).catch(()=>{});return false;}
+   return st==="pending";
+  }).length;
   $("liveTodayCount").textContent=liveCount;
   $("serviceRequestCount").textContent=serviceCount;
   const todayStr=new Date().toISOString().slice(0,10);
@@ -2474,12 +2482,21 @@ function matchRequestCustomer(request){
 async function loadRequests(){
  try{
   const s=await getDocs(collection(db,"customerRequests"));
+  const H48=48*60*60*1000;
   allRequests=s.docs.map(d=>{
    const request={id:d.id,...d.data()};
    const customer=matchRequestCustomer(request);
    const vehicle=customer&&request.registration?vehicles.find(item=>item.customerId===customer.id&&normalize(item.registration)===normalize(request.registration)):null;
    return customer?{...request,customerId:customer.id,customerName:customer.name,phone:customer.phone,address:customer.address||"",model:request.model||vehicle?.model||""}:request;
-  }).filter(r=>String(r.status||"").toLowerCase()!=="accepted");
+  }).filter(r=>{
+   if(String(r.status||"").toLowerCase()==="accepted")return false;
+   const ts=r.updatedAt?.toMillis?.()||r.createdAt?.toMillis?.()||0;
+   if(r.sentBy!=="customer"&&ts&&(Date.now()-ts)>=H48){
+    deleteDoc(doc(db,"customerRequests",r.id)).catch(()=>{});
+    return false;
+   }
+   return true;
+  });
   $("requestDetails").classList.add("hidden");
   $("serviceList").classList.remove("hidden");
   $("serviceList").innerHTML=allRequests.length?`<div class="notebook-wrap"><table class="notebook-table">
