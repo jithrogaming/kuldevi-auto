@@ -15,7 +15,7 @@ html,body{width:100%;min-height:100%;margin:0;background:#090e17;color:var(--tex
 body{display:flex;justify-content:center;align-items:flex-start}
 .app-frame{width:100%;max-width:480px;min-height:100vh;background:var(--bg);color:var(--text);position:relative;display:flex;flex-direction:column;box-shadow:0 0 35px rgba(0,0,0,0.8);overflow-x:hidden;margin:0 auto;padding-bottom:84px}
 header{position:relative;width:100%;height:130px;background:linear-gradient(135deg,#ea580c,#c2410c);text-align:center;padding:8px 14px 6px;border-bottom:4px solid #ea580c;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-header .header-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+header .header-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;z-index:0}
 header .header-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.42);padding:6px 16px;border-radius:14px}
 header h1{margin:4px 0;color:#ffd000;font-size:23px}
 header p{margin:4px 0 0;color:#fff;font-size:13px}
@@ -62,7 +62,23 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .sub-tabs-strip{display:flex;gap:4px;background:var(--item);border:1px solid var(--border);padding:4px;border-radius:12px;width:100%;margin:8px 0}
 .sub-tab-btn{flex:1;padding:9px 4px;border:none;border-radius:9px;background:transparent;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;text-align:center;margin:0}
 .sub-tab-btn.active{background:var(--card);color:#ea580c;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:900;display:grid;grid-template-columns:repeat(2,1fr);background:var(--card);border-top:1px solid var(--border);padding:6px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,0.08)}
+
+.sec-title{font-size:15px;font-weight:900;color:#111827;margin:14px 2px 8px;display:flex;justify-content:space-between;align-items:center}
+.ath-card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:15px;margin:8px 0;box-shadow:0 2px 10px rgba(15,23,42,0.04)}
+.ath-hero-card{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:16px;margin:8px 0;box-shadow:0 2px 12px rgba(15,23,42,0.05)}
+.ath-cta-pill{background:#111827;color:#fff;border-radius:999px;padding:10px 16px;font-size:12.5px;font-weight:800;white-space:nowrap;margin:0}
+.ath-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.ath-mini-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:13px 12px;text-align:left;color:#111827;margin:0;box-shadow:0 2px 8px rgba(15,23,42,0.04);display:flex;flex-direction:column;gap:6px;width:100%}
+.ath-mini-top{display:flex;justify-content:space-between;align-items:center;width:100%}
+.ath-ico{width:34px;height:34px;border-radius:10px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:17px}
+.ath-count{background:#fff1e6;color:#ea580c;border:1px solid #fed7aa;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:900}
+.ath-mini-title{font-size:13.5px;font-weight:800;color:#111827;line-height:1.25}
+.ath-mini-sub{font-size:11px;color:#64748b;font-weight:600}
+.ath-list-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:14px;margin:8px 0;text-align:left;color:#111827;box-shadow:0 2px 8px rgba(15,23,42,0.04)}
+.fuel-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#ecfdf5;color:#059669;border:1px solid #a7f3d0}
+.fuel-badge.ev{background:#eff6ff;color:#2563eb;border-color:#bfdbfe}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:900;display:grid;grid-template-columns:repeat(2,1fr);background:#fff;border-top:1px solid #e5e7eb;padding:6px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,0.06)}
+
 .nav-btn{background:transparent;color:var(--muted);margin:0;padding:6px 2px;font-size:11px;font-weight:800;min-width:0;border-radius:12px}
 .nav-btn span{display:block;font-size:19px;margin-bottom:2px}
 .nav-btn.active{color:#ea580c;background:rgba(234,88,12,0.12)}
@@ -105,53 +121,70 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
  <!-- LOGGED-IN CUSTOMER APP -->
  <section id="customerAppSection" class="hidden">
 
-  <!-- CUSTOMER HOME -->
+  <!-- CUSTOMER HOME (SECTION-WISE ATHER STYLE) -->
   <section id="customerHomePage" class="page hidden">
+   <div id="pucReminderBanner" class="item hidden" style="border-color:#dc2626;background:#fef2f2;color:#991b1b;padding:11px 12px;font-size:13px" aria-live="polite"></div>
    <div id="serviceReminder30Banner" class="item hidden" style="border-color:#ea580c;background:#fff1e6;color:#9a3412;padding:11px 12px;font-size:13px" aria-live="polite"></div>
-   <div id="homeRequestStatusMsg" class="item hidden" style="border-color:#24b76b;background:color-mix(in srgb,#168342 20%,var(--item));padding:9px 11px;font-size:13px" aria-live="polite"></div>
-   <div class="dash-list">
-    <div class="dash-ring">
-     <button class="dash-btn" onclick="openCustomerPage('garageRequestsPage')">
-      <span class="dash-left"><span class="dash-label">Garage<br>Request</span><span id="garageStatusPill" class="tag hidden" style="font-size:10px;padding:2px 6px"></span></span>
-      <span class="dash-count-box"><strong id="garageRequestCount" class="dash-count">0</strong></span>
-     </button>
+   <div id="homeRequestStatusMsg" class="item hidden" style="border-color:#16a34a;background:#f0fdf4;padding:11px 12px;font-size:13px" aria-live="polite"></div>
+
+   <div class="sec-title"><span>My Vehicle</span></div>
+   <div id="homeVehiclePills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
+   <div class="ath-card" id="homeVehicleSummaryCard">
+    <div class="row">
+     <div>
+      <div id="homeVehTitle" style="font-size:16px;font-weight:900;color:#111827">Apni Gaadi Add Karein</div>
+      <div id="homeVehSub" class="muted" style="margin-top:2px">Account me vehicle details save karein</div>
+     </div>
+     <span id="homeVehFuelBadge" class="fuel-badge">⛽ PETROL</span>
     </div>
-    <div class="dash-ring">
-     <button class="dash-btn" onclick="openCustomerPage('yourRequestsPage')">
-      <span class="dash-left"><span class="dash-label">Your<br>Request</span><span id="yourStatusPill" class="tag hidden" style="font-size:10px;padding:2px 6px"></span></span>
-      <span class="dash-count-box"><strong id="yourRequestCount" class="dash-count">0</strong></span>
-     </button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9">
+     <span id="homeVehPucText" class="muted" style="font-size:12px">PUC: Not set</span>
+     <button type="button" id="homeTrackBtn" class="ath-cta-pill" style="padding:8px 14px;font-size:12px;margin-left:auto" disabled onclick="openCustomerPage('trackingPage')">📍 Track Status</button>
     </div>
-    <div class="dash-ring">
-     <button class="dash-btn dash-center-btn" onclick="sendInstantRequest('repairing','Repair Token Request')">
-      <span class="dash-left"><span class="dash-label">Repair<br>Token</span></span>
-     </button>
+   </div>
+
+   <div class="sec-title"><span>Vehicle Service</span></div>
+   <div class="ath-hero-card">
+    <div>
+     <div style="font-size:22px;margin-bottom:4px">🛵</div>
+     <div style="font-size:16px;font-weight:900;color:#111827;line-height:1.25">Book your<br>vehicle service</div>
     </div>
-    <div class="dash-ring">
-     <button class="dash-btn dash-center-btn" onclick="sendInstantRequest('service','Service Token Request')">
-      <span class="dash-left"><span class="dash-label">Service<br>Token</span></span>
-     </button>
+    <button type="button" class="ath-cta-pill" onclick="openCustomerPage('yourRequestsPage')">Book service →</button>
+   </div>
+
+   <span id="yourRequestCount" class="hidden">0</span><span id="yourStatusPill" class="hidden"></span>
+   <div class="ath-hero-card">
+    <div>
+     <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <span style="font-size:21px">🔔</span>
+      <span id="garageRequestCount" class="ath-count">0</span>
+      <span id="garageStatusPill" class="tag hidden" style="font-size:10px;padding:2px 6px"></span>
+     </div>
+     <div style="font-size:16px;font-weight:900;color:#111827;line-height:1.25">Garage Request</div>
+     <div class="ath-mini-sub" style="margin-top:2px">Garage se aane wali requests</div>
     </div>
-    <div class="dash-ring">
-     <button class="dash-btn dash-center-btn" onclick="sendInstantRequest('home_service','Home Service Request')">
-      <span class="dash-left"><span class="dash-label">Home<br>Service</span></span>
-     </button>
-    </div>
-    <div class="dash-ring">
-     <button class="dash-btn dash-center-btn" onclick="openBreakdownPage()">
-      <span class="dash-left"><span class="dash-label">Breakdown<br>Request</span></span>
-     </button>
-    </div>
-    <div class="dash-ring">
-     <button class="dash-btn dash-center-btn" onclick="openCustomerPage('trackingPage')">
-      <span class="dash-left"><span class="dash-label">Track</span></span>
-     </button>
-    </div>
-    <div class="dash-ring">
-     <button class="dash-btn" onclick="openCustomerPage('customerBillsPage')">
-      <span class="dash-left"><span class="dash-label">Bill Details</span></span>
-      <span class="dash-count-box"><strong id="customerBillCount" class="dash-count">0</strong></span>
-     </button>
+    <button type="button" class="ath-cta-pill" onclick="openCustomerPage('garageRequestsPage')">View →</button>
+   </div>
+
+   <div class="ath-grid-2">
+    <button type="button" class="ath-mini-card" onclick="openCustomerPage('customerBillsPage')">
+     <div class="ath-mini-top"><span class="ath-ico">🧾</span><span id="customerBillCount" class="ath-count">0</span></div>
+     <div class="ath-mini-title">Your Bill</div>
+     <div class="ath-mini-sub">Purane / Naye bills &amp; PDF</div>
+    </button>
+
+    <button type="button" class="ath-mini-card" onclick="openBreakdownPage()">
+     <div class="ath-mini-top"><span class="ath-ico" style="background:#fef2f2;color:#dc2626">🚚</span><span style="font-size:11px;color:#dc2626;font-weight:800">24×7</span></div>
+     <div class="ath-mini-title">Roadside Assistance</div>
+     <div class="ath-mini-sub">Emergency breakdown</div>
+    </button>
+   </div>
+
+   <div class="ath-card" style="display:flex;align-items:center;gap:12px;margin-top:10px">
+    <span class="ath-ico" style="background:#fff1e6;color:#ea580c;flex-shrink:0">🏪</span>
+    <div>
+     <div style="font-size:14.5px;font-weight:900;color:#111827" id="homeGarageNameLabel">Kuldevi Auto Garage</div>
+     <div class="ath-mini-sub" id="homeGarageSubLabel">Manharpur-1, Rajkot · Contact: 8866972211</div>
     </div>
    </div>
   </section>
@@ -167,7 +200,13 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   <!-- 1B. YOUR REQUESTS (SENT BY CUSTOMER) -->
   <section id="yourRequestsPage" class="card page hidden">
    <button type="button" class="dark" onclick="openCustomerPage('customerHomePage')">← HOME</button>
-   <h2 class="page-title">Your Request (Bheji Gayi Requests)</h2>
+   <h2 class="page-title">Your Request</h2>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+    <button type="button" class="green" style="margin:0;padding:11px 8px;font-size:12.5px" onclick="sendInstantRequest('service','Service Request')">1. Service Request</button>
+    <button type="button" style="background:#2563eb;color:#fff;margin:0;padding:11px 8px;font-size:12.5px" onclick="sendInstantRequest('visit','Visit Request')">2. Visit Request</button>
+    <button type="button" style="background:#ea580c;color:#fff;margin:0;padding:11px 8px;font-size:12.5px" onclick="sendInstantRequest('home_service','Home Service')">3. Home Service</button>
+    <button type="button" class="red" style="margin:0;padding:11px 8px;font-size:12.5px" onclick="openBreakdownPage()">4. Breakdown Request</button>
+   </div>
    <div id="yourRequestDetailView" class="item hidden"></div>
    <div id="yourSentRequestsList"></div>
   </section>
@@ -207,38 +246,95 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   <!-- 7. BILL DETAILS (OLD / NEW) ALL -->
   <section id="customerBillsPage" class="card page hidden">
    <button type="button" class="dark" onclick="openCustomerPage('customerHomePage')">← HOME</button>
-   <h2 class="page-title">Bill Details (Old / New)</h2>
+   <h2 class="page-title">Your Bill</h2>
    <div id="customerBillDetailView" class="hidden"></div>
    <div id="customerBillsList"></div>
   </section>
 
   <!-- PROFILE PAGE (CUSTOMER FORM + GARAGE INFO + THEME + LOGOUT) -->
   <section id="customerProfilePage" class="card page">
-   <h2 class="page-title">Customer Form / Profile</h2>
-   <p class="muted">Apni details save karein—save karne ke baad aap Home screen par pahunch jayenge.</p>
-   <form id="customerProfileForm">
-    <label>Customer Name <span class="error">*</span></label>
+   <h2 class="page-title">Account &amp; My Vehicles</h2>
+
+   <div id="profileSummaryCard" class="item hidden" style="margin-bottom:12px">
+    <div class="row">
+     <div>
+      <strong id="profSumName" style="font-size:16px;color:#111827">Customer</strong>
+      <div id="profSumPhone" class="muted"></div>
+      <div id="profSumEmail" class="muted"></div>
+      <div id="profSumAddress" class="muted" style="margin-top:2px"></div>
+     </div>
+     <button type="button" class="dark" style="padding:7px 11px;font-size:11.5px" onclick="toggleCustomerForm(true)">✏️ Edit Customer</button>
+    </div>
+   </div>
+
+   <form id="customerProfileForm" class="item" style="margin-bottom:12px">
+    <div class="row" style="margin-bottom:6px">
+     <strong style="color:#ea580c;font-size:14px">1. Customer Form</strong>
+     <button type="button" id="profFormCancelBtn" class="dark hidden" style="padding:5px 10px;font-size:11px" onclick="toggleCustomerForm(false)">Cancel</button>
+    </div>
+    <label>1. Customer Name <span class="error">*</span></label>
     <input id="profName" required placeholder="Apna pura naam likhein">
 
-    <label>Mobile Number <span class="error">*</span></label>
+    <label>2. Mobile Number <span class="error">*</span></label>
     <input id="profPhone" required maxlength="10" inputmode="numeric" readonly>
 
-    <label>Vehicle Number <span class="error">*</span></label>
-    <input id="profReg" required maxlength="13" placeholder="GJ-03-HQ-7291">
-
-    <label>Vehicle Model</label>
-    <input id="profModel" placeholder="e.g. Activa, Splendor, Shine">
-
-    <label>Real Address</label>
+    <label>3. Address</label>
     <textarea id="profAddress" placeholder="Ghar / Dukan ka pura address likhein"></textarea>
 
-    <label>Live Location</label>
+    <label>4. Mail ID (Email)</label>
+    <input id="profEmail" type="email" placeholder="example@gmail.com">
+
+    <label>5. Location Link</label>
     <input id="profLiveLocation" placeholder="Live GPS location link">
     <button type="button" class="dark" onclick="detectLocationInto('profLiveLocation','profileMessage')">📍 Get Live Location</button>
 
-    <button type="submit" class="green" style="width:100%;margin-top:10px">SAVE &amp; CONTINUE</button>
+    <button type="submit" class="green" style="width:100%;margin-top:10px">SAVE CUSTOMER DETAILS</button>
    </form>
    <p id="profileMessage" class="muted" aria-live="polite"></p>
+
+   <div id="profileVehiclesSection" class="hidden" style="margin-bottom:12px">
+    <div class="row" style="margin-bottom:6px">
+     <h3 style="margin:0;font-size:15px">2. My Vehicles</h3>
+     <button type="button" class="green" style="padding:7px 11px;font-size:11.5px;margin:0" onclick="startAddNewVehicle()">＋ Add Vehicle</button>
+    </div>
+    <div id="profileVehiclesList"></div>
+   </div>
+
+   <form id="vehicleForm" class="item hidden" style="margin-bottom:12px">
+    <div class="row" style="margin-bottom:6px">
+     <strong id="vehFormHeading" style="color:#ea580c;font-size:14px">2. Vehicle Form</strong>
+     <button type="button" id="vehFormCancelBtn" class="dark" style="padding:5px 10px;font-size:11px" onclick="toggleVehicleForm(false)">Cancel</button>
+    </div>
+    <label>1. Vehicle Number <span class="error">*</span></label>
+    <input id="vehReg" required maxlength="13" placeholder="GJ-03-HQ-7291">
+
+    <label>2. Vehicle Type (Petrol / EV)</label>
+    <select id="vehFuelType" onchange="togglePucFieldByFuel()">
+     <option value="Petrol">⛽ Petrol Vehicle</option>
+     <option value="EV">⚡ EV (Electric Vehicle)</option>
+    </select>
+
+    <label>Vehicle Model</label>
+    <input id="vehModel" placeholder="e.g. Activa, Splendor, Shine, Ather">
+
+    <div id="vehPucWrap">
+     <label>PUC (PUC Date / Non PUC)</label>
+     <select id="vehPucStatus" onchange="togglePucFieldByFuel()">
+      <option value="puc_date">PUC Date</option>
+      <option value="non_puc">Non PUC</option>
+     </select>
+     <div id="vehPucDateWrap">
+      <label>PUC Expiry Date</label>
+      <input id="vehPucDate" type="date">
+     </div>
+    </div>
+
+    <label>Vehicle Insurance Date</label>
+    <input id="vehInsuranceDate" type="date">
+
+    <button type="submit" class="green" style="width:100%;margin-top:10px">SAVE VEHICLE</button>
+   </form>
+   <p id="vehicleMessage" class="muted" aria-live="polite"></p>
 
    <hr>
    <h3>Garage Details</h3>
@@ -267,8 +363,8 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 </main>
 
 <nav id="customerBottomNav" class="bottom-nav hidden">
- <button class="nav-btn active" data-page="customerHomePage" onclick="openCustomerPage('customerHomePage')"><span>⌂</span>Home</button>
- <button class="nav-btn" data-page="customerProfilePage" onclick="openCustomerPage('customerProfilePage')"><span>👤</span>Profile</button>
+ <button class="nav-btn active" data-page="customerHomePage" onclick="openCustomerPage('customerHomePage')"><span>🏠</span>Home</button>
+ <button class="nav-btn" data-page="customerProfilePage" onclick="openCustomerPage('customerProfilePage')"><span>👤</span>Account</button>
 </nav>
 </div>
 
@@ -360,7 +456,7 @@ window.openCustomerPage=function(id){
 };
 
 // VEHICLE NUMBER FORMATTING
-["profReg","trackingRegistration"].forEach(id=>{
+["vehReg","trackingRegistration"].forEach(id=>{
  const input=$(id);
  input.maxLength=13;
  input.addEventListener("input",()=>{input.value=formatVehicleNumber(input.value)});
@@ -416,6 +512,130 @@ $("customerLogoutBtn").addEventListener("click",async()=>{
  if(confirm("Kya aap logout karna chahte hain?"))await signOut(auth);
 });
 
+
+let customerVehiclesList=[],editingVehicleId=null;
+function getActiveVehicleObj(){
+ return customerVehiclesList.find(x=>x.id===currentVehicleId)||customerVehiclesList[0]||null;
+}
+window.togglePucFieldByFuel=function(){
+ const isEv=($("vehFuelType")?.value||"Petrol")==="EV";
+ const pucWrap=$("vehPucWrap"),pucDateWrap=$("vehPucDateWrap"),pucSt=$("vehPucStatus");
+ if(pucWrap)pucWrap.classList.toggle("hidden",isEv);
+ if(isEv){
+  if($("vehPucDate"))$("vehPucDate").value="";
+ }else if(pucDateWrap&&pucSt){
+  const isNon=pucSt.value==="non_puc";
+  pucDateWrap.classList.toggle("hidden",isNon);
+  if(isNon&&$("vehPucDate"))$("vehPucDate").value="";
+ }
+};
+window.toggleCustomerForm=function(show){
+ const f=$("customerProfileForm"),sum=$("profileSummaryCard"),cBtn=$("profFormCancelBtn");
+ if(!f)return;
+ f.classList.toggle("hidden",!show);
+ if(sum)sum.classList.toggle("hidden",show||!currentCustomerId);
+ if(cBtn)cBtn.classList.toggle("hidden",!currentCustomerId);
+};
+window.toggleVehicleForm=function(show){
+ const vf=$("vehicleForm");
+ if(!vf)return;
+ vf.classList.toggle("hidden",!show);
+ togglePucFieldByFuel();
+};
+window.startAddNewVehicle=function(){
+ editingVehicleId=null;
+ $("vehReg").value="";
+ $("vehFuelType").value="Petrol";
+ $("vehModel").value="";
+ $("vehPucStatus").value="puc_date";
+ $("vehPucDate").value="";
+ $("vehInsuranceDate").value="";
+ if($("vehFormHeading"))$("vehFormHeading").textContent="＋ Add New Vehicle";
+ toggleVehicleForm(true);
+ $("vehReg").focus();
+};
+window.selectActiveVehicle=function(vId){
+ const v=customerVehiclesList.find(x=>x.id===vId);
+ if(!v)return;
+ currentVehicleId=v.id;
+ const fmt=formatVehicleNumber(v.registration||"");
+ $("trackingRegistration").value=fmt;
+ refreshHomeVehicleCard();
+ updateHomeTrackButtonState();
+ renderProfileVehicles();
+ if(v.fuelType!=="EV"&&v.pucStatus!=="non_puc"&&v.pucExpiryDate){
+  checkAutoPucReminder(v.pucExpiryDate,$("profName")?.value||"",v.registration||"");
+ }else if($("pucReminderBanner")){
+  $("pucReminderBanner").classList.add("hidden");
+ }
+};
+window.editVehicleFromList=function(vId){
+ const v=customerVehiclesList.find(x=>x.id===vId);
+ if(!v)return;
+ editingVehicleId=v.id;
+ $("vehReg").value=formatVehicleNumber(v.registration||"");
+ $("vehFuelType").value=v.fuelType||"Petrol";
+ $("vehModel").value=v.model||"";
+ $("vehPucStatus").value=v.pucStatus||(v.pucExpiryDate?"puc_date":"non_puc");
+ $("vehPucDate").value=(v.fuelType==="EV"||$("vehPucStatus").value==="non_puc")?"":(v.pucExpiryDate||"");
+ $("vehInsuranceDate").value=v.insuranceDate||"";
+ if($("vehFormHeading"))$("vehFormHeading").textContent="✏️ Edit Vehicle";
+ toggleVehicleForm(true);
+};
+function renderProfileVehicles(){
+ const listEl=$("profileVehiclesList"),vSec=$("profileVehiclesSection");
+ if(!listEl||!vSec)return;
+ vSec.classList.toggle("hidden",!currentCustomerId);
+ listEl.innerHTML=customerVehiclesList.length?customerVehiclesList.map(v=>{
+  const isEv=(v.fuelType||"Petrol")==="EV";
+  const active=v.id===currentVehicleId;
+  const pucTxt=isEv?"No PUC Needed":(v.pucStatus==="non_puc"?"Non PUC":(v.pucExpiryDate?"PUC: "+safe(v.pucExpiryDate):"PUC: Not set"));
+  const insTxt=v.insuranceDate?(" · Ins: "+safe(v.insuranceDate)):"";
+  return `<div class="item" style="margin:6px 0;padding:10px 12px;border-color:${active?"#ea580c":"var(--border)"}">
+   <div class="row">
+    <div>
+     <b>${safe(formatVehicleNumber(v.registration)||v.registration)}</b>
+     <span class="fuel-badge ${isEv?"ev":""}" style="margin-left:6px;font-size:10px">${isEv?"⚡ EV":"⛽ PETROL"}</span>
+     <div class="muted" style="font-size:11.5px;margin-top:2px">${safe(v.model||"Model not set")} · ${pucTxt}${insTxt}</div>
+    </div>
+    <div style="display:flex;gap:4px">
+     ${!active?`<button type="button" class="green" style="padding:5px 9px;font-size:11px" onclick="selectActiveVehicle('${safe(v.id)}')">Select</button>`:`<span class="tag" style="font-size:10px">Active</span>`}
+     <button type="button" class="dark" style="padding:5px 9px;font-size:11px" onclick="editVehicleFromList('${safe(v.id)}')">Edit</button>
+    </div>
+   </div>
+  </div>`;
+ }).join(""):'<p class="muted">Abhi koi vehicle add nahi hai. Upar <b>＋ Add Vehicle</b> par click karein.</p>';
+}
+function refreshHomeVehicleCard(){
+ const activeV=getActiveVehicleObj();
+ const reg=activeV?activeV.registration:"";
+ const mod=activeV?(activeV.model||""):"";
+ const fuel=activeV?(activeV.fuelType||"Petrol"):"Petrol";
+ const isEv=fuel==="EV";
+ const isNonPuc=activeV?.pucStatus==="non_puc";
+ const puc=(isEv||isNonPuc)?"":(activeV?(activeV.pucExpiryDate||""):"");
+ if($("homeVehTitle"))$("homeVehTitle").textContent=reg?formatVehicleNumber(reg):"Apni Gaadi Add Karein";
+ if($("homeVehSub"))$("homeVehSub").textContent=(mod||(reg?"Vehicle ready":"Account me ＋ Add Vehicle karein"))+(activeV?.insuranceDate?(" · Ins: "+activeV.insuranceDate):"");
+ const fb=$("homeVehFuelBadge");
+ if(fb){
+  fb.textContent=isEv?"⚡ EV":"⛽ PETROL";
+  fb.classList.toggle("ev",isEv);
+ }
+ if($("homeVehPucText"))$("homeVehPucText").textContent=isEv?"⚡ EV · No PUC Needed":(isNonPuc?"Non PUC":(puc?("PUC Expiry: "+puc):"PUC: Not set"));
+ const pills=$("homeVehiclePills");
+ if(pills){
+  if(customerVehiclesList.length>1){
+   pills.innerHTML=customerVehiclesList.map(v=>{
+    const active=v.id===currentVehicleId;
+    const ev=(v.fuelType||"Petrol")==="EV";
+    return `<button type="button" onclick="selectActiveVehicle('${safe(v.id)}')" style="padding:6px 11px;font-size:11.5px;border-radius:999px;margin:0;background:${active?"#111827":"#fff"};color:${active?"#fff":"#111827"};border:1px solid ${active?"#111827":"#d1d5db"}">${ev?"⚡":"⛽"} ${safe(formatVehicleNumber(v.registration)||v.registration)}</button>`;
+   }).join("");
+  }else{
+   pills.innerHTML="";
+  }
+ }
+}
+
 async function prefillLoggedCustomer(cleanPhone){
  loggedPhone=cleanPhone;
  $("profPhone").value=cleanPhone;
@@ -433,21 +653,23 @@ async function prefillLoggedCustomer(cleanPhone){
     hasSavedProfile=true;
    }
    if(cData.address)$("profAddress").value=cData.address;
+   if(cData.email)$("profEmail").value=cData.email;
    if(cData.liveLocation)$("profLiveLocation").value=cData.liveLocation;
+   if($("profSumName"))$("profSumName").textContent=cData.name||"Customer";
+   if($("profSumPhone"))$("profSumPhone").textContent="📞 +91 "+cleanPhone;
+   if($("profSumEmail"))$("profSumEmail").textContent=cData.email?("✉️ "+cData.email):"";
+   if($("profSumAddress"))$("profSumAddress").textContent=cData.address||"";
    const vSnap=await getDocs(query(collection(db,"vehicles"),where("customerPhone","==",cleanPhone)));
-   if(!vSnap.empty){
-    const vDoc=vSnap.docs[0];
-    const vData=vDoc.data();
-    currentVehicleId=vDoc.id;
-    if(vData.registration){
-     const formatted=formatVehicleNumber(vData.registration);
-     $("profReg").value=formatted;
-     $("trackingRegistration").value=formatted;
-    }
-    if(vData.model)$("profModel").value=vData.model;
+   customerVehiclesList=vSnap.docs.map(d=>({id:d.id,...d.data()}));
+   if(customerVehiclesList.length){
+    selectActiveVehicle(customerVehiclesList[0].id);
    }
   }
  }catch(e){console.error("Customer prefill:",e)}
+ renderProfileVehicles();
+ refreshHomeVehicleCard();
+ toggleCustomerForm(!hasSavedProfile);
+ toggleVehicleForm(false);
  return hasSavedProfile;
 }
 
@@ -471,59 +693,90 @@ onAuthStateChanged(auth,async user=>{
  }
 });
 
-// SAVE CUSTOMER FORM -> HIDE INTO PROFILE & OPEN HOME
+// SAVE CUSTOMER FORM (ONLY CUSTOMER FIELDS)
 $("customerProfileForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const name=$("profName").value.trim();
  const phone=$("profPhone").value.trim();
- const registration=normalize($("profReg").value);
- const model=$("profModel").value.trim();
  const address=$("profAddress").value.trim();
+ const email=$("profEmail")?.value.trim()||"";
  const liveLocation=$("profLiveLocation").value.trim();
  if(!name)return message("profileMessage","Customer Name enter karein.");
  if(!validPhone(phone))return message("profileMessage","Valid 10-digit Mobile Number enter karein.");
- if(!registration)return message("profileMessage","Vehicle Number enter karein.");
  try{
   if(currentCustomerId){
    await updateDoc(doc(db,"customers",currentCustomerId),{
-    name,phone,address,liveLocation,updatedAt:serverTimestamp()
+    name,phone,address,email,liveLocation,updatedAt:serverTimestamp()
    });
   }else{
    const ref=await addDoc(collection(db,"customers"),{
-    name,phone,address,liveLocation,blocked:false,
+    name,phone,address,email,liveLocation,blocked:false,
     createdAt:serverTimestamp(),updatedAt:serverTimestamp()
    });
    currentCustomerId=ref.id;
   }
-  let matchedV=null;
-  try{
-   const existingVSnap=await getDocs(query(collection(db,"vehicles"),where("customerPhone","==",phone)));
-   matchedV=existingVSnap.docs.find(d=>normalize(d.data().registration)===registration)||null;
-  }catch(readErr){}
-  if(matchedV){
-   currentVehicleId=matchedV.id;
-   await updateDoc(doc(db,"vehicles",currentVehicleId),{
-    customerId:currentCustomerId,customerName:name,customerPhone:phone,
-    registration,model,updatedAt:serverTimestamp()
-   });
-  }else if(currentVehicleId){
-   await updateDoc(doc(db,"vehicles",currentVehicleId),{
-    customerId:currentCustomerId,customerName:name,customerPhone:phone,
-    registration,model,updatedAt:serverTimestamp()
-   });
-  }else{
-   const vRef=await addDoc(collection(db,"vehicles"),{
-    customerId:currentCustomerId,customerName:name,customerPhone:phone,
-    registration,model,status:"registered",
-    createdAt:serverTimestamp(),updatedAt:serverTimestamp()
-   });
-   currentVehicleId=vRef.id;
-  }
-  $("trackingRegistration").value=formatVehicleNumber(registration);
+  if($("profSumName"))$("profSumName").textContent=name;
+  if($("profSumPhone"))$("profSumPhone").textContent="📞 +91 "+phone;
+  if($("profSumEmail"))$("profSumEmail").textContent=email?("✉️ "+email):"";
+  if($("profSumAddress"))$("profSumAddress").textContent=address;
+  $("customerWelcomeText").textContent="Welcome "+name;
+  toggleCustomerForm(false);
+  renderProfileVehicles();
   message("profileMessage","Customer details save ho gayi hain!",true);
-  openCustomerPage("customerHomePage");
+  if(!customerVehiclesList.length){
+   startAddNewVehicle();
+  }else{
+   openCustomerPage("customerHomePage");
+  }
  }catch(err){
   message("profileMessage","Save karne me error: "+err.message);
+ }
+});
+
+// SAVE VEHICLE FORM (ONLY VEHICLE FIELDS)
+$("vehicleForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!currentCustomerId)return message("vehicleMessage","Pehle Customer Form save karein.");
+ const name=$("profName").value.trim()||"Customer";
+ const phone=$("profPhone").value.trim()||loggedPhone;
+ const registration=normalize($("vehReg").value);
+ const fuelType=$("vehFuelType")?.value||"Petrol";
+ const model=$("vehModel").value.trim();
+ const pucStatus=fuelType==="EV"?"non_puc":($("vehPucStatus")?.value||"puc_date");
+ const finalPuc=(fuelType==="EV"||pucStatus==="non_puc")?"":($("vehPucDate")?.value||"");
+ const insuranceDate=$("vehInsuranceDate")?.value||"";
+ if(!registration)return message("vehicleMessage","Vehicle Number enter karein.");
+ try{
+  let matchedV=null;
+  if(!editingVehicleId){
+   matchedV=customerVehiclesList.find(v=>normalize(v.registration)===registration)||null;
+  }
+  const targetId=editingVehicleId||matchedV?.id||null;
+  if(targetId){
+   await updateDoc(doc(db,"vehicles",targetId),{
+    customerId:currentCustomerId,customerName:name,customerPhone:phone,
+    registration,model,fuelType,pucStatus,pucExpiryDate:finalPuc,insuranceDate,updatedAt:serverTimestamp()
+   });
+   const idx=customerVehiclesList.findIndex(x=>x.id===targetId);
+   if(idx>=0)customerVehiclesList[idx]={...customerVehiclesList[idx],registration,model,fuelType,pucStatus,pucExpiryDate:finalPuc,insuranceDate};
+   currentVehicleId=targetId;
+  }else{
+   const vData={customerId:currentCustomerId,customerName:name,customerPhone:phone,registration,model,fuelType,pucStatus,pucExpiryDate:finalPuc,insuranceDate,status:"registered",createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+   const vRef=await addDoc(collection(db,"vehicles"),vData);
+   currentVehicleId=vRef.id;
+   customerVehiclesList.push({id:vRef.id,...vData});
+  }
+  editingVehicleId=null;
+  $("trackingRegistration").value=formatVehicleNumber(registration);
+  renderProfileVehicles();
+  refreshHomeVehicleCard();
+  updateHomeTrackButtonState();
+  toggleVehicleForm(false);
+  if(fuelType!=="EV"&&pucStatus!=="non_puc"&&finalPuc)await checkAutoPucReminder(finalPuc,name,registration);
+  else if($("pucReminderBanner"))$("pucReminderBanner").classList.add("hidden");
+  message("vehicleMessage","Vehicle save ho gaya hai!",true);
+ }catch(err){
+  message("vehicleMessage","Vehicle save error: "+err.message);
  }
 });
 
@@ -584,6 +837,8 @@ function startCustomerRequestsListener(){
   const seenAcc=JSON.parse(localStorage.getItem("kuldeviSeenAccepted")||"[]");
   const newlyAccepted=all.filter(r=>r.sentBy==="customer"&&String(r.status||"").toLowerCase()==="accepted"&&!seenAcc.includes(r.id));
   if(newlyAccepted.length){
+   const msgBox=$("homeRequestStatusMsg");
+   if(msgBox){msgBox.classList.add("hidden");msgBox.innerHTML="";}
    newlyAccepted.forEach(r=>seenAcc.push(r.id));
    localStorage.setItem("kuldeviSeenAccepted",JSON.stringify(seenAcc.slice(-50)));
    const m=$("acceptPopupModal"),t=$("acceptPopupTitle"),btn=$("acceptPopupTrackBtn");
@@ -618,6 +873,10 @@ function startCustomerRequestsListener(){
   }).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
   $("garageRequestCount").textContent=garageReqCache.length;
   $("yourRequestCount").textContent=yourReqCache.length;
+  if(!yourReqCache.length){
+   const msgBox=$("homeRequestStatusMsg");
+   if(msgBox){msgBox.classList.add("hidden");msgBox.innerHTML="";}
+  }
   updateStatusPill("garageStatusPill",garageReqCache);
   updateStatusPill("yourStatusPill",yourReqCache);
   if(!$("garageRequestsPage").classList.contains("hidden")&&$("garageRequestDetailView").classList.contains("hidden")){
@@ -628,7 +887,29 @@ function startCustomerRequestsListener(){
   }
  },e=>console.error("Requests listener:",e));
 }
+
+let customerLiveUnsub=null,customerLiveEntries=[];
+function updateHomeTrackButtonState(){
+ const btn=$("homeTrackBtn");
+ if(!btn)return;
+ const activeReg=normalize(getActiveVehicleObj()?.registration||"");
+ const inGarage=customerLiveEntries.some(e=>e.status==="in_garage"&&(!activeReg||normalize(e.registration)===activeReg));
+ btn.disabled=!inGarage;
+ btn.textContent=inGarage?"📍 Track Status →":"📍 Track Status (Not in Garage)";
+ btn.style.opacity=inGarage?"1":"0.45";
+}
+function startCustomerLiveListener(){
+ if(customerLiveUnsub){customerLiveUnsub();customerLiveUnsub=null;}
+ if(!loggedPhone){customerLiveEntries=[];updateHomeTrackButtonState();return;}
+ const q=query(collection(db,"liveEntries"),where("customerPhone","==",loggedPhone));
+ customerLiveUnsub=onSnapshot(q,snap=>{
+  customerLiveEntries=snap.docs.map(d=>({id:d.id,...d.data()}));
+  updateHomeTrackButtonState();
+ },()=>updateHomeTrackButtonState());
+}
+
 async function loadCustomerRequestCounts(){
+ startCustomerLiveListener();
  startCustomerRequestsListener();
  startCustomerBillsListener();
 }
@@ -807,8 +1088,9 @@ function showCustomerThankYou(title,waUrl=""){
 window.sendInstantRequest=async function(reqType,title){
  const name=$("profName").value.trim()||"Customer";
  const phone=$("profPhone").value.trim()||loggedPhone;
- const registration=normalize($("profReg").value);
- const model=$("profModel").value.trim();
+ const av=getActiveVehicleObj();
+ const registration=normalize(av?.registration||"");
+ const model=(av?.model||"").trim();
  const address=$("profAddress").value.trim();
  const liveLoc=$("profLiveLocation").value.trim();
  if(!name||!registration||!validPhone(phone)){
@@ -854,8 +1136,9 @@ window.submitBreakdownRequest=async function(withWhatsApp){
  if(!location)return message("breakdownMessage","Kripya Live Location fetch karein ya location link paste karein.");
  const name=$("profName").value.trim()||"Customer";
  const phone=$("profPhone").value.trim()||loggedPhone;
- const registration=normalize($("profReg").value);
- const model=$("profModel").value.trim();
+ const av=getActiveVehicleObj();
+ const registration=normalize(av?.registration||"");
+ const model=(av?.model||"").trim();
  const note=$("breakdownNote").value.trim();
  const regFormatted=formatVehicleNumber(registration);
  const garagePhone=String(garageSettings.phone||"8866972211").replace(/\D/g,"");
@@ -916,9 +1199,9 @@ async function loadPublicGarageData(){
   }
   const rows=[];
   if(garageSettings.logo)rows.push(`<img src="${garageSettings.logo}" alt="Garage Logo" style="max-height:60px;max-width:160px;object-fit:contain;border-radius:6px;margin-bottom:8px;display:block">`);
-  if(garageSettings.name)rows.push(`<div><b>${safe(garageSettings.name)}</b></div>`);
+  if(garageSettings.name){rows.push(`<div><b>${safe(garageSettings.name)}</b></div>`);if($("homeGarageNameLabel"))$("homeGarageNameLabel").textContent=garageSettings.name;}
   if(garageSettings.phone)rows.push(`<div><b>Mobile:</b> <a href="tel:${safe(garageSettings.phone)}" style="color:var(--yellow)">${safe(garageSettings.phone)}</a></div>`);
-  if(garageSettings.address)rows.push(`<div><b>Address:</b> ${safe(garageSettings.address)}</div>`);
+  if(garageSettings.address){rows.push(`<div><b>Address:</b> ${safe(garageSettings.address)}</div>`);if($("homeGarageSubLabel"))$("homeGarageSubLabel").textContent=garageSettings.address+(garageSettings.phone?" · "+garageSettings.phone:"");}
   if(garageSettings.pan)rows.push(`<div><b>PAN Card:</b> ${safe(garageSettings.pan)}</div>`);
   if(garageSettings.shopLicence)rows.push(`<div><b>Shop Licence:</b> ${safe(garageSettings.shopLicence)}</div>`);
   if(garageSettings.associationNumber)rows.push(`<div><b>Association No:</b> ${safe(garageSettings.associationNumber)}</div>`);
@@ -1031,6 +1314,43 @@ function startCustomerBillsListener(){
   check30DayServiceReminder();
  },e=>console.error("Bills listener:",e));
 }
+
+async function checkAutoPucReminder(pucDateStr,custName="",reg=""){
+ const banner=$("pucReminderBanner");
+ if(!pucDateStr){if(banner)banner.classList.add("hidden");return;}
+ const expMs=new Date(pucDateStr+"T23:59:59").getTime();
+ if(!Number.isFinite(expMs))return;
+ const diffDays=Math.ceil((expMs-Date.now())/(24*60*60*1000));
+ if(diffDays<=7){
+  if(banner){
+   banner.innerHTML=`<strong>⚠️ PUC Expiry Alert (${safe(pucDateStr)})!</strong><br>Aapki gaadi (${safe(formatVehicleNumber(reg)||reg||"Vehicle")}) ka PUC ${diffDays<=0?"expire ho chuka hai":diffDays+" din me expire hone wala hai"}. Kripya jaldi garage aakar PUC renew karwayein!`;
+   banner.classList.remove("hidden");
+  }
+  const key=`kuldeviAutoPuc_${loggedPhone}_${pucDateStr}`;
+  if(loggedPhone&&!localStorage.getItem(key)){
+   localStorage.setItem(key,"1");
+   try{
+    await addDoc(collection(db,"customerRequests"),{
+     customerId:currentCustomerId||null,
+     customerName:custName||$("profName")?.value?.trim()||"Customer",
+     phone:loggedPhone,
+     registration:normalize(reg||getActiveVehicleObj()?.registration||""),
+     requestType:"puc",
+     type:"puc",
+     sentBy:"garage",
+     status:"pending",
+     pucExpiryDate:pucDateStr,
+     message:`Namaste, aapki gaadi ka PUC ${pucDateStr} ko expire ho raha hai (7 din ke andar). Kripya jaldi PUC renew karwayein.`,
+     createdAt:serverTimestamp(),
+     updatedAt:serverTimestamp()
+    });
+   }catch(e){}
+  }
+ }else if(banner){
+  banner.classList.add("hidden");
+ }
+}
+
 function check30DayServiceReminder(){
  const banner=$("serviceReminder30Banner");
  if(!banner)return;
