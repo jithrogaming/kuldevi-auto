@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -1804,7 +1805,11 @@ window.openBillFromLiveEntry=async function(entryId){
  const entry=liveEntries.find(e=>e.id===entryId);
  if(!entry)return;
  const {cust,veh}=await ensureCustomerAndVehicleForEntry(entry);
- openShivBillEditor({customerId:cust.id,billId:entry.linkedBillId||null,liveEntry:entry,vehicleReg:veh?.registration||entry.registration});
+ const reg=normalize(veh?.registration||entry.registration||"");
+ const existingLiveBill=entry.linkedBillId
+  ?bills.find(b=>b.id===entry.linkedBillId)
+  :bills.find(b=>(b.liveEntryId===entry.id)||(b.status==="in_garage"&&normalize(b.registration)===reg));
+ openShivBillEditor({customerId:cust.id,billId:existingLiveBill?.id||entry.linkedBillId||null,liveEntry:entry,vehicleReg:reg});
 };
 
 window.updateLiveEntryStatusDirect=async function(entryId,repairStatus){
@@ -1830,6 +1835,7 @@ window.updateLiveEntryStatusDirect=async function(entryId,repairStatus){
      customerPhone:cust.phone||entry.customerPhone||"",
      vehicleId:veh?.id||entry.vehicleId||null,
      registration:normalize(entry.registration||veh?.registration||""),
+     billNumber:makeVehicleBillNumber(entry.registration||veh?.registration||"",new Date().toISOString().slice(0,10)),
      items:entry.work?[{description:entry.work,rate:0,quantity:1,amount:0}]:[],
      payments:[],
      total:0,paid:0,balance:0,
@@ -3791,6 +3797,12 @@ window.restoreGarageBackup=async function(){
  }
 };
 
+function makeVehicleBillNumber(reg,dateStr){
+ const cleanReg=normalize(reg||"")||"VEH";
+ const parts=String(dateStr||new Date().toISOString().slice(0,10)).split("-");
+ const ddmm=parts.length===3?(parts[2]+parts[1]):(new Date().toISOString().slice(8,10)+new Date().toISOString().slice(5,7));
+ return cleanReg+"-"+ddmm;
+}
 let activeShivBillState={customerId:null,billId:null,liveEntry:null,payments:[],returnPage:"customerDetailsPage"};
 
 window.renderCustomerDetailBills=function(custId){
@@ -3802,14 +3814,14 @@ window.renderCustomerDetailBills=function(custId){
   return;
  }
  wrap.innerHTML=`<div class="notebook-wrap"><table class="notebook-table">
-  <thead><tr><th>No</th><th>Date</th><th>Vehicle</th><th>Total</th><th>Paid</th><th>Baki</th></tr></thead>
+  <thead><tr><th>No</th><th>Bill No / Date</th><th>Vehicle</th><th>Total</th><th>Paid</th><th>Baki</th></tr></thead>
   <tbody>${custBills.map((b,i)=>{
    const tot=num(b.total||b.grandTotal||0);
    const paid=Array.isArray(b.payments)?b.payments.reduce((s,p)=>s+num(p.amount),0):num(b.paid||0);
    const bal=Math.max(0,tot-paid);
    return `<tr class="live-entry-row cust-bill-row" data-id="${safe(b.id)}">
     <td>${i+1}</td>
-    <td style="font-size:11px">${safe(b.date||"—")}</td>
+    <td style="font-size:11px"><b>${safe(b.billNumber||makeVehicleBillNumber(b.registration,b.date))}</b><br><span class="muted">${safe(b.date||"—")}</span></td>
     <td style="font-size:11.5px"><b>${safe(formatVehicleNumber(b.registration)||"—")}</b></td>
     <td class="number">${money(tot)}</td>
     <td class="number" style="color:#16a34a">${money(paid)}</td>
@@ -3857,21 +3869,33 @@ window.openShivBillEditor=async function({customerId,billId=null,liveEntry=null,
   rateItems=rs.docs.map(d=>({id:d.id,...d.data()}));
  }catch(e){}
  const existingBill=billId?(bills.find(b=>b.id===billId)||null):null;
+ const initReg=existingBill?.registration||vehicleReg||(vehicles.find(v=>v.customerId===customerId)?.registration||"");
+ const initDate=existingBill?.date||new Date().toISOString().slice(0,10);
+ const initBillNo=existingBill?.billNumber||makeVehicleBillNumber(initReg,initDate);
  activeShivBillState={
   customerId,
   billId:existingBill?existingBill.id:null,
+  billNumber:initBillNo,
   liveEntry:liveEntry||null,
   payments:Array.isArray(existingBill?.payments)?JSON.parse(JSON.stringify(existingBill.payments)):[],
   returnPage:liveEntry?"livePage":"customerDetailsPage"
  };
- $("shivBillCustInfo").innerHTML=`<b>${safe(c.name)}</b> · 📞 ${safe(c.phone||"—")}`;
+ $("shivBillCustInfo").innerHTML=`<b>${safe(c.name)}</b> · 📞 ${safe(c.phone||"—")}<br><span style="color:#ea580c;font-weight:800">Bill No: <span id="shivBillNumberBadge">${safe(initBillNo)}</span></span>`;
  const custVehs=vehicles.filter(v=>v.customerId===customerId);
  const sel=$("shivBillVehicleSelect");
  sel.innerHTML=custVehs.length?custVehs.map(v=>`<option value="${safe(v.registration)}">${safe(formatVehicleNumber(v.registration))} ${v.model?"("+safe(v.model)+")":""}</option>`).join("")
   :`<option value="${safe(vehicleReg||existingBill?.registration||"")}">${safe(formatVehicleNumber(vehicleReg||existingBill?.registration||"Vehicle"))}</option>`;
  if(existingBill?.registration)sel.value=existingBill.registration;
  else if(vehicleReg)sel.value=vehicleReg;
- $("shivBillDateInput").value=existingBill?.date||new Date().toISOString().slice(0,10);
+ $("shivBillDateInput").value=initDate;
+ const refreshBillNoBadge=()=>{
+  if(!activeShivBillState.billId){
+   activeShivBillState.billNumber=makeVehicleBillNumber($("shivBillVehicleSelect").value,$("shivBillDateInput").value);
+   const bEl=$("shivBillNumberBadge");if(bEl)bEl.textContent=activeShivBillState.billNumber;
+  }
+ };
+ $("shivBillVehicleSelect").onchange=refreshBillNoBadge;
+ $("shivBillDateInput").onchange=refreshBillNoBadge;
  $("shivPayDateInput").value=new Date().toISOString().slice(0,10);
  const stWrap=$("shivBillStatusWrap"),stSel=$("shivBillRepairStatus");
  if(stWrap&&stSel){
@@ -3995,12 +4019,17 @@ window.saveShivBill=async function(){
  const existingBill=activeShivBillState.billId?bills.find(b=>b.id===activeShivBillState.billId):null;
  const oldItems=existingBill?.items||[];
  const billDate=$("shivBillDateInput").value||new Date().toISOString().slice(0,10);
+ const regNorm=normalize($("shivBillVehicleSelect").value||"");
+ const billNumber=existingBill?.billNumber||activeShivBillState.billNumber||makeVehicleBillNumber(regNorm,billDate);
+ activeShivBillState.billNumber=billNumber;
  const hasService=items.some(it=>/service/i.test(it.description||""))||/service/i.test(activeShivBillState.liveEntry?.work||"");
  const payload={
   customerId:c.id,
   customerName:c.name||"Customer",
   customerPhone:c.phone||"",
-  registration:normalize($("shivBillVehicleSelect").value||""),
+  registration:regNorm,
+  billNumber,
+  liveEntryId:activeShivBillState.liveEntry?.id||existingBill?.liveEntryId||null,
   date:billDate,
   hasService,
   serviceDate:hasService?billDate:(existingBill?.serviceDate||null),
@@ -4109,7 +4138,7 @@ function buildShivBillPrintHTML(){
      <div style="font-size:11px;color:#475569">${gLines.join(" | ")}</div>
     </div>
    </div>
-   <div style="text-align:right;font-size:12px"><b>BILL BOOK</b><br>Date: ${safe(dt)}</div>
+   <div style="text-align:right;font-size:12px"><b>BILL BOOK</b><br>Bill No: <b>${safe(activeShivBillState.billNumber||makeVehicleBillNumber(reg,dt))}</b><br>Date: ${safe(dt)}</div>
   </div>
   <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:10px">
    <b>Customer:</b> ${safe(c.name||"")} &nbsp;|&nbsp; <b>Mobile:</b> ${safe(c.phone||"—")} &nbsp;|&nbsp; <b>Vehicle:</b> ${safe(reg)}
@@ -4153,7 +4182,7 @@ window.shareShivBillWA=function(){
  if(!c)return;
  const {total,paid,balance}=updateShivBillTotals();
  const reg=formatVehicleNumber($("shivBillVehicleSelect").value||"");
- const msg=`*KULDEVI AUTO - Bill*%0ACustomer: ${c.name}%0AVehicle: ${reg}%0ATotal: ${money(total)}%0APaid: ${money(paid)}%0A*Balance: ${money(balance)}*`;
+ const msg=`*KULDEVI AUTO - Bill*%0ABill No: ${activeShivBillState.billNumber||""}%0ACustomer: ${c.name}%0AVehicle: ${reg}%0ATotal: ${money(total)}%0APaid: ${money(paid)}%0A*Balance: ${money(balance)}*`;
  const ph=String(c.phone||"").replace(/\D/g,"").slice(-10);
  window.open(ph?`https://api.whatsapp.com/send?phone=91${ph}&text=${msg}`:`https://api.whatsapp.com/send?text=${msg}`,"_blank");
 };
