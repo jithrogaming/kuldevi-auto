@@ -39,7 +39,7 @@ body{display:flex;justify-content:center;align-items:flex-start}
 
 /* HEADER (OLD LAYOUT + NEW ORANGE/LIGHT COLOR) */
 header{position:relative;width:100%;height:130px;background:linear-gradient(135deg,#ea580c,#c2410c);text-align:center;padding:8px 14px 6px;border-bottom:4px solid #ea580c;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-header .header-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+header .header-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;z-index:0}
 header .header-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.42);padding:6px 16px;border-radius:14px}
 header h1{margin:4px 0;color:#ffd000;font-size:23px}
 header p{margin:4px 0 0;color:#fff;font-size:13px}
@@ -411,19 +411,42 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   <div class="item">
    <h3>Add New Customer</h3>
    <form id="newCustomerForm">
-    <label>Customer Name</label>
-    <input id="newName" required>
-    <label>Mobile Number</label>
-    <input id="newPhone" required inputmode="numeric" maxlength="10">
-    <label>Address</label>
+    <h4 style="margin:4px 0 8px;color:#ea580c">1. Customer Form</h4>
+    <label>1. Customer Name</label>
+    <input id="newName" required placeholder="Customer full name">
+    <label>2. Mobile Number</label>
+    <input id="newPhone" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile">
+    <label>3. Address</label>
     <input id="newAddress" placeholder="Customer address">
-    <h3>Vehicle Details</h3>
+    <label>4. Mail ID (Email)</label>
+    <input id="newEmail" type="email" placeholder="example@gmail.com">
+    <label>5. Location Link</label>
+    <input id="newLocation" placeholder="Google Maps / Live location link">
+    <h4 style="margin:12px 0 6px;color:#ea580c">2. Vehicle Form</h4>
     <div id="newCustomerVehicles">
      <div class="new-vehicle-row item">
-      <label>Vehicle Number</label>
+      <label>1. Vehicle Number</label>
       <input class="new-vehicle-registration" required placeholder="GJ03MS3266" maxlength="13">
+      <label>2. Vehicle Type (Petrol / EV)</label>
+      <select class="new-vehicle-fuel" onchange="toggleAdminVehPuc(this)">
+       <option value="Petrol">⛽ Petrol Vehicle</option>
+       <option value="EV">⚡ EV (Electric Vehicle)</option>
+      </select>
       <label>Vehicle Model</label>
-      <input class="new-vehicle-model" required>
+      <input class="new-vehicle-model" required placeholder="e.g. Activa, Splendor, Ather">
+      <div class="admin-puc-wrap">
+       <label>PUC (PUC Date / Non PUC)</label>
+       <select class="new-vehicle-puc-status" onchange="toggleAdminVehPuc(this)">
+        <option value="puc_date">PUC Date</option>
+        <option value="non_puc">Non PUC</option>
+       </select>
+       <div class="admin-puc-date-wrap">
+        <label>PUC Expiry Date</label>
+        <input class="new-vehicle-puc-date" type="date">
+       </div>
+      </div>
+      <label>Vehicle Insurance Date</label>
+      <input class="new-vehicle-insurance" type="date">
       <button type="button" class="red remove-new-vehicle" onclick="removeNewCustomerVehicle(this)">REMOVE VEHICLE</button>
      </div>
     </div>
@@ -450,7 +473,6 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <button type="button" class="req-type-btn" data-rtype="service" onclick="selectYourReqOption('service')">1. Service Request</button>
    <button type="button" class="req-type-btn" data-rtype="garage_visit" onclick="selectYourReqOption('garage_visit')">2. Visit Request</button>
    <button type="button" class="req-type-btn" data-rtype="payment" onclick="selectYourReqOption('payment')">3. Payment Request</button>
-   <button type="button" class="req-type-btn" data-rtype="puc" onclick="selectYourReqOption('puc')">4. PUC Request</button>
   </div>
   <div id="addRequestFormWrap" class="item hidden">
    <h3 id="addRequestFormHeading">Send Request</h3>
@@ -919,14 +941,27 @@ function bindNewVehicleRegistration(input){
 }
 bindNewVehicleRegistration(document.querySelector(".new-vehicle-registration"));
 $("newPhone").addEventListener("input",autofillNewCustomerDetails);
-window.addNewCustomerVehicle=function(){
- const row=document.createElement("div");
- row.className="new-vehicle-row item";
- row.innerHTML=`<label>Vehicle Number</label><input class="new-vehicle-registration" required placeholder="GJ03MS3266" maxlength="13"><label>Vehicle Model</label><input class="new-vehicle-model" required><button type="button" class="red remove-new-vehicle">REMOVE VEHICLE</button>`;
- row.querySelector(".remove-new-vehicle").addEventListener("click",()=>removeNewCustomerVehicle(row.querySelector(".remove-new-vehicle")));
- bindNewVehicleRegistration(row.querySelector(".new-vehicle-registration"));
- $("newCustomerVehicles").appendChild(row);
+window.toggleAdminVehPuc=function(el){
+ const row=el?.closest(".new-vehicle-row, .item, tr");
+ if(!row)return;
+ const fuel=row.querySelector(".new-vehicle-fuel, .edit-vehicle-fuel, .new-edit-vehicle-fuel")?.value||"Petrol";
+ const pucWrap=row.querySelector(".admin-puc-wrap");
+ const pucSt=row.querySelector(".new-vehicle-puc-status, .edit-vehicle-puc-status, .new-edit-vehicle-puc-status");
+ const pucDateWrap=row.querySelector(".admin-puc-date-wrap");
+ const isEv=fuel==="EV";
+ if(pucWrap)pucWrap.classList.toggle("hidden",isEv);
+ if(!isEv&&pucDateWrap&&pucSt){
+  pucDateWrap.classList.toggle("hidden",pucSt.value==="non_puc");
+ }
 };
+window.addNewCustomerVehicle=function(){
+ const wrap=$("newCustomerVehicles");
+ const div=document.createElement("div");
+ div.className="new-vehicle-row item";
+ div.innerHTML=`<label>1. Vehicle Number</label><input class="new-vehicle-registration" required placeholder="GJ03MS3266" maxlength="13"><label>2. Vehicle Type (Petrol / EV)</label><select class="new-vehicle-fuel" onchange="toggleAdminVehPuc(this)"><option value="Petrol">⛽ Petrol Vehicle</option><option value="EV">⚡ EV (Electric Vehicle)</option></select><label>Vehicle Model</label><input class="new-vehicle-model" required placeholder="e.g. Activa, Splendor, Ather"><div class="admin-puc-wrap"><label>PUC (PUC Date / Non PUC)</label><select class="new-vehicle-puc-status" onchange="toggleAdminVehPuc(this)"><option value="puc_date">PUC Date</option><option value="non_puc">Non PUC</option></select><div class="admin-puc-date-wrap"><label>PUC Expiry Date</label><input class="new-vehicle-puc-date" type="date"></div></div><label>Vehicle Insurance Date</label><input class="new-vehicle-insurance" type="date"><button type="button" class="red remove-new-vehicle" onclick="removeNewCustomerVehicle(this)">REMOVE VEHICLE</button>`;
+ div.querySelector(".new-vehicle-registration").addEventListener("input",e=>{e.target.value=formatVehicleNumber(e.target.value)});
+ wrap.appendChild(div);
+}
 window.removeNewCustomerVehicle=function(button){
  const rows=$("newCustomerVehicles").querySelectorAll(".new-vehicle-row");
  if(rows.length===1){
@@ -1259,11 +1294,20 @@ $("newCustomerForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const name=$("newName").value.trim(),phone=$("newPhone").value.trim();
  const address=$("newAddress").value.trim();
+ const email=$("newEmail")?.value.trim()||"";
+ const liveLocation=$("newLocation")?.value.trim()||"";
  const vehicleRows=[...$("newCustomerVehicles").querySelectorAll(".new-vehicle-row")];
- const newVehicles=vehicleRows.map(row=>({
-  registration:normalize(row.querySelector(".new-vehicle-registration").value),
-  model:row.querySelector(".new-vehicle-model").value.trim()
- }));
+ const newVehicles=vehicleRows.map(row=>{
+  const fuelType=row.querySelector(".new-vehicle-fuel")?.value||"Petrol";
+  const pucStatus=fuelType==="EV"?"non_puc":(row.querySelector(".new-vehicle-puc-status")?.value||"puc_date");
+  const pucExpiryDate=(fuelType==="EV"||pucStatus==="non_puc")?"":(row.querySelector(".new-vehicle-puc-date")?.value||"");
+  const insuranceDate=row.querySelector(".new-vehicle-insurance")?.value||"";
+  return {
+   registration:normalize(row.querySelector(".new-vehicle-registration").value),
+   model:row.querySelector(".new-vehicle-model").value.trim(),
+   fuelType,pucStatus,pucExpiryDate,insuranceDate
+  };
+ });
  if(!validPhone(phone))return message("newCustomerMessage","Enter valid mobile number.");
  if(!newVehicles.length||newVehicles.some(v=>!v.registration||!v.model))return message("newCustomerMessage","Enter vehicle number and model for every vehicle.");
    const registrations=newVehicles.map(v=>v.registration);
@@ -1285,19 +1329,19 @@ $("newCustomerForm").addEventListener("submit",async e=>{
    let customerRef;
    if(existingCustomerId){
     customerRef=doc(db,"customers",existingCustomerId);
-    batch.update(customerRef,{name,phone,address,updatedAt:serverTimestamp()});
+    batch.update(customerRef,{name,phone,address,email,liveLocation,updatedAt:serverTimestamp()});
     newVehicles.forEach((vehicle,index)=>{
      const existingVehicle=matchedVehicleDocs[index];
      if(existingVehicle){
       batch.update(doc(db,"vehicles",existingVehicle.id),{
        customerId:existingCustomerId,customerName:name,customerPhone:phone,
-       registration:vehicle.registration,model:vehicle.model,updatedAt:serverTimestamp()
+       registration:vehicle.registration,model:vehicle.model,fuelType:vehicle.fuelType,pucStatus:vehicle.pucStatus,pucExpiryDate:vehicle.pucExpiryDate,insuranceDate:vehicle.insuranceDate,updatedAt:serverTimestamp()
       });
      }else{
       const vehicleRef=doc(collection(db,"vehicles"));
       batch.set(vehicleRef,{
        customerId:existingCustomerId,customerName:name,customerPhone:phone,
-       registration:vehicle.registration,model:vehicle.model,status:"registered",
+       registration:vehicle.registration,model:vehicle.model,fuelType:vehicle.fuelType,pucStatus:vehicle.pucStatus,pucExpiryDate:vehicle.pucExpiryDate,insuranceDate:vehicle.insuranceDate,status:"registered",
        createdAt:serverTimestamp(),updatedAt:serverTimestamp()
       });
      }
@@ -1309,7 +1353,7 @@ $("newCustomerForm").addEventListener("submit",async e=>{
      const vehicleRef=doc(collection(db,"vehicles"));
      batch.set(vehicleRef,{
       customerId:customerRef.id,customerName:name,customerPhone:phone,
-      registration:vehicle.registration,model:vehicle.model,status:"registered",
+      registration:vehicle.registration,model:vehicle.model,fuelType:vehicle.fuelType,pucStatus:vehicle.pucStatus,pucExpiryDate:vehicle.pucExpiryDate,insuranceDate:vehicle.insuranceDate,status:"registered",
       createdAt:serverTimestamp(),updatedAt:serverTimestamp()
      });
     });
@@ -1393,12 +1437,38 @@ window.openCustomer=function(id){
  <h2>${safe(c.name)}</h2>
  Mobile: ${safe(c.phone)}<br>
  Address: ${safe(c.address||"Not provided")}
- <h3>Edit Customer &amp; Vehicles</h3>
- <label>Name</label><input id="editName" value="${safe(c.name)}">
- <label>Mobile</label><input id="editPhone" value="${safe(c.phone)}">
- <label>Address</label><input id="editAddress" value="${safe(c.address||"")}" placeholder="Customer address">
- <h3>Vehicle Details</h3>
- <div class="notebook-wrap"><table class="notebook-table"><thead><tr><th>No.</th><th>Vehicle Number</th><th>Model</th><th></th></tr></thead><tbody id="editVehiclesBody">${vs.map((v,i)=>`<tr><td>${i+1}</td><td><input class="edit-vehicle-registration" data-vehicle-id="${safe(v.id)}" value="${safe(formatVehicleNumber(v.registration)||v.registration)}" maxlength="13" aria-label="Vehicle number"></td><td><input class="edit-vehicle-model" data-vehicle-id="${safe(v.id)}" value="${safe(v.model||"")}" aria-label="Vehicle model"></td><td></td></tr>`).join("")}</tbody></table></div>
+ <h3>1. Customer Form</h3>
+ <label>1. Customer Name</label><input id="editName" value="${safe(c.name)}">
+ <label>2. Mobile Number</label><input id="editPhone" value="${safe(c.phone)}">
+ <label>3. Address</label><input id="editAddress" value="${safe(c.address||"")}" placeholder="Customer address">
+ <label>4. Mail ID (Email)</label><input id="editEmail" type="email" value="${safe(c.email||"")}" placeholder="example@gmail.com">
+ <label>5. Location Link</label><input id="editLocation" value="${safe(c.liveLocation||"")}" placeholder="Google Maps / Live location link">
+ <h3>2. Vehicle Form</h3>
+ <div id="editVehiclesBody">${vs.map((v,i)=>{
+  const isEv=(v.fuelType||"Petrol")==="EV";
+  const pucSt=v.pucStatus||(v.pucExpiryDate?"puc_date":"non_puc");
+  return `<div class="item edit-veh-card" data-vehicle-id="${safe(v.id)}">
+   <b>Vehicle #${i+1}</b>
+   <label>1. Vehicle Number</label><input class="edit-vehicle-registration" data-vehicle-id="${safe(v.id)}" value="${safe(formatVehicleNumber(v.registration)||v.registration)}" maxlength="13">
+   <label>2. Vehicle Type (Petrol / EV)</label>
+   <select class="edit-vehicle-fuel" data-vehicle-id="${safe(v.id)}" onchange="toggleAdminVehPuc(this)">
+    <option value="Petrol" ${!isEv?"selected":""}>⛽ Petrol Vehicle</option>
+    <option value="EV" ${isEv?"selected":""}>⚡ EV (Electric Vehicle)</option>
+   </select>
+   <label>Vehicle Model</label><input class="edit-vehicle-model" data-vehicle-id="${safe(v.id)}" value="${safe(v.model||"")}">
+   <div class="admin-puc-wrap ${isEv?"hidden":""}">
+    <label>PUC (PUC Date / Non PUC)</label>
+    <select class="edit-vehicle-puc-status" data-vehicle-id="${safe(v.id)}" onchange="toggleAdminVehPuc(this)">
+     <option value="puc_date" ${pucSt==="puc_date"?"selected":""}>PUC Date</option>
+     <option value="non_puc" ${pucSt==="non_puc"?"selected":""}>Non PUC</option>
+    </select>
+    <div class="admin-puc-date-wrap ${pucSt==="non_puc"?"hidden":""}">
+     <label>PUC Expiry Date</label><input class="edit-vehicle-puc-date" type="date" data-vehicle-id="${safe(v.id)}" value="${safe(v.pucExpiryDate||"")}">
+    </div>
+   </div>
+   <label>Vehicle Insurance Date</label><input class="edit-vehicle-insurance" type="date" data-vehicle-id="${safe(v.id)}" value="${safe(v.insuranceDate||"")}">
+  </div>`;
+ }).join("")}</div>
  <button type="button" class="dark" onclick="addCustomerDetailVehicle()">＋ ADD VEHICLE</button>
  <button class="green" onclick="saveCustomerEdit()">SAVE ALL DETAILS</button>
  <hr>
@@ -1414,9 +1484,9 @@ window.openCustomer=function(id){
 window.addCustomerDetailVehicle=function(){
  const tbody=$("editVehiclesBody");
  if(!tbody)return;
- const row=document.createElement("tr");
- row.className="new-edit-vehicle-row";
- row.innerHTML=`<td>${tbody.querySelectorAll("tr").length+1}</td><td><input class="new-edit-vehicle-registration" placeholder="GJ03MS3266" maxlength="13" aria-label="New vehicle number"></td><td><input class="new-edit-vehicle-model" placeholder="Vehicle model" aria-label="New vehicle model"></td><td><button type="button" class="red" onclick="this.closest('tr').remove()">×</button></td>`;
+ const row=document.createElement("div");
+ row.className="item new-edit-vehicle-row";
+ row.innerHTML=`<b>New Vehicle</b><label>1. Vehicle Number</label><input class="new-edit-vehicle-registration" placeholder="GJ03MS3266" maxlength="13"><label>2. Vehicle Type (Petrol / EV)</label><select class="new-edit-vehicle-fuel" onchange="toggleAdminVehPuc(this)"><option value="Petrol">⛽ Petrol Vehicle</option><option value="EV">⚡ EV (Electric Vehicle)</option></select><label>Vehicle Model</label><input class="new-edit-vehicle-model" placeholder="Vehicle model"><div class="admin-puc-wrap"><label>PUC (PUC Date / Non PUC)</label><select class="new-edit-vehicle-puc-status" onchange="toggleAdminVehPuc(this)"><option value="puc_date">PUC Date</option><option value="non_puc">Non PUC</option></select><div class="admin-puc-date-wrap"><label>PUC Expiry Date</label><input class="new-edit-vehicle-puc-date" type="date"></div></div><label>Vehicle Insurance Date</label><input class="new-edit-vehicle-insurance" type="date"><button type="button" class="red" onclick="this.closest('.new-edit-vehicle-row').remove()">REMOVE</button>`;
  row.querySelector(".new-edit-vehicle-registration").addEventListener("input",e=>{e.target.value=formatVehicleNumber(e.target.value)});
  tbody.appendChild(row);
 };
@@ -1507,17 +1577,34 @@ window.saveCustomerEdit=async function(){
  if(!c)return;
  const name=$("editName").value.trim(),phone=$("editPhone").value.trim();
  const address=$("editAddress").value.trim();
+ const email=$("editEmail")?.value.trim()||"";
+ const liveLocation=$("editLocation")?.value.trim()||"";
  if(!name)return alert("Enter customer name.");
  if(!validPhone(phone))return alert("Invalid mobile number.");
- const vehicleUpdates=[...document.querySelectorAll(".edit-vehicle-registration")].map(input=>({
-  id:input.dataset.vehicleId,
-  registration:normalize(input.value),
-  model:document.querySelector(`.edit-vehicle-model[data-vehicle-id="${input.dataset.vehicleId}"]`)?.value.trim()||""
- }));
- const newVehicles=[...document.querySelectorAll(".new-edit-vehicle-row")].map(row=>({
-  registration:normalize(row.querySelector(".new-edit-vehicle-registration").value),
-  model:row.querySelector(".new-edit-vehicle-model").value.trim()
- })).filter(v=>v.registration||v.model);
+ const vehicleUpdates=[...document.querySelectorAll(".edit-vehicle-registration")].map(input=>{
+  const vid=input.dataset.vehicleId;
+  const fuelType=document.querySelector(`.edit-vehicle-fuel[data-vehicle-id="${vid}"]`)?.value||"Petrol";
+  const pucStatus=fuelType==="EV"?"non_puc":(document.querySelector(`.edit-vehicle-puc-status[data-vehicle-id="${vid}"]`)?.value||"puc_date");
+  const pucExpiryDate=(fuelType==="EV"||pucStatus==="non_puc")?"":(document.querySelector(`.edit-vehicle-puc-date[data-vehicle-id="${vid}"]`)?.value||"");
+  const insuranceDate=document.querySelector(`.edit-vehicle-insurance[data-vehicle-id="${vid}"]`)?.value||"";
+  return {
+   id:vid,
+   registration:normalize(input.value),
+   model:document.querySelector(`.edit-vehicle-model[data-vehicle-id="${vid}"]`)?.value.trim()||"",
+   fuelType,pucStatus,pucExpiryDate,insuranceDate
+  };
+ });
+ const newVehicles=[...document.querySelectorAll(".new-edit-vehicle-row")].map(row=>{
+  const fuelType=row.querySelector(".new-edit-vehicle-fuel")?.value||"Petrol";
+  const pucStatus=fuelType==="EV"?"non_puc":(row.querySelector(".new-edit-vehicle-puc-status")?.value||"puc_date");
+  const pucExpiryDate=(fuelType==="EV"||pucStatus==="non_puc")?"":(row.querySelector(".new-edit-vehicle-puc-date")?.value||"");
+  const insuranceDate=row.querySelector(".new-edit-vehicle-insurance")?.value||"";
+  return {
+   registration:normalize(row.querySelector(".new-edit-vehicle-registration").value),
+   model:row.querySelector(".new-edit-vehicle-model").value.trim(),
+   fuelType,pucStatus,pucExpiryDate,insuranceDate
+  };
+ }).filter(v=>v.registration||v.model);
  if(vehicleUpdates.some(v=>!v.registration)||newVehicles.some(v=>!v.registration||!v.model))return alert("Enter vehicle number and model for every vehicle.");
  const allNumbers=[...vehicleUpdates.map(v=>v.registration),...newVehicles.map(v=>v.registration)];
  if(new Set(allNumbers).size!==allNumbers.length)return alert("Duplicate vehicle number in this customer form.");
@@ -1535,17 +1622,17 @@ window.saveCustomerEdit=async function(){
    if(!existing.empty)return alert("Vehicle number already registered: "+vehicle.registration);
   }
   const batch=writeBatch(db);
-  batch.update(doc(db,"customers",c.id),{name,phone,address,updatedAt:serverTimestamp()});
+  batch.update(doc(db,"customers",c.id),{name,phone,address,email,liveLocation,updatedAt:serverTimestamp()});
   vehicles.filter(v=>v.customerId===c.id).forEach(v=>{
    batch.update(doc(db,"vehicles",v.id),{customerName:name,customerPhone:phone,updatedAt:serverTimestamp()});
   });
   vehicleUpdates.forEach(v=>batch.update(doc(db,"vehicles",v.id),{
-   registration:v.registration,model:v.model,customerName:name,customerPhone:phone,updatedAt:serverTimestamp()
+   registration:v.registration,model:v.model,fuelType:v.fuelType,pucStatus:v.pucStatus,pucExpiryDate:v.pucExpiryDate,insuranceDate:v.insuranceDate,customerName:name,customerPhone:phone,updatedAt:serverTimestamp()
   }));
   newVehicles.forEach(v=>{
    batch.set(doc(collection(db,"vehicles")),{
     customerId:c.id,customerName:name,customerPhone:phone,
-    registration:v.registration,model:v.model,status:"registered",
+    registration:v.registration,model:v.model,fuelType:v.fuelType,pucStatus:v.pucStatus,pucExpiryDate:v.pucExpiryDate,insuranceDate:v.insuranceDate,status:"registered",
     createdAt:serverTimestamp(),updatedAt:serverTimestamp()
    });
   });
