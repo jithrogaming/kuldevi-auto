@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -38,7 +39,7 @@ body{display:flex;justify-content:center;align-items:flex-start}
 @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 
 /* HEADER (OLD LAYOUT + NEW ORANGE/LIGHT COLOR) */
-header{position:relative;width:100%;height:130px;background:linear-gradient(135deg,#ea580c,#c2410c);text-align:center;padding:10px 14px;border-bottom:4px solid #ea580c;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center}
+header{position:relative;width:100%;height:130px;background:linear-gradient(135deg,#ea580c,#c2410c);text-align:center;padding:8px 14px 6px;border-bottom:4px solid #ea580c;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 header .header-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 header .header-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.42);padding:6px 16px;border-radius:14px}
 header h1{margin:4px 0;color:#ffd000;font-size:23px}
@@ -165,6 +166,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .sub-tab-btn.active{background:var(--card);color:#ea580c;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
 .page-title{font-size:18px;font-weight:900;margin:6px 0 10px}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 
@@ -193,7 +195,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
  <img id="headerGarageLogo" class="header-bg hidden" alt="Garage Header">
  <div class="header-content">
   <h1><button type="button" id="refreshAppBtn" onclick="location.reload()" style="background:rgba(17,17,17,0.75);color:#ffd000;border:2px solid #ea580c;border-radius:999px;padding:7px 22px;font-size:21px;font-weight:900;box-shadow:0 0 0 3px rgba(234,88,12,0.28);margin:4px 0">KULDEVI AUTO</button></h1>
-  <p id="welcomeText" class="hidden">Welcome</p>
+  <p id="welcomeText" class="hidden" style="font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9);margin:2px 0 0">Welcome</p>
  </div>
 </header>
 
@@ -246,7 +248,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   </div>
   <div class="dash-ring" style="grid-column:span 2">
    <button id="customerListButton" class="dash-btn dash-center-btn" type="button" onclick="openPage('customerPage')">
-    <span class="dash-left"><span class="dash-label">Customer &amp; Bill</span></span>
+    <span class="dash-left"><span class="dash-label">Customer &amp; Bill Book</span></span>
    </button>
   </div>
   <div class="dash-ring">
@@ -480,7 +482,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 <section id="customerPage" class="page hidden">
  <div class="card">
   <button class="dark" onclick="goHome()">← HOME</button>
-  <h2 class="page-title">Customer &amp; Bill</h2>
+  <h2 class="page-title">Customer &amp; Bill Book</h2>
   <button class="green" onclick="openPage('addCustomerPage')">＋ ADD CUSTOMER</button>
   <input id="customerSearch" placeholder="Search customer, mobile or vehicle">
   <select id="customerSort" aria-label="Sort customers">
@@ -506,12 +508,13 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
  <div class="card">
   <div class="row" style="margin-bottom:8px">
    <button type="button" class="dark" onclick="closeShivBillEditor()">← BACK</button>
-   <div style="display:flex;gap:6px">
-    <button type="button" class="dark" onclick="printShivBill()">🖨️</button>
-    <button type="button" class="green" onclick="shareShivBillWA()">📲</button>
+   <div style="display:flex;gap:5px;flex-wrap:wrap">
+    <button type="button" class="dark" style="padding:8px 10px;font-size:12px" onclick="printShivBill()">🖨️ Print</button>
+    <button type="button" style="background:#2563eb;color:#fff;padding:8px 10px;font-size:12px" onclick="downloadShivBillPDF()">📄 PDF</button>
+    <button type="button" class="green" style="padding:8px 10px;font-size:12px" onclick="shareShivBillWA()">📲 Share</button>
    </div>
   </div>
-  <h2 class="page-title" style="color:#ea580c">Bill &amp; Payment</h2>
+  <h2 class="page-title" style="color:#ea580c">Bill Book &amp; Payment</h2>
   <div class="bill-box" style="margin-bottom:8px">
    <div id="shivBillCustInfo" style="font-size:13px;line-height:1.5"></div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
@@ -523,6 +526,14 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
      <label>Bill Date</label>
      <input id="shivBillDateInput" type="date" style="margin:3px 0 0;padding:7px;font-size:12px">
     </div>
+   </div>
+   <div id="shivBillStatusWrap" class="hidden" style="margin-top:8px">
+    <label>Repair Status</label>
+    <select id="shivBillRepairStatus" style="margin:3px 0 0;padding:7px;font-size:12.5px;font-weight:800" onchange="onShivBillStatusChange(this.value)">
+     <option value="repair_started">2. Start Repairing</option>
+     <option value="complete_soon">3. Complete Soon</option>
+     <option value="repair_completed">4. Complete (Save &amp; Move to Bill Book)</option>
+    </select>
    </div>
   </div>
 
@@ -660,7 +671,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <button class="dark" onclick="goHome()">← HOME</button>
    <button class="green" onclick="openPage('livePage')">🔧 LIVE BILL BANAYEIN</button>
   </div>
-  <h2 class="page-title">Bill Book &amp; History</h2>
+  <h2 class="page-title">Bill Book</h2>
   <p class="muted" style="margin-top:-4px;margin-bottom:8px">Live section me bill create aur save karne par sabhi bills yahan history me save rahenge.</p>
   <button class="dark" onclick="showCreateBill()">＋ CREATE MANUAL BILL</button>
   <div id="businessTotals"></div>
@@ -1121,6 +1132,7 @@ async function verifyAdmin(user){
   $("trackingHomeBackBtn").classList.remove("hidden");
   $("adminSection").classList.remove("hidden");
   $("bottomNav").classList.remove("hidden");
+  $("welcomeText").textContent="Welcome "+(user.displayName||user.email||"Admin");
   $("welcomeText").classList.remove("hidden");
   $("settingsAccount").textContent="Logged in as: "+user.email;
   openPage("homePage");
@@ -1199,7 +1211,7 @@ async function loadHomeCounts(){
    getDocs(collection(db,"holidays"))
   ]);
   const liveCount=liveSnap.docs.filter(d=>d.data().status==="in_garage").length;
-  const H24=24*60*60*1000,H48=48*60*60*1000;
+  const H24=24*60*60*1000;
   let incomingReqCount=0,yourReqCount=0,hasAccepted=false,hasSeen=false;
   requestSnap.docs.forEach(d=>{
    const r=d.data();
@@ -1207,13 +1219,13 @@ async function loadHomeCounts(){
    const ts=r.updatedAt?.toMillis?.()||r.createdAt?.toMillis?.()||0;
    if(r.sentBy==="customer"){
     if(st==="accepted"||st==="rejected")return;
-    if(st==="waiting"&&ts&&(Date.now()-ts)>=H24){deleteDoc(doc(db,"customerRequests",d.id)).catch(()=>{});return;}
+    if(ts&&(Date.now()-ts)>=H24){deleteDoc(doc(db,"customerRequests",d.id)).catch(()=>{});return;}
     incomingReqCount++;
    }else{
-    if(ts&&(Date.now()-ts)>=H48){deleteDoc(doc(db,"customerRequests",d.id)).catch(()=>{});return;}
+    if(st==="accepted"||st==="rejected")return;
+    if(ts&&(Date.now()-ts)>=H24){deleteDoc(doc(db,"customerRequests",d.id)).catch(()=>{});return;}
     yourReqCount++;
-    if(st==="accepted")hasAccepted=true;
-    else if(r.customerSeen||st==="seen")hasSeen=true;
+    if(r.customerSeen||st==="seen")hasSeen=true;
    }
   });
   $("liveTodayCount").textContent=liveCount+incomingReqCount;
@@ -1392,7 +1404,7 @@ window.openCustomer=function(id){
  <button class="green" onclick="saveCustomerEdit()">SAVE ALL DETAILS</button>
  <hr>
  <div class="row" style="margin-bottom:8px">
-  <h3 style="margin:0">🧾 Bills (Notebook Format)</h3>
+  <h3 style="margin:0">🧾 Bill Book</h3>
   <button type="button" class="green" style="margin:0" onclick="openShivBillEditor({customerId:'${safe(id)}'})">＋ NEW BILL</button>
  </div>
  <div id="custDetailBillsWrap"></div>`;
@@ -1635,7 +1647,7 @@ async function loadLiveEntries(){
  }catch(e){$("liveList").textContent="Loading error: "+e.message}
 }
 function repairStatusName(status){
- const labels={waiting:"Waiting for repair",repair_started:"Repair Start",half_repair:"Complete Soon",complete_soon:"Complete Soon",repair_completed:"Complete",complete:"Complete"};
+ const labels={waiting:"1. Waiting",repair_started:"2. Start Repairing",half_repair:"3. Complete Soon",complete_soon:"3. Complete Soon",repair_completed:"4. Complete",complete:"4. Complete"};
  return labels[status]||labels.waiting;
 }
 
@@ -1721,10 +1733,10 @@ function renderLiveEntries(){
     <td style="font-size:11.5px">${safe(entry.customerPhone||"—")}</td>
     <td>
      <select class="bill-status-select" aria-label="Status" onclick="event.stopPropagation()" onchange="updateLiveEntryStatusDirect('${safe(entry.id)}',this.value)">
-      <option value="waiting" ${st==="waiting"?"selected":""}>0. Waiting</option>
-      <option value="repair_started" ${st==="repair_started"?"selected":""}>1. Repair Start</option>
-      <option value="complete_soon" ${st==="complete_soon"?"selected":""}>2. Complete Soon</option>
-      <option value="repair_completed" ${st==="repair_completed"?"selected":""}>3. Complete</option>
+      <option value="waiting" ${st==="waiting"?"selected":""}>1. Waiting</option>
+      <option value="repair_started" ${st==="repair_started"?"selected":""}>2. Start Repairing</option>
+      <option value="complete_soon" ${st==="complete_soon"?"selected":""}>3. Complete Soon</option>
+      <option value="repair_completed" ${st==="repair_completed"?"selected":""}>4. Complete</option>
      </select>
     </td>
    </tr>`;
@@ -1826,6 +1838,8 @@ window.updateLiveEntryStatusDirect=async function(entryId,repairStatus){
      billStatus:"delivered",
      liveEntryId:entry.id,
      date:new Date().toISOString().slice(0,10),
+     hasService:/service/i.test(entry.work||""),
+     serviceDate:/service/i.test(entry.work||"")?new Date().toISOString().slice(0,10):null,
      createdAt:serverTimestamp(),
      updatedAt:serverTimestamp()
     };
@@ -1854,7 +1868,17 @@ window.updateLiveEntryStatusDirect=async function(entryId,repairStatus){
   renderLiveEntries();
   if(typeof loadHomeCounts==="function")loadHomeCounts();
   if(typeof renderCustomers==="function")renderCustomers();
-  message("liveStatusDirectMsg",repairStatus==="repair_completed"?"Complete! Live se hatakar Customer Bill section me save ho gaya.":"Status updated: "+repairStatusName(repairStatus)+(repairStatus==="repair_started"?" — Customer List me add ho gaya, ab Bill bana sakte hain.":""),true);
+  if(repairStatus==="repair_started"){
+   message("liveStatusDirectMsg","Repair Start! Live me Bill khul raha hai...",true);
+   await openBillFromLiveEntry(entry.id);
+   return;
+  }
+  if(repairStatus==="repair_completed"){
+   alert("✅ Repair Complete! Bill save ho gaya hai aur Bill Book section me chala gaya hai.");
+   message("liveStatusDirectMsg","Complete! Bill save hokar Bill Book section me chala gaya hai.",true);
+  }else{
+   message("liveStatusDirectMsg","Status updated: "+repairStatusName(repairStatus),true);
+  }
  }catch(e){
   message("liveStatusDirectMsg","Status update error: "+e.message);
  }
@@ -3003,9 +3027,55 @@ $("updateBillForm").addEventListener("submit",async e=>{
 // ALL REQUESTS
 let allRequests=[],adminReqUnsub=null;
 let incomingRequests=[];
+const syncingAcceptedReqIds=new Set();
+async function syncAcceptedGarageRequestsToLive(docsList){
+ let added=false;
+ for(const d of docsList){
+  const r={id:d.id,...d.data()};
+  if(r.sentBy==="customer")continue;
+  if(String(r.status||"").toLowerCase()!=="accepted"||r.movedToLive)continue;
+  const isPuc=String(r.requestType||"").toLowerCase().includes("puc")||String(r.type||"").toLowerCase().includes("puc");
+  if(isPuc){await updateDoc(doc(db,"customerRequests",r.id),{movedToLive:true}).catch(()=>{});continue;}
+  if(syncingAcceptedReqIds.has(r.id))continue;
+  syncingAcceptedReqIds.add(r.id);
+  try{
+   const existingLive=await getDocs(query(collection(db,"liveEntries"),where("customerRequestId","==",r.id)));
+   if(existingLive.empty){
+    const reg=normalize(r.registration||"");
+    const matchedVehicle=reg?findCustomerForVehicle(reg):null;
+    const matchedCustomer=matchedVehicle?.customer||customers.find(c=>c.id===r.customerId||(r.phone&&c.phone===r.phone));
+    await addDoc(collection(db,"liveEntries"),{
+     customerId:matchedCustomer?.id||r.customerId||null,
+     customerName:matchedCustomer?.name||r.customerName||"Customer",
+     customerPhone:matchedCustomer?.phone||r.phone||"",
+     customerAddress:r.serviceLocation||r.location||r.address||matchedCustomer?.address||"",
+     registration:reg,
+     model:r.model||matchedVehicle?.vehicle?.model||"",
+     work:`${requestTypeName(r)}${r.message?" - "+r.message:""}`,
+     entryType:"online",
+     entryAt:new Date().toISOString(),
+     exitAt:null,
+     status:"in_garage",
+     repairStatus:"waiting",
+     customerRequestId:r.id,
+     createdAt:serverTimestamp(),
+     updatedAt:serverTimestamp()
+    });
+    added=true;
+   }
+   await updateDoc(doc(db,"customerRequests",r.id),{movedToLive:true});
+  }catch(err){console.error("Sync accepted garage request error:",err);}
+  finally{syncingAcceptedReqIds.delete(r.id);}
+ }
+ if(added){
+  loadHomeCounts();
+  if(!$("livePage").classList.contains("hidden"))loadLiveEntries();
+ }
+}
 function startAdminRequestsListener(){
  if(adminReqUnsub)return;
- adminReqUnsub=onSnapshot(collection(db,"customerRequests"),()=>{
+ adminReqUnsub=onSnapshot(collection(db,"customerRequests"),snap=>{
+  syncAcceptedGarageRequestsToLive(snap.docs);
   loadHomeCounts();
   if(!$("servicePage").classList.contains("hidden")&&$("requestDetails").classList.contains("hidden"))loadRequests();
   if(!$("livePage").classList.contains("hidden")&&$("liveBillView").classList.contains("hidden")&&$("incomingReqDetails").classList.contains("hidden"))loadIncomingCustomerRequests();
@@ -3089,7 +3159,7 @@ function matchRequestCustomer(request){
 async function loadRequests(){
  try{
   const s=await getDocs(collection(db,"customerRequests"));
-  const H48=48*60*60*1000;
+  const H24=24*60*60*1000;
   allRequests=s.docs.map(d=>{
    const request={id:d.id,...d.data()};
    const customer=matchRequestCustomer(request);
@@ -3097,8 +3167,10 @@ async function loadRequests(){
    return customer?{...request,customerId:customer.id,customerName:customer.name,phone:customer.phone,address:customer.address||"",model:request.model||vehicle?.model||""}:request;
   }).filter(r=>{
    if(r.sentBy==="customer")return false;
+   const st=String(r.status||"pending").toLowerCase();
+   if(st==="accepted"||st==="rejected")return false;
    const ts=r.updatedAt?.toMillis?.()||r.createdAt?.toMillis?.()||0;
-   if(ts&&(Date.now()-ts)>=H48){
+   if(ts&&(Date.now()-ts)>=H24){
     deleteDoc(doc(db,"customerRequests",r.id)).catch(()=>{});
     return false;
    }
@@ -3163,7 +3235,8 @@ window.handleAdminRequestStatus=async function(id,newStatus){
   await updateDoc(doc(db,"customerRequests",id),{
    status:newStatus,updatedAt:serverTimestamp()
   });
-  if(newStatus==="accepted"){
+  const isPuc=String(r.requestType||"").toLowerCase().includes("puc")||String(r.type||"").toLowerCase().includes("puc");
+  if(newStatus==="accepted"&&!isPuc){
    const reg=normalize(r.registration||"");
    let alreadyActive=false;
    if(reg){
@@ -3540,12 +3613,18 @@ async function loadHolidays(){
 function applyGarageSettingsUI(){
  const g=garageSettings;
  const headerLogo=$("headerGarageLogo");
+ const h1Wrap=$("refreshAppBtn")?.parentElement;
+ const hContent=headerLogo?.parentElement?.querySelector(".header-content");
  if(g.logo){
   headerLogo.src=g.logo;
   headerLogo.classList.remove("hidden");
+  if(h1Wrap)h1Wrap.classList.add("hidden");
+  if(hContent)hContent.style.background="transparent";
  }else{
   headerLogo.removeAttribute("src");
   headerLogo.classList.add("hidden");
+  if(h1Wrap)h1Wrap.classList.remove("hidden");
+  if(hContent)hContent.style.background="rgba(0,0,0,0.42)";
  }
  const previewWrap=$("garageLogoPreviewWrap");
  const previewImg=$("garageLogoPreview");
@@ -3745,7 +3824,9 @@ window.renderCustomerDetailBills=function(custId){
    if(!b)return;
    openRowActionSheet(`Bill - ${formatVehicleNumber(b.registration)||b.date||""}`,`
     <button type="button" class="green" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'})">✏️ EDIT BILL / PAYMENT</button>
-    <button type="button" class="dark" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'}).then(()=>window.print())">🖨️ PRINT BILL</button>
+    <button type="button" class="dark" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'}).then(()=>printShivBill())">🖨️ PRINT BILL</button>
+    <button type="button" style="background:#2563eb;color:#fff" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'}).then(()=>downloadShivBillPDF())">📄 DOWNLOAD PDF</button>
+    <button type="button" class="green" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'}).then(()=>shareShivBillWA())">📲 SHARE WHATSAPP</button>
     <button type="button" class="red" onclick="closeRowActionSheet();deleteCustBillRecord('${safe(b.id)}','${safe(custId)}')">🗑️ DELETE BILL</button>
    `);
   }
@@ -3793,6 +3874,15 @@ window.openShivBillEditor=async function({customerId,billId=null,liveEntry=null,
  else if(vehicleReg)sel.value=vehicleReg;
  $("shivBillDateInput").value=existingBill?.date||new Date().toISOString().slice(0,10);
  $("shivPayDateInput").value=new Date().toISOString().slice(0,10);
+ const stWrap=$("shivBillStatusWrap"),stSel=$("shivBillRepairStatus");
+ if(stWrap&&stSel){
+  if(liveEntry&&liveEntry.status==="in_garage"){
+   stWrap.classList.remove("hidden");
+   stSel.value=liveEntry.repairStatus==="complete_soon"?"complete_soon":liveEntry.repairStatus==="repair_completed"?"repair_completed":"repair_started";
+  }else{
+   stWrap.classList.add("hidden");
+  }
+ }
  $("shivPayAmountInput").value="";
  $("shivBillSaveMsg").textContent="";
  $("shivBillItemsBody").innerHTML="";
@@ -3905,12 +3995,16 @@ window.saveShivBill=async function(){
  const {total,paid,balance}=updateShivBillTotals();
  const existingBill=activeShivBillState.billId?bills.find(b=>b.id===activeShivBillState.billId):null;
  const oldItems=existingBill?.items||[];
+ const billDate=$("shivBillDateInput").value||new Date().toISOString().slice(0,10);
+ const hasService=items.some(it=>/service/i.test(it.description||""))||/service/i.test(activeShivBillState.liveEntry?.work||"");
  const payload={
   customerId:c.id,
   customerName:c.name||"Customer",
   customerPhone:c.phone||"",
   registration:normalize($("shivBillVehicleSelect").value||""),
-  date:$("shivBillDateInput").value||new Date().toISOString().slice(0,10),
+  date:billDate,
+  hasService,
+  serviceDate:hasService?billDate:(existingBill?.serviceDate||null),
   items,
   payments:activeShivBillState.payments,
   total,paid,balance,
@@ -3951,13 +4045,110 @@ window.saveShivBill=async function(){
    }
   }
   if(typeof loadStock==="function")await loadStock();
+  const le=activeShivBillState.liveEntry;
+  const stSel=$("shivBillRepairStatus");
+  const isCompleteNow=le&&stSel&&!$("shivBillStatusWrap").classList.contains("hidden")&&stSel.value==="repair_completed";
+  if(isCompleteNow){
+   await updateDoc(doc(db,"liveEntries",le.id),{status:"completed",billStatus:"delivered",repairStatus:"repair_completed",linkedBillId:activeShivBillState.billId,deliveredAt:serverTimestamp(),updatedAt:serverTimestamp()});
+   await updateDoc(doc(db,"bills",activeShivBillState.billId),{repairStatus:"repair_completed",billStatus:"delivered",liveEntryId:le.id,updatedAt:serverTimestamp()});
+   if(le.customerRequestId){
+    try{await updateDoc(doc(db,"customerRequests",le.customerRequestId),{repairStatus:"repair_completed",updatedAt:serverTimestamp()});}catch(err){}
+   }
+   le.status="completed";le.billStatus="delivered";le.repairStatus="repair_completed";le.linkedBillId=activeShivBillState.billId;
+   if(typeof loadHomeCounts==="function")loadHomeCounts();
+   alert("✅ Repair Complete! Bill save ho gaya hai aur Bill Book section me chala gaya hai.");
+   openPage("livePage");
+   return;
+  }
   message("shivBillSaveMsg","✅ Bill & Payments save ho gaye!",true);
  }catch(e){
   message("shivBillSaveMsg","Save error: "+e.message);
  }
 };
+window.onShivBillStatusChange=async function(val){
+ const le=activeShivBillState.liveEntry;
+ if(!le)return;
+ if(val==="repair_completed"){
+  await saveShivBill();
+  return;
+ }
+ try{
+  await updateDoc(doc(db,"liveEntries",le.id),{repairStatus:val,updatedAt:serverTimestamp()});
+  le.repairStatus=val;
+  if(activeShivBillState.billId){
+   await updateDoc(doc(db,"bills",activeShivBillState.billId),{repairStatus:val,updatedAt:serverTimestamp()});
+  }
+  message("shivBillSaveMsg","Status updated: "+repairStatusName(val),true);
+ }catch(e){message("shivBillSaveMsg","Status error: "+e.message);}
+};
 
-window.printShivBill=function(){window.print();};
+function buildShivBillPrintHTML(){
+ const c=customers.find(x=>x.id===activeShivBillState.customerId)||{name:"Customer",phone:""};
+ const g=garageSettings||{};
+ const reg=formatVehicleNumber($("shivBillVehicleSelect").value||"")||"—";
+ const dt=$("shivBillDateInput").value||new Date().toISOString().slice(0,10);
+ const {total,paid,balance}=updateShivBillTotals();
+ const items=[...$("shivBillItemsBody").querySelectorAll("tr")].map((r,i)=>{
+  const d=r.querySelector(".item-description").value.trim();
+  const rt=num(r.querySelector(".item-rate").value);
+  const q=num(r.querySelector(".item-qty").value);
+  return {i:i+1,d,rt,q,amt:rt*q};
+ }).filter(x=>x.d);
+ const pays=activeShivBillState.payments||[];
+ const gLines=[];
+ if(g.phone)gLines.push("Mo: "+safe(g.phone));
+ if(g.address)gLines.push(safe(g.address));
+ if(g.pan)gLines.push("PAN: "+safe(g.pan));
+ if(g.shopLicence)gLines.push("Licence: "+safe(g.shopLicence));
+ if(g.associationNumber)gLines.push("Assoc No: "+safe(g.associationNumber));
+ return `<div style="font-family:Arial,sans-serif;color:#111;padding:14px;max-width:740px;margin:0 auto">
+  <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #ea580c;padding-bottom:8px;margin-bottom:10px">
+   <div style="display:flex;align-items:center;gap:10px">
+    ${g.logo?`<img src="${g.logo}" style="width:54px;height:54px;object-fit:contain;border-radius:8px">`:""}
+    <div>
+     <div style="font-size:20px;font-weight:900;color:#ea580c">${safe(g.name||"KULDEVI AUTO")}</div>
+     <div style="font-size:11px;color:#475569">${gLines.join(" | ")}</div>
+    </div>
+   </div>
+   <div style="text-align:right;font-size:12px"><b>BILL BOOK</b><br>Date: ${safe(dt)}</div>
+  </div>
+  <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:10px">
+   <b>Customer:</b> ${safe(c.name||"")} &nbsp;|&nbsp; <b>Mobile:</b> ${safe(c.phone||"—")} &nbsp;|&nbsp; <b>Vehicle:</b> ${safe(reg)}
+  </div>
+  <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px">
+   <thead><tr style="background:#f1f5f9"><th style="border:1px solid #cbd5e1;padding:6px">No</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left">Items (Parts / Charges)</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right">Rate</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right">Qty</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right">Total</th></tr></thead>
+   <tbody>${items.length?items.map(it=>`<tr><td style="border:1px solid #cbd5e1;padding:6px;text-align:center">${it.i}</td><td style="border:1px solid #cbd5e1;padding:6px">${safe(it.d)}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right">${money(it.rt)}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right">${it.q}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right"><b>${money(it.amt)}</b></td></tr>`).join(""):'<tr><td colspan="5" style="border:1px solid #cbd5e1;padding:8px;text-align:center">No items</td></tr>'}</tbody>
+  </table>
+  ${pays.length?`<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px">
+   <thead><tr style="background:#f1f5f9"><th style="border:1px solid #cbd5e1;padding:5px">No</th><th style="border:1px solid #cbd5e1;padding:5px">Date</th><th style="border:1px solid #cbd5e1;padding:5px">Type</th><th style="border:1px solid #cbd5e1;padding:5px">Mode</th><th style="border:1px solid #cbd5e1;padding:5px;text-align:right">Paid ₹</th></tr></thead>
+   <tbody>${pays.map((p,i)=>`<tr><td style="border:1px solid #cbd5e1;padding:5px;text-align:center">${i+1}</td><td style="border:1px solid #cbd5e1;padding:5px">${safe(p.date||"—")}</td><td style="border:1px solid #cbd5e1;padding:5px">${safe(p.stage||"Advance")}</td><td style="border:1px solid #cbd5e1;padding:5px">${safe(p.mode||"Offline")}</td><td style="border:1px solid #cbd5e1;padding:5px;text-align:right;color:#16a34a"><b>${money(p.amount)}</b></td></tr>`).join("")}</tbody>
+  </table>`:""}
+  <div style="border:1.5px solid #ea580c;border-radius:8px;padding:10px;background:#fff7ed;font-size:13px;line-height:1.7">
+   <div style="display:flex;justify-content:space-between"><span>Total Bill:</span><b>${money(total)}</b></div>
+   <div style="display:flex;justify-content:space-between;color:#16a34a"><span>Total Paid:</span><b>${money(paid)}</b></div>
+   <div style="display:flex;justify-content:space-between;border-top:1px solid #fdba74;padding-top:4px;margin-top:4px;color:#ea580c;font-size:15px"><b>Balance (Baki):</b><b>${money(balance)}</b></div>
+  </div>
+ </div>`;
+}
+window.printShivBill=function(){
+ const w=window.open("","_blank");
+ if(!w){window.print();return;}
+ w.document.write(`<!DOCTYPE html><html><head><title>Kuldevi Auto Bill</title></head><body>${buildShivBillPrintHTML()}</body></html>`);
+ w.document.close();w.focus();
+ setTimeout(()=>{w.print();},250);
+};
+window.downloadShivBillPDF=async function(){
+ if(typeof html2pdf==="undefined")return alert("PDF library load ho rahi hai, thodi der baad try karein.");
+ const reg=(formatVehicleNumber($("shivBillVehicleSelect").value||"")||"Bill").replace(/[^A-Za-z0-9_-]/g,"_");
+ const dt=$("shivBillDateInput").value||new Date().toISOString().slice(0,10);
+ const wrap=document.createElement("div");
+ wrap.style.background="#fff";
+ wrap.innerHTML=buildShivBillPrintHTML();
+ document.body.appendChild(wrap);
+ try{
+  await html2pdf().set({margin:6,filename:`Kuldevi_Auto_${reg}_${dt}.pdf`,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(wrap).save();
+ }finally{wrap.remove();}
+};
 window.shareShivBillWA=function(){
  const c=customers.find(x=>x.id===activeShivBillState.customerId);
  if(!c)return;
