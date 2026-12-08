@@ -409,6 +409,139 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
       <div class="sb-brand-sub">SERVICE • REPAIR • SPARES</div>
     </div>
   </div>
+<script>
+(function initSuperbikeDashIntro(){
+  const splash = document.getElementById("kaBikeDashSplash");
+  if (!splash) return;
+  let animFrame = null;
+  let fadeTimer = null;
+
+  function playBikeSound() {
+    const a = document.getElementById("kaBikeAudio");
+    const hint = document.getElementById("sbSoundHint");
+    if (!a) return;
+    a.currentTime = 0;
+    try { a.volume = 1.0; } catch (e) {}
+    const p = a.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        if (hint) hint.style.display = "none";
+      }).catch(() => {
+        if (hint) hint.style.display = "inline-block";
+      });
+    }
+  }
+  window.playBikeSound = playBikeSound;
+
+  playBikeSound();
+
+  const arc = document.getElementById("sbRpmArc");
+  const speedEl = document.getElementById("sbSpeedVal");
+  const rpmEl = document.getElementById("sbRpmNum");
+  const gearEl = document.getElementById("sbGearVal");
+  const leds = document.querySelectorAll("#sbShiftBar .sb-led");
+  const ttBeam = document.getElementById("ttBeam");
+  const ttAbs = document.getElementById("ttAbs");
+  const ttNeu = document.getElementById("ttNeu");
+  const ttEng = document.getElementById("ttEng");
+  const ttOil = document.getElementById("ttOil");
+
+  if (ttBeam) ttBeam.className = "sb-tt lit-blue";
+  if (ttAbs) ttAbs.className = "sb-tt lit-amber";
+  if (ttNeu) ttNeu.className = "sb-tt lit-green";
+  if (ttEng) ttEng.className = "sb-tt lit-amber";
+  if (ttOil) ttOil.className = "sb-tt lit-red";
+
+  const start = performance.now();
+
+  function tick(now) {
+    const bikeAudio = document.getElementById("kaBikeAudio");
+    const sec = (bikeAudio && !bikeAudio.paused && bikeAudio.currentTime > 0)
+      ? bikeAudio.currentTime
+      : (now - start) / 1000;
+
+    let pct = 0;
+    let speed = 0;
+    let gear = "N";
+
+    if (sec < 1.25) {
+      const t = sec / 1.25;
+      pct = 8 * t;
+      speed = 0;
+      gear = "N";
+    } else if (sec < 2.95) {
+      const t = (sec - 1.25) / 1.70;
+      const curve = Math.pow(t, 1.85);
+      pct = 8 + 92 * curve;
+      speed = Math.round(299 * curve);
+      gear = curve > 0.78 ? "6" : curve > 0.56 ? "4" : curve > 0.34 ? "3" : curve > 0.14 ? "2" : "1";
+    } else if (sec < 3.12) {
+      pct = 100;
+      speed = 299;
+      gear = "6";
+    } else if (sec < 4.55) {
+      const t = (sec - 3.12) / 1.43;
+      const drop = Math.pow(1 - t, 1.9);
+      pct = 11 + 89 * drop;
+      speed = Math.round(299 * drop);
+      gear = drop > 0.65 ? "4" : drop > 0.30 ? "2" : "N";
+    } else {
+      pct = 11 + Math.sin((sec - 4.55) * 18) * 0.7;
+      speed = 0;
+      gear = "N";
+    }
+
+    if (arc) arc.style.strokeDashoffset = (100 - pct).toFixed(1);
+    const rpm = Math.round((pct / 100) * 14000);
+    if (rpmEl) rpmEl.textContent = rpm.toLocaleString();
+    if (speedEl) speedEl.textContent = String(speed).padStart(3, "0");
+    if (gearEl) gearEl.textContent = gear;
+
+    const litCount = Math.round((pct / 100) * leds.length);
+    leds.forEach((led, idx) => {
+      led.className = "sb-led";
+      if (idx < litCount) {
+        if (idx < 4) led.classList.add("on-green");
+        else if (idx < 7) led.classList.add("on-amber");
+        else led.classList.add("on-red");
+      }
+    });
+
+    if (sec > 2.4) {
+      if (ttBeam) ttBeam.className = "sb-tt";
+      if (ttAbs) ttAbs.className = "sb-tt";
+      if (ttEng) ttEng.className = "sb-tt";
+      if (ttOil) ttOil.className = "sb-tt";
+    }
+
+    if (bikeAudio && !bikeAudio.paused) {
+      let vol = 1.0;
+      if (sec > 4.2) {
+        vol = Math.max(0, 1 - (sec - 4.2) / 0.75);
+      }
+      try { bikeAudio.volume = Math.max(0, Math.min(1, vol)); } catch (e) {}
+    }
+
+    if (sec < 4.85) {
+      animFrame = requestAnimationFrame(tick);
+    }
+  }
+
+  animFrame = requestAnimationFrame(tick);
+
+  fadeTimer = setTimeout(() => {
+    const el = document.getElementById("kaBikeDashSplash");
+    if (el) {
+      el.classList.add("fade-out");
+      setTimeout(() => {
+        el.remove();
+        const a = document.getElementById("kaBikeAudio");
+        if (a) { a.pause(); a.remove(); }
+      }, 460);
+    }
+  }, 4950);
+})();
+</script>
 <div class="app-frame">
 
 <header onclick="location.reload()" style="cursor:pointer" title="Tap header to refresh">
@@ -420,7 +553,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 </header>
 
 <main>
- <div id="upcomingHolidayBanner" class="item hidden" style="border-color:var(--yellow)"></div>
+ 
 
  <!-- MOBILE OTP LOGIN -->
  <section id="customerLoginSection" class="card">
@@ -445,6 +578,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 
   <!-- CUSTOMER HOME (SECTION-WISE ATHER STYLE) -->
   <section id="customerHomePage" class="page hidden">
+   <div id="upcomingHolidayBanner" class="item hidden" style="border-color:var(--yellow)"></div>
    <div id="pucReminderBanner" class="item hidden" style="border-color:#dc2626;background:#fef2f2;color:#991b1b;padding:11px 12px;font-size:13px" aria-live="polite"></div>
    <div id="insuranceReminderBanner" class="item hidden" style="border-color:#d97706;background:#fffbeb;color:#92400e;padding:11px 12px;font-size:13px" aria-live="polite"></div>
    <div id="serviceReminder30Banner" class="item hidden" style="border-color:#ea580c;background:#fff1e6;color:#9a3412;padding:11px 12px;font-size:13px" aria-live="polite"></div>
@@ -591,44 +725,11 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   <!-- PROFILE PAGE (CUSTOMER FORM + GARAGE INFO + THEME + LOGOUT) -->
   <section id="customerProfilePage" class="card page">
    <h2 class="page-title">Account &amp; My Vehicles</h2>
-
-   <div id="profileSummaryCard" class="item hidden" style="margin-bottom:12px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-     <strong style="color:#ea580c;font-size:13px">1. Customer Details (Admin Verified)</strong>
-     <span class="muted" style="font-size:11px">🔒 View Only</span>
-    </div>
-    <div>
-     <strong id="profSumName" style="font-size:16px;color:#111827">New Customer</strong>
-     <div id="profSumPhone" class="muted"></div>
-     <div id="profSumEmail" class="muted"></div>
-     <div id="profSumAddress" class="muted" style="margin-top:4px">Aapki details Admin panel se add/update hone ke baad yahan dikhegi.</div>
-    </div>
-   </div>
-
-   <form id="customerProfileForm" class="item hidden" style="margin-bottom:12px">
-    <div class="row" style="margin-bottom:6px">
-     <strong style="color:#ea580c;font-size:14px">1. Customer Form</strong>
-     <button type="button" id="profFormCancelBtn" class="dark hidden" style="padding:5px 10px;font-size:11px" onclick="toggleCustomerForm(false)">Cancel</button>
-    </div>
-    <label>1. Customer Name <span class="error">*</span></label>
-    <input id="profName" required placeholder="Apna pura naam likhein">
-
-    <label>2. Mobile Number <span class="error">*</span></label>
-    <input id="profPhone" required maxlength="10" inputmode="numeric" readonly>
-
-    <label>3. Address</label>
-    <textarea id="profAddress" placeholder="Ghar / Dukan ka pura address likhein"></textarea>
-
-    <label>4. Mail ID (Email)</label>
-    <input id="profEmail" type="email" placeholder="example@gmail.com">
-
-    <label>5. Location Link</label>
-    <input id="profLiveLocation" placeholder="Live GPS location link">
-    <button type="button" class="dark" onclick="detectLocationInto('profLiveLocation','profileMessage')">📍 Get Live Location</button>
-
-    <button type="submit" class="green" style="width:100%;margin-top:10px">SAVE CUSTOMER DETAILS</button>
-   </form>
-   <p id="profileMessage" class="muted" aria-live="polite"></p>
+   <input id="profName" type="hidden">
+   <input id="profPhone" type="hidden">
+   <input id="profAddress" type="hidden">
+   <input id="profEmail" type="hidden">
+   <input id="profLiveLocation" type="hidden">
 
    <div id="profileVehiclesSection" style="margin-bottom:12px">
     <div class="row" style="margin-bottom:6px">
@@ -637,48 +738,6 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
     </div>
     <div id="profileVehiclesList"></div>
    </div>
-
-   <form id="vehicleForm" class="item hidden" style="margin-bottom:12px">
-    <div class="row" style="margin-bottom:6px">
-     <strong id="vehFormHeading" style="color:#ea580c;font-size:14px">2. Vehicle Form</strong>
-     <button type="button" id="vehFormCancelBtn" class="dark" style="padding:5px 10px;font-size:11px" onclick="toggleVehicleForm(false)">Cancel</button>
-    </div>
-    <label>1. Vehicle Number <span class="error">*</span></label>
-    <input id="vehReg" required maxlength="13" placeholder="GJ-03-HQ-7291">
-
-    <label>2. Vehicle Type (Petrol / EV)</label>
-    <select id="vehFuelType" onchange="togglePucFieldByFuel()">
-     <option value="Petrol">⛽ Petrol Vehicle</option>
-     <option value="EV">⚡ EV (Electric Vehicle)</option>
-    </select>
-
-    <label>Vehicle Model</label>
-    <input id="vehModel" placeholder="e.g. Activa, Splendor, Shine, Ather">
-
-    <div id="vehPucWrap">
-     <label>PUC (PUC Date / Non PUC)</label>
-     <select id="vehPucStatus" onchange="togglePucFieldByFuel()">
-      <option value="puc_date">PUC Date</option>
-      <option value="non_puc">Non PUC</option>
-     </select>
-     <div id="vehPucDateWrap">
-      <label>PUC Expiry Date</label>
-      <input id="vehPucDate" type="date">
-     </div>
-    </div>
-
-    <label>Vehicle Insurance Date</label>
-    <input id="vehInsuranceDate" type="date">
-
-    <button type="submit" class="green" style="width:100%;margin-top:10px">SAVE VEHICLE</button>
-   </form>
-   <p id="vehicleMessage" class="muted" aria-live="polite"></p>
-
-   <div class="hidden">
-    <h3>Garage Details</h3>
-    <div id="customerGarageInfo" class="item"></div>
-   </div>
-
 
    <hr>
    <h3>Account</h3>
@@ -829,8 +888,9 @@ window.openCustomerPage=function(id){
 };
 
 // VEHICLE NUMBER FORMATTING
-["vehReg","trackingRegistration"].forEach(id=>{
+["trackingRegistration","reqNewReg","bdNewReg"].forEach(id=>{
  const input=$(id);
+ if(!input)return;
  input.maxLength=13;
  input.addEventListener("input",()=>{input.value=formatVehicleNumber(input.value)});
 });
@@ -890,80 +950,13 @@ let customerVehiclesList=[],editingVehicleId=null;
 function getActiveVehicleObj(){
  return customerVehiclesList.find(x=>x.id===currentVehicleId)||customerVehiclesList[0]||null;
 }
-window.togglePucFieldByFuel=function(){
- const isEv=($("vehFuelType")?.value||"Petrol")==="EV";
- const pucWrap=$("vehPucWrap"),pucDateWrap=$("vehPucDateWrap"),pucSt=$("vehPucStatus");
- if(pucWrap)pucWrap.classList.toggle("hidden",isEv);
- if(isEv){
-  if($("vehPucDate"))$("vehPucDate").value="";
- }else if(pucDateWrap&&pucSt){
-  const isNon=pucSt.value==="non_puc";
-  pucDateWrap.classList.toggle("hidden",isNon);
-  if(isNon&&$("vehPucDate"))$("vehPucDate").value="";
- }
-};
+
 window.toggleCustomerForm=function(){
  if($("customerProfileForm"))$("customerProfileForm").classList.add("hidden");
  if($("profileSummaryCard"))$("profileSummaryCard").classList.add("hidden");
 };
 window.toggleVehicleForm=function(){
  if($("vehicleForm"))$("vehicleForm").classList.add("hidden");
-};
-window.startAddNewVehicle=function(){
- editingVehicleId=null;
- $("vehReg").value="";
- $("vehFuelType").value="Petrol";
- $("vehModel").value="";
- $("vehPucStatus").value="puc_date";
- $("vehPucDate").value="";
- $("vehInsuranceDate").value="";
- if($("vehFormHeading"))$("vehFormHeading").textContent="＋ Add New Vehicle";
- toggleVehicleForm(true);
- $("vehReg").focus();
-};
-window.selectActiveVehicle=function(vId){
- const v=customerVehiclesList.find(x=>x.id===vId);
- if(!v)return;
- currentVehicleId=v.id;
- const fmt=formatVehicleNumber(v.registration||"");
- $("trackingRegistration").value=fmt;
- refreshHomeVehicleCard();
- updateHomeTrackButtonState();
- renderProfileVehicles();
- if(v.fuelType!=="EV"&&v.pucStatus!=="non_puc"&&v.pucExpiryDate){
-  checkAutoPucReminder(v.pucExpiryDate,$("profName")?.value||"",v.registration||"");
- }else if($("pucReminderBanner")){
-  $("pucReminderBanner").classList.add("hidden");
- }
- checkAutoInsuranceReminder(v.insuranceDate||"",v.registration||"");
-};
-window.deleteCustomerVehicle=async function(vId){
- const v=customerVehiclesList.find(x=>x.id===vId);
- if(!v||!confirm(`Kya aap ${formatVehicleNumber(v.registration)||"is vehicle"} ko delete karna chahte hain?`))return;
- try{
-  await deleteDoc(doc(db,"vehicles",vId));
-  customerVehiclesList=customerVehiclesList.filter(x=>x.id!==vId);
-  if(currentVehicleId===vId){
-   currentVehicleId=customerVehiclesList[0]?.id||null;
-   if(currentVehicleId)selectActiveVehicle(currentVehicleId);
-  }
-  renderProfileVehicles();
-  refreshHomeVehicleCard();
-  updateHomeTrackButtonState();
- }catch(e){alert("Delete vehicle error: "+e.message);}
-};
-window.editVehicleFromList=function(vId){
- const v=customerVehiclesList.find(x=>x.id===vId);
- if(!v)return;
- editingVehicleId=v.id;
- $("vehReg").value=formatVehicleNumber(v.registration||"");
- $("vehFuelType").value=v.fuelType||"Petrol";
- $("vehModel").value=v.model||"";
- $("vehPucStatus").value=v.pucStatus||(v.pucExpiryDate?"puc_date":"non_puc");
- $("vehPucDate").value=(v.fuelType==="EV"||$("vehPucStatus").value==="non_puc")?"":(v.pucExpiryDate||"");
- $("vehInsuranceDate").value=v.insuranceDate||"";
- if($("vehFormHeading"))$("vehFormHeading").textContent="✏️ Edit Vehicle";
- toggleVehicleForm(true);
 };
 function renderProfileVehicles(){
  const listEl=$("profileVehiclesList"),vSec=$("profileVehiclesSection");
@@ -1054,10 +1047,6 @@ function applyCustomerDocData(cDoc,cleanPhone){
   $("profAddress").value=cData.address||"";
   $("profEmail").value=cData.email||"";
   $("profLiveLocation").value=cData.liveLocation||"";
-  if($("profSumName"))$("profSumName").textContent=cData.name||"New Customer";
-  if($("profSumPhone"))$("profSumPhone").textContent="📞 +91 "+cleanPhone;
-  if($("profSumEmail"))$("profSumEmail").textContent=cData.email?("✉️ "+cData.email):"";
-  if($("profSumAddress"))$("profSumAddress").textContent=cData.address||"Address Admin dwara add/update kiya jayega.";
   if($("customerWelcomeText"))$("customerWelcomeText").textContent="Welcome "+(cData.name||cleanPhone||"Customer");
  }else{
   currentCustomerId=null;
@@ -1065,10 +1054,6 @@ function applyCustomerDocData(cDoc,cleanPhone){
   $("profAddress").value="";
   $("profEmail").value="";
   $("profLiveLocation").value="";
-  if($("profSumName"))$("profSumName").textContent="New Customer (Pending Admin Update)";
-  if($("profSumPhone"))$("profSumPhone").textContent="📞 +91 "+cleanPhone;
-  if($("profSumEmail"))$("profSumEmail").textContent="";
-  if($("profSumAddress"))$("profSumAddress").textContent="Aapki details Admin panel se add/update hone ke baad yahan dikhegi. Tab tak aap Home → Book Service se request bhej sakte hain.";
  }
  syncNewCustomerReqFieldsVisibility();
 }
@@ -1142,94 +1127,6 @@ onAuthStateChanged(auth,async user=>{
   $("customerAppSection").classList.add("hidden");
   $("customerBottomNav").classList.add("hidden");
   $("customerWelcomeText").classList.add("hidden");
- }
-});
-
-// SAVE CUSTOMER FORM (ONLY CUSTOMER FIELDS)
-$("customerProfileForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const name=$("profName").value.trim();
- const phone=$("profPhone").value.trim();
- const address=$("profAddress").value.trim();
- const email=$("profEmail")?.value.trim()||"";
- const liveLocation=$("profLiveLocation").value.trim();
- if(!name)return message("profileMessage","Customer Name enter karein.");
- if(!validPhone(phone))return message("profileMessage","Valid 10-digit Mobile Number enter karein.");
- try{
-  if(currentCustomerId){
-   await updateDoc(doc(db,"customers",currentCustomerId),{
-    name,phone,address,email,liveLocation,updatedAt:serverTimestamp()
-   });
-  }else{
-   const ref=await addDoc(collection(db,"customers"),{
-    name,phone,address,email,liveLocation,blocked:false,
-    createdAt:serverTimestamp(),updatedAt:serverTimestamp()
-   });
-   currentCustomerId=ref.id;
-  }
-  if($("profSumName"))$("profSumName").textContent=name;
-  if($("profSumPhone"))$("profSumPhone").textContent="📞 +91 "+phone;
-  if($("profSumEmail"))$("profSumEmail").textContent=email?("✉️ "+email):"";
-  if($("profSumAddress"))$("profSumAddress").textContent=address;
-  $("customerWelcomeText").textContent="Welcome "+name;
-  toggleCustomerForm(false);
-  renderProfileVehicles();
-  message("profileMessage","Customer details save ho gayi hain!",true);
-  if(!customerVehiclesList.length){
-   startAddNewVehicle();
-  }else{
-   openCustomerPage("customerHomePage");
-  }
- }catch(err){
-  message("profileMessage","Save karne me error: "+err.message);
- }
-});
-
-// SAVE VEHICLE FORM (ONLY VEHICLE FIELDS)
-$("vehicleForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(!currentCustomerId)return message("vehicleMessage","Pehle Customer Form save karein.");
- const name=$("profName").value.trim()||"Customer";
- const phone=$("profPhone").value.trim()||loggedPhone;
- const registration=normalize($("vehReg").value);
- const fuelType=$("vehFuelType")?.value||"Petrol";
- const model=$("vehModel").value.trim();
- const pucStatus=fuelType==="EV"?"non_puc":($("vehPucStatus")?.value||"puc_date");
- const finalPuc=(fuelType==="EV"||pucStatus==="non_puc")?"":($("vehPucDate")?.value||"");
- const insuranceDate=$("vehInsuranceDate")?.value||"";
- if(!registration)return message("vehicleMessage","Vehicle Number enter karein.");
- try{
-  let matchedV=null;
-  if(!editingVehicleId){
-   matchedV=customerVehiclesList.find(v=>normalize(v.registration)===registration)||null;
-  }
-  const targetId=editingVehicleId||matchedV?.id||null;
-  if(targetId){
-   await updateDoc(doc(db,"vehicles",targetId),{
-    customerId:currentCustomerId,customerName:name,customerPhone:phone,
-    registration,model,fuelType,pucStatus,pucExpiryDate:finalPuc,insuranceDate,updatedAt:serverTimestamp()
-   });
-   const idx=customerVehiclesList.findIndex(x=>x.id===targetId);
-   if(idx>=0)customerVehiclesList[idx]={...customerVehiclesList[idx],registration,model,fuelType,pucStatus,pucExpiryDate:finalPuc,insuranceDate};
-   currentVehicleId=targetId;
-  }else{
-   const vData={customerId:currentCustomerId,customerName:name,customerPhone:phone,registration,model,fuelType,pucStatus,pucExpiryDate:finalPuc,insuranceDate,status:"registered",createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
-   const vRef=await addDoc(collection(db,"vehicles"),vData);
-   currentVehicleId=vRef.id;
-   customerVehiclesList.push({id:vRef.id,...vData});
-  }
-  editingVehicleId=null;
-  $("trackingRegistration").value=formatVehicleNumber(registration);
-  renderProfileVehicles();
-  refreshHomeVehicleCard();
-  updateHomeTrackButtonState();
-  toggleVehicleForm(false);
-  if(fuelType!=="EV"&&pucStatus!=="non_puc"&&finalPuc)await checkAutoPucReminder(finalPuc,name,registration);
-  else if($("pucReminderBanner"))$("pucReminderBanner").classList.add("hidden");
-  checkAutoInsuranceReminder(insuranceDate,registration);
-  message("vehicleMessage","Vehicle save ho gaya hai!",true);
- }catch(err){
-  message("vehicleMessage","Vehicle save error: "+err.message);
  }
 });
 
@@ -1683,7 +1580,7 @@ async function loadPublicGarageData(){
   if(garageSettings.pan)rows.push(`<div><b>PAN Card:</b> ${safe(garageSettings.pan)}</div>`);
   if(garageSettings.shopLicence)rows.push(`<div><b>Shop Licence:</b> ${safe(garageSettings.shopLicence)}</div>`);
   if(garageSettings.associationNumber)rows.push(`<div><b>Association No:</b> ${safe(garageSettings.associationNumber)}</div>`);
-  $("customerGarageInfo").innerHTML=rows.length?rows.join(""):"<p>Garage details not available.</p>";
+  if($("customerGarageInfo"))$("customerGarageInfo").innerHTML=rows.length?rows.join(""):"<p>Garage details not available.</p>";
 
   const todayStr=new Date().toISOString().slice(0,10);
   const upcoming=hSnap.docs.map(d=>d.data()).filter(h=>h.date&&h.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date));
@@ -2023,137 +1920,7 @@ window.closeCustomerBillDetail=function(){
  $("customerBillsList").classList.remove("hidden");
 };
 
-(function initSuperbikeDashIntro(){
-  const splash = document.getElementById("kaBikeDashSplash");
-  if (!splash) return;
-  let animFrame = null;
-  let fadeTimer = null;
 
-  function playBikeSound() {
-    const a = document.getElementById("kaBikeAudio");
-    const hint = document.getElementById("sbSoundHint");
-    if (!a) return;
-    a.currentTime = 0;
-    try { a.volume = 1.0; } catch (e) {}
-    const p = a.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
-        if (hint) hint.style.display = "none";
-      }).catch(() => {
-        if (hint) hint.style.display = "inline-block";
-      });
-    }
-  }
-  window.playBikeSound = playBikeSound;
-
-  playBikeSound();
-
-  const arc = document.getElementById("sbRpmArc");
-  const speedEl = document.getElementById("sbSpeedVal");
-  const rpmEl = document.getElementById("sbRpmNum");
-  const gearEl = document.getElementById("sbGearVal");
-  const leds = document.querySelectorAll("#sbShiftBar .sb-led");
-  const ttBeam = document.getElementById("ttBeam");
-  const ttAbs = document.getElementById("ttAbs");
-  const ttNeu = document.getElementById("ttNeu");
-  const ttEng = document.getElementById("ttEng");
-  const ttOil = document.getElementById("ttOil");
-
-  if (ttBeam) ttBeam.className = "sb-tt lit-blue";
-  if (ttAbs) ttAbs.className = "sb-tt lit-amber";
-  if (ttNeu) ttNeu.className = "sb-tt lit-green";
-  if (ttEng) ttEng.className = "sb-tt lit-amber";
-  if (ttOil) ttOil.className = "sb-tt lit-red";
-
-  const start = performance.now();
-
-  function tick(now) {
-    const bikeAudio = document.getElementById("kaBikeAudio");
-    const sec = (bikeAudio && !bikeAudio.paused && bikeAudio.currentTime > 0)
-      ? bikeAudio.currentTime
-      : (now - start) / 1000;
-
-    let pct = 0;
-    let speed = 0;
-    let gear = "N";
-
-    if (sec < 1.25) {
-      const t = sec / 1.25;
-      pct = 8 * t;
-      speed = 0;
-      gear = "N";
-    } else if (sec < 2.95) {
-      const t = (sec - 1.25) / 1.70;
-      const curve = Math.pow(t, 1.85);
-      pct = 8 + 92 * curve;
-      speed = Math.round(299 * curve);
-      gear = curve > 0.78 ? "6" : curve > 0.56 ? "4" : curve > 0.34 ? "3" : curve > 0.14 ? "2" : "1";
-    } else if (sec < 3.12) {
-      pct = 100;
-      speed = 299;
-      gear = "6";
-    } else if (sec < 4.55) {
-      const t = (sec - 3.12) / 1.43;
-      const drop = Math.pow(1 - t, 1.9);
-      pct = 11 + 89 * drop;
-      speed = Math.round(299 * drop);
-      gear = drop > 0.65 ? "4" : drop > 0.30 ? "2" : "N";
-    } else {
-      pct = 11 + Math.sin((sec - 4.55) * 18) * 0.7;
-      speed = 0;
-      gear = "N";
-    }
-
-    if (arc) arc.style.strokeDashoffset = (100 - pct).toFixed(1);
-    const rpm = Math.round((pct / 100) * 14000);
-    if (rpmEl) rpmEl.textContent = rpm.toLocaleString();
-    if (speedEl) speedEl.textContent = String(speed).padStart(3, "0");
-    if (gearEl) gearEl.textContent = gear;
-
-    const litCount = Math.round((pct / 100) * leds.length);
-    leds.forEach((led, idx) => {
-      led.className = "sb-led";
-      if (idx < litCount) {
-        if (idx < 4) led.classList.add("on-green");
-        else if (idx < 7) led.classList.add("on-amber");
-        else led.classList.add("on-red");
-      }
-    });
-
-    if (sec > 2.4) {
-      if (ttBeam) ttBeam.className = "sb-tt";
-      if (ttAbs) ttAbs.className = "sb-tt";
-      if (ttEng) ttEng.className = "sb-tt";
-      if (ttOil) ttOil.className = "sb-tt";
-    }
-
-    if (bikeAudio && !bikeAudio.paused) {
-      let vol = 1.0;
-      if (sec > 4.2) {
-        vol = Math.max(0, 1 - (sec - 4.2) / 0.75);
-      }
-      try { bikeAudio.volume = Math.max(0, Math.min(1, vol)); } catch (e) {}
-    }
-
-    if (sec < 4.85) {
-      animFrame = requestAnimationFrame(tick);
-    }
-  }
-
-  animFrame = requestAnimationFrame(tick);
-
-  fadeTimer = setTimeout(() => {
-    const el = document.getElementById("kaBikeDashSplash");
-    if (el) {
-      el.classList.add("fade-out");
-      setTimeout(() => {
-        el.remove();
-        const a = document.getElementById("kaBikeAudio");
-        if (a) { a.pause(); a.remove(); }
-      }, 460);
-    }
-  }, 4950);
-})();
 
 
 let activeRenewType="puc";
@@ -2317,7 +2084,7 @@ window.submitCustomerUtrPayment=async function(){
    await updateDoc(doc(db,"bills",activePayBillId),{pendingPayments:nextPending,updatedAt:serverTimestamp()});
    if(b){
     b.pendingPayments=nextPending;
-    if(!$("billsPage").classList.contains("hidden")&&!$("customerBillDetailView").classList.contains("hidden")){
+    if($("customerBillsPage")&&!$("customerBillsPage").classList.contains("hidden")&&$("customerBillDetailView")&&!$("customerBillDetailView").classList.contains("hidden")){
      openCustomerBillDetail(b.id);
     }
    }
