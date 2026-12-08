@@ -667,7 +667,8 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
     <label>Address / Note (Optional)</label>
     <input id="reqNewAddress" placeholder="Area / Address ya note likhein">
    </div>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+   <div id="inGarageReqLockNotice" class="item hidden" style="border-color:#ea580c;background:#fff1e6;color:#9a3412;margin-bottom:10px;font-size:12.5px"></div>
+   <div id="yourReqBtnGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
     <button type="button" class="green" style="margin:0;padding:11px 8px;font-size:12.5px" onclick="sendInstantRequest('service','Service Request')">1. Service Request</button>
     <button type="button" style="background:#2563eb;color:#fff;margin:0;padding:11px 8px;font-size:12.5px" onclick="sendInstantRequest('visit','Visit Request')">2. Visit Request</button>
     <button type="button" style="background:#ea580c;color:#fff;margin:0;padding:11px 8px;font-size:12.5px" onclick="sendInstantRequest('home_service','Home Service')">3. Home Service</button>
@@ -882,7 +883,7 @@ window.openCustomerPage=function(id){
  });
  if(id==="customerHomePage")loadCustomerRequestCounts();
  if(id==="garageRequestsPage")loadGarageRequestsPage();
- if(id==="yourRequestsPage")loadYourRequestsPage();
+ if(id==="yourRequestsPage"){syncInGarageRequestLock();loadYourRequestsPage();}
  if(id==="trackingPage")checkLiveRepairStatus();
  if(id==="customerBillsPage")loadCustomerBills();
 };
@@ -957,6 +958,22 @@ window.toggleCustomerForm=function(){
 };
 window.toggleVehicleForm=function(){
  if($("vehicleForm"))$("vehicleForm").classList.add("hidden");
+};
+window.selectActiveVehicle=function(vId){
+ const v=customerVehiclesList.find(x=>x.id===vId);
+ if(!v)return;
+ currentVehicleId=v.id;
+ const fmt=formatVehicleNumber(v.registration||"");
+ if($("trackingRegistration"))$("trackingRegistration").value=fmt;
+ refreshHomeVehicleCard();
+ updateHomeTrackButtonState();
+ renderProfileVehicles();
+ if(v.fuelType!=="EV"&&v.pucStatus!=="non_puc"&&v.pucExpiryDate){
+  checkAutoPucReminder(v.pucExpiryDate,$("profName")?.value||"",v.registration||"");
+ }else if($("pucReminderBanner")){
+  $("pucReminderBanner").classList.add("hidden");
+ }
+ checkAutoInsuranceReminder(v.insuranceDate||"",v.registration||"");
 };
 function renderProfileVehicles(){
  const listEl=$("profileVehiclesList"),vSec=$("profileVehiclesSection");
@@ -1239,6 +1256,31 @@ function startCustomerRequestsListener(){
 }
 
 let customerLiveUnsub=null,customerLiveEntries=[];
+function isVehicleInGarage(reg){
+ const r=normalize(reg||getActiveVehicleObj()?.registration||"");
+ if(!r)return false;
+ return customerLiveEntries.some(e=>e.status==="in_garage"&&normalize(e.registration)===r);
+}
+function syncInGarageRequestLock(){
+ const activeReg=normalize(getActiveVehicleObj()?.registration||"");
+ const inGarage=isVehicleInGarage(activeReg);
+ const notice=$("inGarageReqLockNotice");
+ const grid=$("yourReqBtnGrid");
+ if(notice){
+  if(inGarage){
+   notice.innerHTML=`🔧 <b>${safe(formatVehicleNumber(activeReg))}</b> abhi garage me hai, isliye nayi vehicle request nahi bheji ja sakti. Aap sirf <b>Payment</b> kar sakte hain.`;
+   notice.classList.remove("hidden");
+  }else{
+   notice.classList.add("hidden");
+  }
+ }
+ if(grid){
+  grid.querySelectorAll("button").forEach(b=>{
+   b.disabled=inGarage;
+   b.style.opacity=inGarage?"0.45":"1";
+  });
+ }
+}
 function updateHomeTrackButtonState(){
  const btn=$("homeTrackBtn");
  if(!btn)return;
@@ -1247,6 +1289,7 @@ function updateHomeTrackButtonState(){
  btn.disabled=!inGarage;
  btn.textContent=inGarage?"📍 Track Status →":"📍 Track Status (Not in Garage)";
  btn.style.opacity=inGarage?"1":"0.45";
+ syncInGarageRequestLock();
 }
 function startCustomerLiveListener(){
  if(customerLiveUnsub){customerLiveUnsub();customerLiveUnsub=null;}
@@ -1442,6 +1485,10 @@ window.sendInstantRequest=async function(reqType,title){
  const phone=($("profPhone")?.value||"").trim()||loggedPhone;
  const av=getActiveVehicleObj();
  const registration=normalize(av?.registration||$("reqNewReg")?.value||"");
+ if(isVehicleInGarage(registration)){
+  alert(`Aapki gaadi (${formatVehicleNumber(registration)}) abhi garage me hai! Isliye nayi service/visit/breakdown request nahi bheji ja sakti. Aap sirf Payment kar sakte hain.`);
+  return;
+ }
  const model=(av?.model||$("reqNewModel")?.value||"").trim();
  const address=($("profAddress")?.value||$("reqNewAddress")?.value||"").trim();
  const liveLoc=($("profLiveLocation")?.value||"").trim();
@@ -1480,6 +1527,11 @@ window.sendInstantRequest=async function(reqType,title){
 
 // 6. BREAKDOWN / TOWING REQUEST (LIVE LOCATION / LINK)
 window.openBreakdownPage=function(){
+ const activeReg=normalize(getActiveVehicleObj()?.registration||"");
+ if(isVehicleInGarage(activeReg)){
+  alert(`Aapki gaadi (${formatVehicleNumber(activeReg)}) abhi garage me hai! Isliye Breakdown request nahi bheji ja sakti. Aap sirf Payment kar sakte hain.`);
+  return;
+ }
  $("breakdownMessage").textContent="";
  $("breakdownLocation").value=$("profLiveLocation").value||"";
  $("breakdownNote").value="";
@@ -1494,6 +1546,9 @@ window.submitBreakdownRequest=async function(withWhatsApp){
  const phone=($("profPhone")?.value||"").trim()||loggedPhone;
  const av=getActiveVehicleObj();
  const registration=normalize(av?.registration||$("bdNewReg")?.value||"");
+ if(isVehicleInGarage(registration)){
+  return message("breakdownMessage",`Aapki gaadi (${formatVehicleNumber(registration)}) abhi garage me hai, isliye nayi request nahi bheji ja sakti.`);
+ }
  const model=(av?.model||"").trim();
  if(!name||!registration){
   syncNewCustomerReqFieldsVisibility();
