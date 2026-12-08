@@ -89,7 +89,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 <body>
 <div class="app-frame">
 
-<header>
+<header onclick="location.reload()" style="cursor:pointer" title="Tap header to refresh">
  <img id="headerGarageLogo" class="header-bg hidden" alt="Garage Header">
  <div class="header-content">
   <h1><button type="button" id="refreshAppBtn" onclick="location.reload()" style="background:rgba(17,17,17,0.75);color:var(--yellow);border:2px solid #ea580c;border-radius:999px;padding:7px 22px;font-size:21px;font-weight:900;box-shadow:0 0 0 3px rgba(234,88,12,0.28);margin:4px 0">KULDEVI AUTO</button></h1>
@@ -124,6 +124,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   <!-- CUSTOMER HOME (SECTION-WISE ATHER STYLE) -->
   <section id="customerHomePage" class="page hidden">
    <div id="pucReminderBanner" class="item hidden" style="border-color:#dc2626;background:#fef2f2;color:#991b1b;padding:11px 12px;font-size:13px" aria-live="polite"></div>
+   <div id="insuranceReminderBanner" class="item hidden" style="border-color:#d97706;background:#fffbeb;color:#92400e;padding:11px 12px;font-size:13px" aria-live="polite"></div>
    <div id="serviceReminder30Banner" class="item hidden" style="border-color:#ea580c;background:#fff1e6;color:#9a3412;padding:11px 12px;font-size:13px" aria-live="polite"></div>
    <div id="homeRequestStatusMsg" class="item hidden" style="border-color:#16a34a;background:#f0fdf4;padding:11px 12px;font-size:13px" aria-live="polite"></div>
 
@@ -568,6 +569,7 @@ window.selectActiveVehicle=function(vId){
  }else if($("pucReminderBanner")){
   $("pucReminderBanner").classList.add("hidden");
  }
+ checkAutoInsuranceReminder(v.insuranceDate||"",v.registration||"");
 };
 window.editVehicleFromList=function(vId){
  const v=customerVehiclesList.find(x=>x.id===vId);
@@ -774,6 +776,7 @@ $("vehicleForm").addEventListener("submit",async e=>{
   toggleVehicleForm(false);
   if(fuelType!=="EV"&&pucStatus!=="non_puc"&&finalPuc)await checkAutoPucReminder(finalPuc,name,registration);
   else if($("pucReminderBanner"))$("pucReminderBanner").classList.add("hidden");
+  checkAutoInsuranceReminder(insuranceDate,registration);
   message("vehicleMessage","Vehicle save ho gaya hai!",true);
  }catch(err){
   message("vehicleMessage","Vehicle save error: "+err.message);
@@ -1315,16 +1318,44 @@ function startCustomerBillsListener(){
  },e=>console.error("Bills listener:",e));
 }
 
+window.dismissExpiryAlert=function(bannerId,storageKey){
+ if(storageKey)localStorage.setItem(storageKey,"1");
+ const el=$(bannerId);
+ if(el){el.classList.add("hidden");el.innerHTML="";}
+};
+function checkAutoInsuranceReminder(insDateStr,reg=""){
+ const banner=$("insuranceReminderBanner");
+ if(!banner)return;
+ if(!insDateStr){banner.classList.add("hidden");return;}
+ const dismissKey=`kuldeviDismissedIns_${loggedPhone}_${normalize(reg)}_${insDateStr}`;
+ if(localStorage.getItem(dismissKey)){banner.classList.add("hidden");return;}
+ const expMs=new Date(insDateStr+"T23:59:59").getTime();
+ if(!Number.isFinite(expMs))return;
+ const diffDays=Math.ceil((expMs-Date.now())/(24*60*60*1000));
+ if(diffDays<=7){
+  const regText=formatVehicleNumber(reg)||reg||"Vehicle";
+  banner.innerHTML=`<strong>⚠️ Insurance Expiry Alert (${safe(insDateStr)})!</strong><br>Aapki gaadi (${safe(regText)}) ka Insurance ${diffDays<=0?"expire ho chuka hai":safe(insDateStr)+" ko expire hone wala hai"}. Kripya jaldi apna Insurance renew karwayein!<div style="margin-top:8px"><button type="button" class="dark" style="padding:6px 16px;font-size:12px" onclick="dismissExpiryAlert('insuranceReminderBanner','${safe(dismissKey)}')">OK</button></div>`;
+  banner.classList.remove("hidden");
+ }else{
+  banner.classList.add("hidden");
+ }
+}
 async function checkAutoPucReminder(pucDateStr,custName="",reg=""){
  const banner=$("pucReminderBanner");
  if(!pucDateStr){if(banner)banner.classList.add("hidden");return;}
+ const dismissKey=`kuldeviDismissedPuc_${loggedPhone}_${normalize(reg)}_${pucDateStr}`;
  const expMs=new Date(pucDateStr+"T23:59:59").getTime();
  if(!Number.isFinite(expMs))return;
  const diffDays=Math.ceil((expMs-Date.now())/(24*60*60*1000));
  if(diffDays<=7){
   if(banner){
-   banner.innerHTML=`<strong>⚠️ PUC Expiry Alert (${safe(pucDateStr)})!</strong><br>Aapki gaadi (${safe(formatVehicleNumber(reg)||reg||"Vehicle")}) ka PUC ${diffDays<=0?"expire ho chuka hai":diffDays+" din me expire hone wala hai"}. Kripya jaldi garage aakar PUC renew karwayein!`;
-   banner.classList.remove("hidden");
+   if(localStorage.getItem(dismissKey)){
+    banner.classList.add("hidden");
+   }else{
+    const regText=formatVehicleNumber(reg)||reg||"Vehicle";
+    banner.innerHTML=`<strong>⚠️ PUC Expiry Alert (${safe(pucDateStr)})!</strong><br>Aapki gaadi (${safe(regText)}) ka PUC ${diffDays<=0?"expire ho chuka hai":safe(pucDateStr)+" ko expire hone wala hai"}. Kripya jaldi apna PUC renew karwayein!<div style="margin-top:8px"><button type="button" class="dark" style="padding:6px 16px;font-size:12px" onclick="dismissExpiryAlert('pucReminderBanner','${safe(dismissKey)}')">OK</button></div>`;
+    banner.classList.remove("hidden");
+   }
   }
   const key=`kuldeviAutoPuc_${loggedPhone}_${pucDateStr}`;
   if(loggedPhone&&!localStorage.getItem(key)){
