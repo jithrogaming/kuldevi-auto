@@ -3934,7 +3934,6 @@ function renderStock(){
      <td class="number">${money(x.rate)}</td><td class="number">${safe(x.quantity)}</td>
      <td class="number">${money(num(x.quantity)*num(x.rate))}</td>
     </tr>`).join("")}</tbody>
-    <tfoot><tr><td colspan="4">Total</td><td class="number">${totalQuantity}</td><td class="number">${money(totalValue)}</td></tr></tfoot>
    </table>
   </div>
   <p class="muted" style="font-size:11px;margin-top:4px">💡 Kisi bhi part par Long Press karke Edit ya Delete karein.</p>`:"<p>No stock.</p>";
@@ -4676,12 +4675,26 @@ window.downloadShivBillPDF=async function(){
  if(typeof html2pdf==="undefined")return alert("PDF library load ho rahi hai, thodi der baad try karein.");
  const reg=(formatVehicleNumber($("shivBillVehicleSelect").value||"")||"Bill").replace(/[^A-Za-z0-9_-]/g,"_");
  const dt=$("shivBillDateInput").value||new Date().toISOString().slice(0,10);
+ const fname=`Kuldevi_Auto_${reg}_${dt}.pdf`;
  const wrap=document.createElement("div");
  wrap.style.cssText="background:#ffffff!important;color:#111827!important;padding:10px;";
  wrap.innerHTML=`<style>#pdfBillRoot,#pdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#pdfBillRoot table{background:#ffffff!important;width:100%!important}#pdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style><div id="pdfBillRoot">${buildShivBillPrintHTML()}</div>`;
  document.body.appendChild(wrap);
  try{
-  await html2pdf().set({margin:6,filename:`Kuldevi_Auto_${reg}_${dt}.pdf`,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(wrap).save();
+  const worker=html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(wrap);
+  const blob=await worker.outputPdf("blob");
+  const file=new File([blob],fname,{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:fname});
+  }else{
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement("a");
+   a.href=url;a.download=fname;
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }
+ }catch(e){
+  if(e?.name!=="AbortError")alert("PDF save karne ke liye phone Settings → Apps → Kuldevi Auto → Permissions → Files & Media Allow karein, ya Print button se Save as PDF karein.");
  }finally{wrap.remove();}
 };
 window.shareShivBillWA=function(){
@@ -4691,7 +4704,7 @@ window.shareShivBillWA=function(){
  const reg=formatVehicleNumber($("shivBillVehicleSelect").value||"");
  const msg=`*KULDEVI AUTO - Bill*%0ABill No: ${activeShivBillState.billNumber||""}%0ACustomer: ${c.name}%0AVehicle: ${reg}%0ATotal: ${money(total)}%0APaid: ${money(paid)}%0A*Balance: ${money(balance)}*`;
  const ph=String(c.phone||"").replace(/\D/g,"").slice(-10);
- window.open(ph?`https://api.whatsapp.com/send?phone=91${ph}&text=${msg}`:`https://api.whatsapp.com/send?text=${msg}`,"_blank");
+ window.location.href=ph?`whatsapp://send?phone=91${ph}&text=${msg}`:`whatsapp://send?text=${msg}`;
 };
 
 
