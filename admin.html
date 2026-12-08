@@ -434,6 +434,8 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
       </select>
       <label>Vehicle Model</label>
       <input class="new-vehicle-model" required placeholder="e.g. Activa, Splendor, Ather">
+      <label>Model Year</label>
+      <input class="new-vehicle-year" type="number" min="1980" max="2035" placeholder="e.g. 2023">
       <div class="admin-puc-wrap">
        <label>PUC (PUC Date / Non PUC)</label>
        <select class="new-vehicle-puc-status" onchange="toggleAdminVehPuc(this)">
@@ -629,8 +631,10 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   <button class="dark" onclick="goHome()">← HOME</button>
   <h2 class="page-title">Stock List</h2>
   <form id="stockForm">
-   <label>Part / Item Name</label>
-   <input id="stockName" required>
+   <label>Items Name</label>
+   <input id="stockName" required placeholder="e.g. Clutch Plate, Engine Oil">
+   <label>Model - Sub Model (e.g. Bajaj-Discover, Activa-125)</label>
+   <input id="stockModel" placeholder="e.g. Bajaj-Discover / Activa-125">
    <label>Quantity</label>
    <input id="stockQty" type="number" min="0" step="0.01" required>
    <label>Rate</label>
@@ -958,7 +962,7 @@ window.addNewCustomerVehicle=function(){
  const wrap=$("newCustomerVehicles");
  const div=document.createElement("div");
  div.className="new-vehicle-row item";
- div.innerHTML=`<label>1. Vehicle Number</label><input class="new-vehicle-registration" required placeholder="GJ03MS3266" maxlength="13"><label>2. Vehicle Type (Petrol / EV)</label><select class="new-vehicle-fuel" onchange="toggleAdminVehPuc(this)"><option value="Petrol">⛽ Petrol Vehicle</option><option value="EV">⚡ EV (Electric Vehicle)</option></select><label>Vehicle Model</label><input class="new-vehicle-model" required placeholder="e.g. Activa, Splendor, Ather"><div class="admin-puc-wrap"><label>PUC (PUC Date / Non PUC)</label><select class="new-vehicle-puc-status" onchange="toggleAdminVehPuc(this)"><option value="puc_date">PUC Date</option><option value="non_puc">Non PUC</option></select><div class="admin-puc-date-wrap"><label>PUC Expiry Date</label><input class="new-vehicle-puc-date" type="date"></div></div><label>Vehicle Insurance Date</label><input class="new-vehicle-insurance" type="date"><button type="button" class="red remove-new-vehicle" onclick="removeNewCustomerVehicle(this)">REMOVE VEHICLE</button>`;
+ div.innerHTML=`<label>1. Vehicle Number</label><input class="new-vehicle-registration" required placeholder="GJ03MS3266" maxlength="13"><label>2. Vehicle Type (Petrol / EV)</label><select class="new-vehicle-fuel" onchange="toggleAdminVehPuc(this)"><option value="Petrol">⛽ Petrol Vehicle</option><option value="EV">⚡ EV (Electric Vehicle)</option></select><label>Vehicle Model</label><input class="new-vehicle-model" required placeholder="e.g. Activa, Splendor, Ather"><label>Model Year</label><input class="new-vehicle-year" type="number" min="1980" max="2035" placeholder="e.g. 2023"><div class="admin-puc-wrap"><label>PUC (PUC Date / Non PUC)</label><select class="new-vehicle-puc-status" onchange="toggleAdminVehPuc(this)"><option value="puc_date">PUC Date</option><option value="non_puc">Non PUC</option></select><div class="admin-puc-date-wrap"><label>PUC Expiry Date</label><input class="new-vehicle-puc-date" type="date"></div></div><label>Vehicle Insurance Date</label><input class="new-vehicle-insurance" type="date"><button type="button" class="red remove-new-vehicle" onclick="removeNewCustomerVehicle(this)">REMOVE VEHICLE</button>`;
  div.querySelector(".new-vehicle-registration").addEventListener("input",e=>{e.target.value=formatVehicleNumber(e.target.value)});
  wrap.appendChild(div);
 }
@@ -1305,6 +1309,7 @@ $("newCustomerForm").addEventListener("submit",async e=>{
   return {
    registration:normalize(row.querySelector(".new-vehicle-registration").value),
    model:row.querySelector(".new-vehicle-model").value.trim(),
+   modelYear:row.querySelector(".new-vehicle-year")?.value.trim()||"",
    fuelType,pucStatus,pucExpiryDate,insuranceDate
   };
  });
@@ -1335,13 +1340,13 @@ $("newCustomerForm").addEventListener("submit",async e=>{
      if(existingVehicle){
       batch.update(doc(db,"vehicles",existingVehicle.id),{
        customerId:existingCustomerId,customerName:name,customerPhone:phone,
-       registration:vehicle.registration,model:vehicle.model,fuelType:vehicle.fuelType,pucStatus:vehicle.pucStatus,pucExpiryDate:vehicle.pucExpiryDate,insuranceDate:vehicle.insuranceDate,updatedAt:serverTimestamp()
+       registration:vehicle.registration,model:vehicle.model,modelYear:vehicle.modelYear||"",fuelType:vehicle.fuelType,pucStatus:vehicle.pucStatus,pucExpiryDate:vehicle.pucExpiryDate,insuranceDate:vehicle.insuranceDate,updatedAt:serverTimestamp()
       });
      }else{
       const vehicleRef=doc(collection(db,"vehicles"));
       batch.set(vehicleRef,{
        customerId:existingCustomerId,customerName:name,customerPhone:phone,
-       registration:vehicle.registration,model:vehicle.model,fuelType:vehicle.fuelType,pucStatus:vehicle.pucStatus,pucExpiryDate:vehicle.pucExpiryDate,insuranceDate:vehicle.insuranceDate,status:"registered",
+       registration:vehicle.registration,model:vehicle.model,modelYear:vehicle.modelYear||"",fuelType:vehicle.fuelType,pucStatus:vehicle.pucStatus,pucExpiryDate:vehicle.pucExpiryDate,insuranceDate:vehicle.insuranceDate,status:"registered",
        createdAt:serverTimestamp(),updatedAt:serverTimestamp()
       });
      }
@@ -1353,7 +1358,7 @@ $("newCustomerForm").addEventListener("submit",async e=>{
      const vehicleRef=doc(collection(db,"vehicles"));
      batch.set(vehicleRef,{
       customerId:customerRef.id,customerName:name,customerPhone:phone,
-      registration:vehicle.registration,model:vehicle.model,fuelType:vehicle.fuelType,pucStatus:vehicle.pucStatus,pucExpiryDate:vehicle.pucExpiryDate,insuranceDate:vehicle.insuranceDate,status:"registered",
+      registration:vehicle.registration,model:vehicle.model,modelYear:vehicle.modelYear||"",fuelType:vehicle.fuelType,pucStatus:vehicle.pucStatus,pucExpiryDate:vehicle.pucExpiryDate,insuranceDate:vehicle.insuranceDate,status:"registered",
       createdAt:serverTimestamp(),updatedAt:serverTimestamp()
      });
     });
@@ -1434,59 +1439,84 @@ window.openCustomer=function(id){
  currentCustomerId=id;
  const vs=vehicles.filter(v=>v.customerId===id);
  $("customerDetailsContent").innerHTML=`
- <h2>${safe(c.name)}</h2>
- Mobile: ${safe(c.phone)}<br>
- Address: ${safe(c.address||"Not provided")}
- <h3>1. Customer Form</h3>
- <label>1. Customer Name</label><input id="editName" value="${safe(c.name)}">
- <label>2. Mobile Number</label><input id="editPhone" value="${safe(c.phone)}">
- <label>3. Address</label><input id="editAddress" value="${safe(c.address||"")}" placeholder="Customer address">
- <label>4. Mail ID (Email)</label><input id="editEmail" type="email" value="${safe(c.email||"")}" placeholder="example@gmail.com">
- <label>5. Location Link</label><input id="editLocation" value="${safe(c.liveLocation||"")}" placeholder="Google Maps / Live location link">
- <h3>2. Vehicle Form</h3>
- <div id="editVehiclesBody">${vs.map((v,i)=>{
-  const isEv=(v.fuelType||"Petrol")==="EV";
-  const pucSt=v.pucStatus||(v.pucExpiryDate?"puc_date":"non_puc");
-  return `<div class="item edit-veh-card" data-vehicle-id="${safe(v.id)}">
-   <b>Vehicle #${i+1}</b>
-   <label>1. Vehicle Number</label><input class="edit-vehicle-registration" data-vehicle-id="${safe(v.id)}" value="${safe(formatVehicleNumber(v.registration)||v.registration)}" maxlength="13">
-   <label>2. Vehicle Type (Petrol / EV)</label>
-   <select class="edit-vehicle-fuel" data-vehicle-id="${safe(v.id)}" onchange="toggleAdminVehPuc(this)">
-    <option value="Petrol" ${!isEv?"selected":""}>⛽ Petrol Vehicle</option>
-    <option value="EV" ${isEv?"selected":""}>⚡ EV (Electric Vehicle)</option>
-   </select>
-   <label>Vehicle Model</label><input class="edit-vehicle-model" data-vehicle-id="${safe(v.id)}" value="${safe(v.model||"")}">
-   <div class="admin-puc-wrap ${isEv?"hidden":""}">
-    <label>PUC (PUC Date / Non PUC)</label>
-    <select class="edit-vehicle-puc-status" data-vehicle-id="${safe(v.id)}" onchange="toggleAdminVehPuc(this)">
-     <option value="puc_date" ${pucSt==="puc_date"?"selected":""}>PUC Date</option>
-     <option value="non_puc" ${pucSt==="non_puc"?"selected":""}>Non PUC</option>
-    </select>
-    <div class="admin-puc-date-wrap ${pucSt==="non_puc"?"hidden":""}">
-     <label>PUC Expiry Date</label><input class="edit-vehicle-puc-date" type="date" data-vehicle-id="${safe(v.id)}" value="${safe(v.pucExpiryDate||"")}">
-    </div>
-   </div>
-   <label>Vehicle Insurance Date</label><input class="edit-vehicle-insurance" type="date" data-vehicle-id="${safe(v.id)}" value="${safe(v.insuranceDate||"")}">
-  </div>`;
- }).join("")}</div>
- <button type="button" class="dark" onclick="addCustomerDetailVehicle()">＋ ADD VEHICLE</button>
- <button class="green" onclick="saveCustomerEdit()">SAVE ALL DETAILS</button>
- <hr>
- <div class="row" style="margin-bottom:8px">
-  <h3 style="margin:0">🧾 Bill Book</h3>
-  <button type="button" class="green" style="margin:0" onclick="openShivBillEditor({customerId:'${safe(id)}'})">＋ NEW BILL</button>
+ <div class="item" style="margin-bottom:10px">
+  <h2 style="margin:0 0 4px">${safe(c.name)}</h2>
+  <div class="muted">📞 ${safe(c.phone||"—")} ${c.email?" · ✉️ "+safe(c.email):""}</div>
+  <div class="muted">${safe(c.address||"Address not added")} · 🚗 ${vs.length} Vehicle(s)</div>
  </div>
- <div id="custDetailBillsWrap"></div>`;
+
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+  <button type="button" class="dark" style="margin:0" onclick="toggleCustDetailSection('custProfileFormWrap')">👤 1. View / Edit Profile</button>
+  <button type="button" class="dark" style="margin:0" onclick="toggleCustDetailSection('custVehicleFormWrap')">🏍️ 2. Add / Edit Vehicle</button>
+  <button type="button" style="background:#1976b5;color:#fff;margin:0" onclick="toggleCustDetailSection('custBillBookWrap')">🧾 3. View Bill / Bill Book</button>
+  <button type="button" class="green" style="margin:0" onclick="openShivBillEditor({customerId:'${safe(id)}'})">＋ 4. New Bill</button>
+ </div>
+
+ <div id="custProfileFormWrap" class="item hidden">
+  <div class="row" style="margin-bottom:6px"><h3 style="margin:0;color:#ea580c">1. Profile Form</h3><button type="button" class="dark" style="padding:4px 10px" onclick="toggleCustDetailSection('custProfileFormWrap',false)">×</button></div>
+  <label>1. Customer Name</label><input id="editName" value="${safe(c.name)}">
+  <label>2. Mobile Number</label><input id="editPhone" value="${safe(c.phone)}">
+  <label>3. Mail ID (Email)</label><input id="editEmail" type="email" value="${safe(c.email||"")}" placeholder="example@gmail.com">
+  <label>4. Address</label><input id="editAddress" value="${safe(c.address||"")}" placeholder="Customer address">
+  <label>5. Location Link</label><input id="editLocation" value="${safe(c.liveLocation||"")}" placeholder="Google Maps / Live location link">
+  <button type="button" class="green" style="width:100%" onclick="saveCustomerEdit()">💾 SAVE PROFILE</button>
+ </div>
+
+ <div id="custVehicleFormWrap" class="item hidden">
+  <div class="row" style="margin-bottom:6px"><h3 style="margin:0;color:#ea580c">2. Vehicle Form</h3><button type="button" class="dark" style="padding:4px 10px" onclick="toggleCustDetailSection('custVehicleFormWrap',false)">×</button></div>
+  <div id="editVehiclesBody">${vs.map((v,i)=>{
+   const isEv=(v.fuelType||"Petrol")==="EV";
+   const pucSt=v.pucStatus||(v.pucExpiryDate?"puc_date":"non_puc");
+   return `<div class="item edit-veh-card" data-vehicle-id="${safe(v.id)}">
+    <b>Vehicle #${i+1}</b>
+    <label>1. Vehicle Number</label><input class="edit-vehicle-registration" data-vehicle-id="${safe(v.id)}" value="${safe(formatVehicleNumber(v.registration)||v.registration)}" maxlength="13">
+    <label>2. Vehicle Type (Petrol / EV)</label>
+    <select class="edit-vehicle-fuel" data-vehicle-id="${safe(v.id)}" onchange="toggleAdminVehPuc(this)">
+     <option value="Petrol" ${!isEv?"selected":""}>⛽ Petrol Vehicle</option>
+     <option value="EV" ${isEv?"selected":""}>⚡ EV (Electric Vehicle)</option>
+    </select>
+    <label>Vehicle Model</label><input class="edit-vehicle-model" data-vehicle-id="${safe(v.id)}" value="${safe(v.model||"")}">
+    <label>Model Year</label><input class="edit-vehicle-year" type="number" min="1980" max="2035" data-vehicle-id="${safe(v.id)}" value="${safe(v.modelYear||"")}" placeholder="e.g. 2023">
+    <div class="admin-puc-wrap ${isEv?"hidden":""}">
+     <label>PUC (PUC Date / Non PUC)</label>
+     <select class="edit-vehicle-puc-status" data-vehicle-id="${safe(v.id)}" onchange="toggleAdminVehPuc(this)">
+      <option value="puc_date" ${pucSt==="puc_date"?"selected":""}>PUC Date</option>
+      <option value="non_puc" ${pucSt==="non_puc"?"selected":""}>Non PUC</option>
+     </select>
+     <div class="admin-puc-date-wrap ${pucSt==="non_puc"?"hidden":""}">
+      <label>PUC Expire Date</label><input class="edit-vehicle-puc-date" type="date" data-vehicle-id="${safe(v.id)}" value="${safe(v.pucExpiryDate||"")}">
+     </div>
+    </div>
+    <label>Insurance Expire Date</label><input class="edit-vehicle-insurance" type="date" data-vehicle-id="${safe(v.id)}" value="${safe(v.insuranceDate||"")}">
+   </div>`;
+  }).join("")}</div>
+  <button type="button" class="dark" onclick="addCustomerDetailVehicle()">＋ ADD VEHICLE</button>
+  <button type="button" class="green" style="width:100%;margin-top:6px" onclick="saveCustomerEdit()">💾 SAVE VEHICLES</button>
+ </div>
+
+ <div id="custBillBookWrap" class="hidden">
+  <h3 style="margin:6px 0 8px">🧾 Bill Book (Latest &amp; Old Bills)</h3>
+  <div id="custDetailBillsWrap"></div>
+ </div>`;
  renderCustomerDetailBills(id);
  document.querySelectorAll(".edit-vehicle-registration").forEach(input=>input.addEventListener("input",()=>{input.value=formatVehicleNumber(input.value)}));
  openPage("customerDetailsPage");
+};
+window.toggleCustDetailSection=function(id,force){
+ const el=$(id);
+ if(!el)return;
+ const show=typeof force==="boolean"?force:el.classList.contains("hidden");
+ ["custProfileFormWrap","custVehicleFormWrap","custBillBookWrap"].forEach(w=>{
+  if($(w)&&w!==id)$(w).classList.add("hidden");
+ });
+ el.classList.toggle("hidden",!show);
 };
 window.addCustomerDetailVehicle=function(){
  const tbody=$("editVehiclesBody");
  if(!tbody)return;
  const row=document.createElement("div");
  row.className="item new-edit-vehicle-row";
- row.innerHTML=`<b>New Vehicle</b><label>1. Vehicle Number</label><input class="new-edit-vehicle-registration" placeholder="GJ03MS3266" maxlength="13"><label>2. Vehicle Type (Petrol / EV)</label><select class="new-edit-vehicle-fuel" onchange="toggleAdminVehPuc(this)"><option value="Petrol">⛽ Petrol Vehicle</option><option value="EV">⚡ EV (Electric Vehicle)</option></select><label>Vehicle Model</label><input class="new-edit-vehicle-model" placeholder="Vehicle model"><div class="admin-puc-wrap"><label>PUC (PUC Date / Non PUC)</label><select class="new-edit-vehicle-puc-status" onchange="toggleAdminVehPuc(this)"><option value="puc_date">PUC Date</option><option value="non_puc">Non PUC</option></select><div class="admin-puc-date-wrap"><label>PUC Expiry Date</label><input class="new-edit-vehicle-puc-date" type="date"></div></div><label>Vehicle Insurance Date</label><input class="new-edit-vehicle-insurance" type="date"><button type="button" class="red" onclick="this.closest('.new-edit-vehicle-row').remove()">REMOVE</button>`;
+ row.innerHTML=`<b>New Vehicle</b><label>1. Vehicle Number</label><input class="new-edit-vehicle-registration" placeholder="GJ03MS3266" maxlength="13"><label>2. Vehicle Type (Petrol / EV)</label><select class="new-edit-vehicle-fuel" onchange="toggleAdminVehPuc(this)"><option value="Petrol">⛽ Petrol Vehicle</option><option value="EV">⚡ EV (Electric Vehicle)</option></select><label>Vehicle Model</label><input class="new-edit-vehicle-model" placeholder="Vehicle model"><label>Model Year</label><input class="new-edit-vehicle-year" type="number" min="1980" max="2035" placeholder="e.g. 2023"><div class="admin-puc-wrap"><label>PUC (PUC Date / Non PUC)</label><select class="new-edit-vehicle-puc-status" onchange="toggleAdminVehPuc(this)"><option value="puc_date">PUC Date</option><option value="non_puc">Non PUC</option></select><div class="admin-puc-date-wrap"><label>PUC Expiry Date</label><input class="new-edit-vehicle-puc-date" type="date"></div></div><label>Vehicle Insurance Date</label><input class="new-edit-vehicle-insurance" type="date"><button type="button" class="red" onclick="this.closest('.new-edit-vehicle-row').remove()">REMOVE</button>`;
  row.querySelector(".new-edit-vehicle-registration").addEventListener("input",e=>{e.target.value=formatVehicleNumber(e.target.value)});
  tbody.appendChild(row);
 };
@@ -1591,6 +1621,7 @@ window.saveCustomerEdit=async function(){
    id:vid,
    registration:normalize(input.value),
    model:document.querySelector(`.edit-vehicle-model[data-vehicle-id="${vid}"]`)?.value.trim()||"",
+   modelYear:document.querySelector(`.edit-vehicle-year[data-vehicle-id="${vid}"]`)?.value.trim()||"",
    fuelType,pucStatus,pucExpiryDate,insuranceDate
   };
  });
@@ -1602,6 +1633,7 @@ window.saveCustomerEdit=async function(){
   return {
    registration:normalize(row.querySelector(".new-edit-vehicle-registration").value),
    model:row.querySelector(".new-edit-vehicle-model").value.trim(),
+   modelYear:row.querySelector(".new-edit-vehicle-year")?.value.trim()||"",
    fuelType,pucStatus,pucExpiryDate,insuranceDate
   };
  }).filter(v=>v.registration||v.model);
@@ -1627,12 +1659,12 @@ window.saveCustomerEdit=async function(){
    batch.update(doc(db,"vehicles",v.id),{customerName:name,customerPhone:phone,updatedAt:serverTimestamp()});
   });
   vehicleUpdates.forEach(v=>batch.update(doc(db,"vehicles",v.id),{
-   registration:v.registration,model:v.model,fuelType:v.fuelType,pucStatus:v.pucStatus,pucExpiryDate:v.pucExpiryDate,insuranceDate:v.insuranceDate,customerName:name,customerPhone:phone,updatedAt:serverTimestamp()
+   registration:v.registration,model:v.model,modelYear:v.modelYear||"",fuelType:v.fuelType,pucStatus:v.pucStatus,pucExpiryDate:v.pucExpiryDate,insuranceDate:v.insuranceDate,customerName:name,customerPhone:phone,updatedAt:serverTimestamp()
   }));
   newVehicles.forEach(v=>{
    batch.set(doc(collection(db,"vehicles")),{
     customerId:c.id,customerName:name,customerPhone:phone,
-    registration:v.registration,model:v.model,fuelType:v.fuelType,pucStatus:v.pucStatus,pucExpiryDate:v.pucExpiryDate,insuranceDate:v.insuranceDate,status:"registered",
+    registration:v.registration,model:v.model,modelYear:v.modelYear||"",fuelType:v.fuelType,pucStatus:v.pucStatus,pucExpiryDate:v.pucExpiryDate,insuranceDate:v.insuranceDate,status:"registered",
     createdAt:serverTimestamp(),updatedAt:serverTimestamp()
    });
   });
@@ -1996,10 +2028,15 @@ function updateLiveBillTotals(){
 }
 function allCatalogEntries(){
  return [
-  ...stockItems.map(s=>({kind:"stock",id:s.id,name:s.name||"",rate:num(s.rate),meta:`Part · ${num(s.quantity)} qty`})),
-  ...labourItems.map(l=>({kind:"labour",id:l.id,name:l.name||"",rate:num(l.rate),meta:"Charge"})),
-  ...rateItems.map(r=>({kind:"rate",id:r.id,name:r.name||"",rate:num(r.amount),meta:"Charge"}))
+  ...stockItems.map(s=>({kind:"stock",id:s.id,name:s.name||"",model:s.model||"",rate:num(s.rate),meta:`Part${s.model?" · "+s.model:""} · ${num(s.quantity)} qty`})),
+  ...labourItems.map(l=>({kind:"labour",id:l.id,name:l.name||"",model:"",rate:num(l.rate),meta:"Charge"})),
+  ...rateItems.map(r=>({kind:"rate",id:r.id,name:r.name||"",model:"",rate:num(r.amount),meta:"Charge"}))
  ];
+}
+function formatBillSelectedName(entry){
+ const nm=String(entry?.name||"").trim();
+ if(!entry||entry.kind==="stock")return nm;
+ return /^labour\s*charge/i.test(nm)?nm:`Labour Charge - ${nm}`;
 }
 let billPickerSortDir="az";
 function sortCatalogList(arr){
@@ -2048,7 +2085,7 @@ window.closeBillItemPicker=function(){
 };
 function applyEntryToRow(row,entry){
  const desc=row.querySelector(".item-description");
- desc.value=entry.name;
+ desc.value=formatBillSelectedName(entry);
  desc.dataset.stockId=entry.kind==="stock"?entry.id:"";
  row.querySelector(".item-rate").value=entry.rate;
  if(!num(row.querySelector(".item-qty").value))row.querySelector(".item-qty").value=1;
@@ -3531,7 +3568,7 @@ $("stockForm").addEventListener("submit",async e=>{
  e.preventDefault();
  try{
   await addDoc(collection(db,"stock"),{
-   name:$("stockName").value.trim(),quantity:num($("stockQty").value),
+   name:$("stockName").value.trim(),model:($("stockModel")?.value||"").trim(),quantity:num($("stockQty").value),
    rate:num($("stockRate").value),updatedAt:serverTimestamp()
   });
   $("stockForm").reset();loadStock();
@@ -3555,13 +3592,14 @@ function renderStock(){
   </div>
   <div class="stock-table-wrap notebook-wrap">
    <table class="stock-table notebook-table">
-    <thead><tr><th>No.</th><th>Part / Item Name</th><th>Qty</th><th>Rate (₹)</th><th>Value (₹)</th></tr></thead>
+    <thead><tr><th>Kram</th><th>Items Name</th><th>Model - Sub Model</th><th>Rate</th><th>Qty</th><th>Total</th></tr></thead>
     <tbody>${items.map((x,index)=>`<tr class="live-entry-row stock-row" data-id="${safe(x.id)}">
      <td>${index+1}</td><td><b>${safe(x.name)}</b></td>
-     <td class="number">${safe(x.quantity)}</td><td class="number">${money(x.rate)}</td>
+     <td style="font-size:11.5px">${safe(x.model||"—")}</td>
+     <td class="number">${money(x.rate)}</td><td class="number">${safe(x.quantity)}</td>
      <td class="number">${money(num(x.quantity)*num(x.rate))}</td>
     </tr>`).join("")}</tbody>
-    <tfoot><tr><td colspan="2">Total</td><td class="number">${totalQuantity}</td><td></td><td class="number">${money(totalValue)}</td></tr></tfoot>
+    <tfoot><tr><td colspan="4">Total</td><td class="number">${totalQuantity}</td><td class="number">${money(totalValue)}</td></tr></tfoot>
    </table>
   </div>
   <p class="muted" style="font-size:11px;margin-top:4px">💡 Kisi bhi part par Long Press karke Edit ya Delete karein.</p>`:"<p>No stock.</p>";
@@ -3580,16 +3618,18 @@ function renderStock(){
 window.editStockItem=async function(id){
  const item=stockItems.find(x=>x.id===id);
  if(!item)return;
- const name=prompt("Part / Item Name:",item.name||"");
+ const name=prompt("Items Name:",item.name||"");
  if(name===null)return;
- const qtyText=prompt("Quantity:",String(num(item.quantity)));
- if(qtyText===null)return;
+ const model=prompt("Model - Sub Model (e.g. Bajaj-Discover):",item.model||"");
+ if(model===null)return;
  const rateText=prompt("Rate (₹):",String(num(item.rate)));
  if(rateText===null)return;
+ const qtyText=prompt("Quantity:",String(num(item.quantity)));
+ if(qtyText===null)return;
  const quantity=Number(qtyText),rate=Number(rateText);
  if(!name.trim()||!Number.isFinite(quantity)||quantity<0||!Number.isFinite(rate)||rate<0)return alert("Valid name, quantity, aur rate enter karein.");
  try{
-  await updateDoc(doc(db,"stock",id),{name:name.trim(),quantity,rate,updatedAt:serverTimestamp()});
+  await updateDoc(doc(db,"stock",id),{name:name.trim(),model:model.trim(),quantity,rate,updatedAt:serverTimestamp()});
   await loadStock();
  }catch(e){alert("Stock update error: "+e.message)}
 };
@@ -3628,15 +3668,12 @@ function renderLabour(){
   ...rateItems.map(item=>({id:item.id,col:"rates",name:item.name,rate:num(item.amount),updatedAt:item.updatedAt,createdAt:item.createdAt}))
  ];
  const allCharges=sortByMode(rawCharges,$("labourSort").value,x=>x.name,x=>itemTimeMs(x.updatedAt||x.createdAt));
- const total=allCharges.reduce((sum,item)=>sum+num(item.rate),0);
- $("labourList").innerHTML=allCharges.length?`<div class="stock-summary">
+ $("labourList").innerHTML=allCharges.length?`<div class="stock-summary" style="grid-template-columns:1fr">
   <div class="item">Charges Items<strong>${allCharges.length}</strong></div>
-  <div class="item">Combined Rate<strong>${money(total)}</strong></div>
  </div>
  <div class="notebook-wrap"><table class="notebook-table">
-  <thead><tr><th>No.</th><th>Charge / Work Name</th><th>Rate (₹)</th></tr></thead>
+  <thead><tr><th>Kram</th><th>Charge Name</th><th>Rate (₹)</th></tr></thead>
   <tbody>${allCharges.map((item,index)=>`<tr class="live-entry-row charge-row" data-id="${safe(item.id)}" data-col="${safe(item.col)}"><td>${index+1}</td><td><b>${safe(item.name)}</b></td><td class="number">${money(item.rate)}</td></tr>`).join("")}</tbody>
-  <tfoot><tr><td colspan="2">Listed charges total</td><td class="number">${money(total)}</td></tr></tfoot>
  </table></div>
  <p class="muted" style="font-size:11px;margin-top:4px">💡 Kisi bhi charge par Long Press karke Edit ya Delete karein.</p>`:"<p>No charges saved.</p>";
  bindRowLongPress($("labourList"),".charge-row",
@@ -4026,7 +4063,7 @@ window.addShivBillItemRow=function(item={}){
     clearTimeout(hideTimer);interacting=false;
     const match=allCatalogEntries().find(x=>x.kind===opt.dataset.kind&&x.id===opt.dataset.id);
     if(match){
-     descInput.value=match.name;
+     descInput.value=formatBillSelectedName(match);
      descInput.dataset.stockId=match.kind==="stock"?match.id:"";
      row.querySelector(".item-rate").value=match.rate;
      if(!num(row.querySelector(".item-qty").value))row.querySelector(".item-qty").value=1;
