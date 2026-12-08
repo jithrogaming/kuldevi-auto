@@ -2276,6 +2276,14 @@ window.openCustPayModal=function(billId){
    </div>
    ${upiId?`<button type="button" class="dark" style="padding:5px 10px;font-size:11.5px" onclick="navigator.clipboard?.writeText('${safe(upiId)}');alert('UPI ID copied!')">📋 Copy</button>`:""}
   </div>
+  <div style="margin-bottom:8px">
+   <button type="button" style="width:100%;background:#1a73e8;color:#fff;padding:10px;border-radius:10px;font-size:13px;font-weight:800;margin:0 0 6px" onclick="launchDirectUpiApp('upi','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">📲 Pay Direct (GPay / PhonePe / Paytm)</button>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+    <button type="button" class="dark" style="padding:7px 4px;font-size:11.5px;margin:0" onclick="launchDirectUpiApp('gpay','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">GPay</button>
+    <button type="button" style="background:#5f259f;color:#fff;padding:7px 4px;font-size:11.5px;margin:0" onclick="launchDirectUpiApp('phonepe','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">PhonePe</button>
+    <button type="button" style="background:#00baf2;color:#0f172a;padding:7px 4px;font-size:11.5px;margin:0" onclick="launchDirectUpiApp('paytm','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">Paytm</button>
+   </div>
+  </div>
   <div class="row" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:#f8fafc">
    <div>
     <div class="muted" style="font-size:11px">Admin Mobile Number</div>
@@ -2341,6 +2349,24 @@ window.deleteCustomerBillOnly=async function(billId){
  customerBillsCache=customerBillsCache.filter(x=>x.id!==billId);
  closeCustomerBillDetail();
  renderCustomerBillsList();
+};
+
+
+window.launchDirectUpiApp=function(app,upiId,amt,billNo){
+ const pa=(upiId||"").trim();
+ if(!pa||!pa.includes("@")){
+  alert("Direct GPay/PhonePe/Paytm ke liye Admin Panel → Garage Details me valid UPI ID (jaise name@ybl) save hona zaroori hai. Abhi aap QR scan ya number copy karke payment karein.");
+  return;
+ }
+ const pn=encodeURIComponent((garageSettings?.name||"Kuldevi Auto").trim());
+ const tn=encodeURIComponent(billNo?("Kuldevi Auto Bill "+billNo):"Kuldevi Auto Payment");
+ const am=amt>0?`&am=${encodeURIComponent(String(amt))}`:"";
+ const qs=`pa=${encodeURIComponent(pa)}&pn=${pn}${am}&cu=INR&tn=${tn}`;
+ let url=`upi://pay?${qs}`;
+ if(app==="gpay")url=`tez://upi/pay?${qs}`;
+ else if(app==="phonepe")url=`phonepe://pay?${qs}`;
+ else if(app==="paytm")url=`paytmmp://pay?${qs}`;
+ window.location.href=url;
 };
 
 </script>
