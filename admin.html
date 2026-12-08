@@ -418,6 +418,13 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .stock-table th:nth-child(5),.stock-table td:nth-child(5){width:11%;text-align:right}
 .stock-table th:nth-child(6),.stock-table td:nth-child(6){width:19%;text-align:right}
 
+
+@media print{
+ body>*:not(#printBillOverlay){display:none!important}
+ #printBillOverlay{position:static!important;inset:auto!important;background:#fff!important;padding:0!important;display:block!important}
+ #printBillOverlay .no-print{display:none!important}
+}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
@@ -523,7 +530,6 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
  </form>
  <div id="trackingResult" class="item hidden" aria-live="polite"></div>
  <p id="trackingMessage" class="muted" aria-live="polite"></p>
- <div id="customerGarageInfo" class="item hidden" style="display:none!important"></div>
 </section>
 
 <section id="adminSection" class="hidden">
@@ -1917,6 +1923,10 @@ async function sendCustomerWhatsAppRequest(c,type){
  if(!validPhone(phone))return alert("Customer ke liye valid 10-digit mobile number nahi hai.");
  const customerVehicle=vehicles.find(v=>v.customerId===c.id);
  const registration=customerVehicle?.registration||"";
+ if(type!=="payment"){
+  const inGar=liveEntries.some(en=>en.status==="in_garage"&&(registration?normalize(en.registration)===normalize(registration):String(en.customerPhone||"").replace(/\D/g,"").slice(-10)===phone));
+  if(inGar)return alert(`Gaadi ${registration?formatVehicleNumber(registration):""} abhi garage me hai! Isliye sirf Payment Request hi bheji ja sakti hai.`);
+ }
  const customerBills=bills.filter(b=>b.customerId===c.id||(!b.customerId&&b.customerPhone===c.phone));
  const pending=customerBills.reduce((sum,b)=>sum+num(b.balance),0);
  const text=buildRequestMessage(type,{name:c.name,registration,pending,isNewCustomer:false});
@@ -3324,7 +3334,17 @@ window.printBill=function(id){
    .bill-table th{background:#eee}.tag{border:1px solid #888;padding:2px 5px}
    button{display:none!important}hr{border:0;border-top:1px solid #aaa}
    @media print{body{margin:12mm}@page{margin:12mm}}
-  </style></head><body>${billContent}<script>window.onload=()=>{window.focus();window.print()}<\/script></body></html>`);
+  </style></head><body>${billContent}<script>window.onload=()=>{window.focus();window.print()}<\/script><div id="printBillOverlay" class="hidden" style="position:fixed;inset:0;z-index:3000;background:#ffffff;color:#111827;overflow-y:auto;padding:12px">
+ <div class="no-print" style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #cbd5e1">
+  <button type="button" class="dark" style="margin:0;padding:9px 14px" onclick="closePrintBillOverlay()">← Back</button>
+  <div style="display:flex;gap:6px">
+   <button type="button" class="green" style="margin:0;padding:9px 14px" onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+ </div>
+ <div id="printBillContent" style="background:#ffffff;color:#111827"></div>
+</div>
+
+</body></html>`);
  printWindow.document.close();
 };
 
@@ -3871,6 +3891,10 @@ $("addRequestForm").addEventListener("submit",async e=>{
  const customMsg=$("newReqMessage").value.trim();
  if(!name)return message("addRequestMessage","Customer name enter karein.");
  if(!validPhone(phone))return message("addRequestMessage","Valid 10-digit mobile number enter karein.");
+ if(reqType!=="payment"){
+  const inGar=liveEntries.some(en=>en.status==="in_garage"&&(registration?normalize(en.registration)===registration:String(en.customerPhone||"").replace(/\D/g,"").slice(-10)===phone));
+  if(inGar)return message("addRequestMessage",`Gaadi ${registration?formatVehicleNumber(registration):""} abhi garage me hai! Isliye sirf Payment Request hi bheji ja sakti hai.`);
+ }
  const matchedCustomer=customers.find(c=>c.phone===phone)||(registration?findCustomerForVehicle(registration)?.customer:null);
  const pending=matchedCustomer?bills.filter(b=>b.customerId===matchedCustomer.id||(!b.customerId&&b.customerPhone===matchedCustomer.phone)).reduce((s,b)=>s+num(b.balance),0):0;
  const defaultMsg=buildRequestMessage(reqType,{name,registration,pending,isNewCustomer:!matchedCustomer});
@@ -4664,12 +4688,19 @@ function buildShivBillPrintHTML(){
   </div>
  </div>`;
 }
+window.closePrintBillOverlay=function(){
+ const ov=$("printBillOverlay");
+ if(ov)ov.classList.add("hidden");
+};
 window.printShivBill=function(){
- const w=window.open("","_blank");
- if(!w){window.print();return;}
- w.document.write(`<!DOCTYPE html><html><head><title>Kuldevi Auto Bill</title></head><body>${buildShivBillPrintHTML()}</body></html>`);
- w.document.close();w.focus();
- setTimeout(()=>{w.print();},250);
+ const ov=$("printBillOverlay"),cnt=$("printBillContent");
+ if(ov&&cnt){
+  cnt.innerHTML=buildShivBillPrintHTML();
+  ov.classList.remove("hidden");
+  setTimeout(()=>{try{window.print();}catch(e){}},250);
+ }else{
+  window.print();
+ }
 };
 window.downloadShivBillPDF=async function(){
  if(typeof html2pdf==="undefined")return alert("PDF library load ho rahi hai, thodi der baad try karein.");
