@@ -77,7 +77,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .ath-list-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:14px;margin:8px 0;text-align:left;color:#111827;box-shadow:0 2px 8px rgba(15,23,42,0.04)}
 .fuel-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#ecfdf5;color:#059669;border:1px solid #a7f3d0}
 .fuel-badge.ev{background:#eff6ff;color:#2563eb;border-color:#bfdbfe}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:900;display:grid;grid-template-columns:repeat(2,1fr);background:#fff;border-top:1px solid #e5e7eb;padding:6px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,0.06)}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:900;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid #e5e7eb;padding:6px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,0.06)}
 
 .nav-btn{background:transparent;color:var(--muted);margin:0;padding:6px 2px;font-size:11px;font-weight:800;min-width:0;border-radius:12px}
 .nav-btn span{display:block;font-size:19px;margin-bottom:2px}
@@ -307,6 +307,13 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
     z-index: 4;
     display: none;
   }
+
+@keyframes kaBlinkRed{0%,100%{opacity:1;color:#dc2626}50%{opacity:.22;color:#ef4444}}
+.ka-expiry-blink{color:#dc2626!important;font-weight:900!important;animation:kaBlinkRed 1s ease-in-out infinite}
+.home-uniform-btn{width:146px!important;min-height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:11.5px!important;line-height:1.25!important;white-space:normal!important;font-weight:700!important;padding:8px 10px!important;border-radius:999px!important;flex-shrink:0!important;margin:0!important}
+#homeVehicleSummaryCard,.ath-hero-card{padding:14px 16px!important}
+.mini-ok-btn{background:#dc2626;color:#fff;border:none;border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;cursor:pointer;margin-left:5px;vertical-align:middle}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
@@ -446,16 +453,16 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <div class="sec-title"><span>My Vehicle</span></div>
    <div id="homeVehiclePills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
    <div class="ath-card" id="homeVehicleSummaryCard">
-    <div class="row">
-     <div>
-      <div id="homeVehTitle" style="font-size:16px;font-weight:900;color:#111827">Apni Gaadi Add Karein</div>
-      <div id="homeVehSub" class="muted" style="margin-top:2px">Account me vehicle details save karein</div>
-     </div>
-     <span id="homeVehFuelBadge" class="fuel-badge">⛽ PETROL</span>
+    <div>
+     <div id="homeVehTitle" style="font-size:16px;font-weight:900;color:#111827">Apni Gaadi Add Karein</div>
+     <div id="homeVehSub" class="muted" style="margin-top:2px">Admin dwara vehicle add hone par yahan dikhegi</div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9">
-     <span id="homeVehPucText" class="muted" style="font-size:12px">PUC: Not set</span>
-     <button type="button" id="homeTrackBtn" class="ath-cta-pill" style="padding:8px 14px;font-size:12px;margin-left:auto" disabled onclick="openCustomerPage('trackingPage')">📍 Track Status</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9">
+     <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:12px">
+      <div id="homeVehInsRow" class="hidden"></div>
+      <div><span id="homeVehPucText" class="muted">PUC: Not set</span><button type="button" id="homePucOkBtn" class="mini-ok-btn hidden" onclick="openRenewExpiryModal('puc')">OK</button></div>
+     </div>
+     <button type="button" id="homeTrackBtn" class="ath-cta-pill home-uniform-btn" style="margin-left:auto" disabled onclick="openCustomerPage('trackingPage')">📍 Track Status</button>
     </div>
    </div>
 
@@ -465,7 +472,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
      <div style="font-size:22px;margin-bottom:4px">🛵</div>
      <div style="font-size:16px;font-weight:900;color:#111827;line-height:1.25">Book your<br>vehicle service</div>
     </div>
-    <button type="button" class="ath-cta-pill" onclick="openCustomerPage('yourRequestsPage')">Book service →</button>
+    <button type="button" class="ath-cta-pill home-uniform-btn" onclick="openCustomerPage('yourRequestsPage')">Book service →</button>
    </div>
 
    <span id="yourRequestCount" class="hidden">0</span><span id="yourStatusPill" class="hidden"></span>
@@ -479,7 +486,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
      <div style="font-size:16px;font-weight:900;color:#111827;line-height:1.25">Garage Request</div>
      <div class="ath-mini-sub" style="margin-top:2px">Garage se aane wali requests</div>
     </div>
-    <button type="button" class="ath-cta-pill" onclick="openCustomerPage('garageRequestsPage')">View →</button>
+    <button type="button" class="ath-cta-pill home-uniform-btn" onclick="openCustomerPage('garageRequestsPage')">View →</button>
    </div>
 
    <div class="ath-grid-2">
@@ -496,12 +503,10 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
     </button>
    </div>
 
-   <div class="ath-card" style="display:flex;align-items:center;gap:12px;margin-top:10px">
-    <span class="ath-ico" style="background:#fff1e6;color:#ea580c;flex-shrink:0">🏪</span>
-    <div>
-     <div style="font-size:14.5px;font-weight:900;color:#111827" id="homeGarageNameLabel">Kuldevi Auto Garage</div>
-     <div class="ath-mini-sub" id="homeGarageSubLabel">Manharpur-1, Rajkot · Contact: 8866972211</div>
-    </div>
+   <div class="ath-card" id="homeGarageCard" style="margin-top:10px;padding:14px">
+    <img id="homeGarageLogo" alt="Kuldevi Auto" style="max-height:48px;max-width:150px;object-fit:contain;margin-bottom:6px;display:none">
+    <div style="font-size:16px;font-weight:900;color:#ea580c" id="homeGarageNameLabel">Kuldevi Auto</div>
+    <div class="ath-mini-sub" id="homeGarageSubLabel" style="margin-top:3px;line-height:1.4">Mo: 8866972211 | Add: Manharpur-1, Rajkot</div>
    </div>
   </section>
 
@@ -517,6 +522,17 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   <section id="yourRequestsPage" class="card page hidden">
    <button type="button" class="dark" onclick="openCustomerPage('customerHomePage')">← HOME</button>
    <h2 class="page-title">Your Request</h2>
+   <div id="newCustReqFields" class="item hidden" style="margin-bottom:12px">
+    <strong style="color:#ea580c;font-size:13px;display:block;margin-bottom:6px">Naye Customer ki Details (Request bhejne ke liye)</strong>
+    <label>Customer Name <span class="error">*</span></label>
+    <input id="reqNewName" placeholder="Apna pura naam likhein">
+    <label>Vehicle Number <span class="error">*</span></label>
+    <input id="reqNewReg" maxlength="13" placeholder="GJ-03-HQ-7291">
+    <label>Vehicle Model (Optional)</label>
+    <input id="reqNewModel" placeholder="e.g. Activa, Splendor, Ather">
+    <label>Address / Note (Optional)</label>
+    <input id="reqNewAddress" placeholder="Area / Address ya note likhein">
+   </div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
     <button type="button" class="green" style="margin:0;padding:11px 8px;font-size:12.5px" onclick="sendInstantRequest('service','Service Request')">1. Service Request</button>
     <button type="button" style="background:#2563eb;color:#fff;margin:0;padding:11px 8px;font-size:12.5px" onclick="sendInstantRequest('visit','Visit Request')">2. Visit Request</button>
@@ -547,6 +563,12 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <button type="button" class="dark" onclick="openCustomerPage('customerHomePage')">← HOME</button>
    <h2 class="page-title">Breakdown / Towing Request</h2>
    <p class="muted">Apni live location fetch karein ya Google Maps / WhatsApp location link paste karein.</p>
+   <div id="breakdownNewCustFields" class="item hidden" style="margin-bottom:10px">
+    <label>Customer Name <span class="error">*</span></label>
+    <input id="bdNewName" placeholder="Apna pura naam likhein">
+    <label>Vehicle Number <span class="error">*</span></label>
+    <input id="bdNewReg" maxlength="13" placeholder="GJ-03-HQ-7291">
+   </div>
    <label>Live Location / Location Link <span class="error">*</span></label>
    <input id="breakdownLocation" required placeholder="https://maps.google.com/?q=...">
    <button type="button" class="dark" onclick="detectLocationInto('breakdownLocation','breakdownMessage')">📍 Get Live Location</button>
@@ -555,7 +577,6 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <input id="breakdownNote" placeholder="e.g. Tyre puncture, starting band, towing chahiye">
 
    <button type="button" class="green" style="width:100%;margin-top:8px" onclick="submitBreakdownRequest(true)">🚨 SEND (APP + WHATSAPP)</button>
-   <button type="button" class="dark" style="width:100%;margin-top:6px" onclick="submitBreakdownRequest(false)">📱 SEND IN APP ONLY</button>
    <p id="breakdownMessage" class="muted" aria-live="polite"></p>
   </section>
 
@@ -572,18 +593,19 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <h2 class="page-title">Account &amp; My Vehicles</h2>
 
    <div id="profileSummaryCard" class="item hidden" style="margin-bottom:12px">
-    <div class="row">
-     <div>
-      <strong id="profSumName" style="font-size:16px;color:#111827">Customer</strong>
-      <div id="profSumPhone" class="muted"></div>
-      <div id="profSumEmail" class="muted"></div>
-      <div id="profSumAddress" class="muted" style="margin-top:2px"></div>
-     </div>
-     <button type="button" class="dark" style="padding:7px 11px;font-size:11.5px" onclick="toggleCustomerForm(true)">✏️ Edit Customer</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+     <strong style="color:#ea580c;font-size:13px">1. Customer Details (Admin Verified)</strong>
+     <span class="muted" style="font-size:11px">🔒 View Only</span>
+    </div>
+    <div>
+     <strong id="profSumName" style="font-size:16px;color:#111827">New Customer</strong>
+     <div id="profSumPhone" class="muted"></div>
+     <div id="profSumEmail" class="muted"></div>
+     <div id="profSumAddress" class="muted" style="margin-top:4px">Aapki details Admin panel se add/update hone ke baad yahan dikhegi.</div>
     </div>
    </div>
 
-   <form id="customerProfileForm" class="item" style="margin-bottom:12px">
+   <form id="customerProfileForm" class="item hidden" style="margin-bottom:12px">
     <div class="row" style="margin-bottom:6px">
      <strong style="color:#ea580c;font-size:14px">1. Customer Form</strong>
      <button type="button" id="profFormCancelBtn" class="dark hidden" style="padding:5px 10px;font-size:11px" onclick="toggleCustomerForm(false)">Cancel</button>
@@ -608,10 +630,10 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    </form>
    <p id="profileMessage" class="muted" aria-live="polite"></p>
 
-   <div id="profileVehiclesSection" class="hidden" style="margin-bottom:12px">
+   <div id="profileVehiclesSection" style="margin-bottom:12px">
     <div class="row" style="margin-bottom:6px">
-     <h3 style="margin:0;font-size:15px">2. My Vehicles</h3>
-     <button type="button" class="green" style="padding:7px 11px;font-size:11.5px;margin:0" onclick="startAddNewVehicle()">＋ Add Vehicle</button>
+     <h3 style="margin:0;font-size:15px">2. My Vehicles (Admin Verified)</h3>
+     <span class="muted" style="font-size:11px">🔒 View Only</span>
     </div>
     <div id="profileVehiclesList"></div>
    </div>
@@ -652,9 +674,10 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    </form>
    <p id="vehicleMessage" class="muted" aria-live="polite"></p>
 
-   <hr>
-   <h3>Garage Details</h3>
-   <div id="customerGarageInfo" class="item"></div>
+   <div class="hidden">
+    <h3>Garage Details</h3>
+    <div id="customerGarageInfo" class="item"></div>
+   </div>
 
 
    <hr>
@@ -664,6 +687,39 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   </section>
 
  </section>
+  <div id="renewExpiryModal" class="hidden" style="position:fixed;inset:0;background:#0009;z-index:2100;display:flex;align-items:center;justify-content:center;padding:14px">
+  <div class="card" style="max-width:360px;width:100%;margin:0;padding:16px">
+   <h3 id="renewModalTitle" style="margin:0 0 6px;color:#ea580c">Update Expiry Date</h3>
+   <p id="renewModalSub" class="muted" style="font-size:12.5px;margin-bottom:10px">Naya PUC / Insurance banwa liya ho to nayi expiry date save karein.</p>
+   <label>Nayi Expiry Date</label>
+   <input id="renewNewDateInput" type="date" style="margin-bottom:10px">
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="green" style="flex:1" onclick="saveRenewedExpiryDate()">Save New Date</button>
+    <button type="button" class="dark" style="flex:1" onclick="dismissOnlyExpiryModal()">Sirf OK (Hide)</button>
+   </div>
+   <button type="button" style="width:100%;margin-top:8px;background:#e2e8f0;color:#0f172a" onclick="closeRenewExpiryModal()">Cancel</button>
+  </div>
+ </div>
+ <div id="custPayModal" class="hidden" style="position:fixed;inset:0;background:#0009;z-index:2100;display:flex;align-items:center;justify-content:center;padding:12px">
+  <div class="card" style="max-width:410px;width:100%;margin:0;padding:14px;max-height:92vh;overflow-y:auto">
+   <div class="row" style="margin-bottom:8px">
+    <h3 style="margin:0;color:#ea580c">Bill Payment</h3>
+    <button type="button" class="dark" style="padding:5px 10px;font-size:11.5px" onclick="closeCustPayModal()">✕ Close</button>
+   </div>
+   <!-- 1. Chota Bill Summary Label -->
+   <div id="custPayBillSummary" class="item" style="margin-bottom:10px;padding:10px 12px;font-size:12.5px"></div>
+   <!-- 2. Bada QR Code Label (+ Screenshot Upload) -->
+   <div id="custPayQrCard" class="item" style="margin-bottom:10px;text-align:center;padding:14px 12px"></div>
+   <!-- 3. Admin UPI ID, Admin Mobile Number + UTR Box -->
+   <div class="item" style="padding:12px">
+    <div id="custPayUpiRow" style="margin-bottom:10px"></div>
+    <label>UTR / Transaction ID Number <span class="error">*</span></label>
+    <input id="custUtrInput" placeholder="e.g. 434219876543">
+    <button type="button" class="green" style="width:100%;margin-top:8px;padding:11px;font-size:14px" onclick="submitCustomerUtrPayment()">Submit Transaction ID</button>
+    <p id="custUtrMsg" class="muted" style="font-size:12px;margin-top:6px"></p>
+   </div>
+  </div>
+ </div>
  <div id="acceptPopupBackdrop" class="hidden" style="position:fixed;inset:0;background:#0009;z-index:1000" onclick="closeAcceptPopup()"></div>
  <div id="acceptPopupModal" class="card hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,360px);z-index:1001;border:2px solid #168342;margin:0;text-align:center;box-shadow:0 10px 30px #000b">
   <h3 id="acceptPopupTitle" style="color:#168342;margin-top:0">✅ Request Accepted!</h3>
@@ -680,6 +736,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 
 <nav id="customerBottomNav" class="bottom-nav hidden">
  <button class="nav-btn active" data-page="customerHomePage" onclick="openCustomerPage('customerHomePage')"><span>🏠</span>Home</button>
+ <button class="nav-btn" id="navPaymentBtn" onclick="openBottomPaymentPage()"><span>💳</span>Payment</button>
  <button class="nav-btn" data-page="customerProfilePage" onclick="openCustomerPage('customerProfilePage')"><span>👤</span>Account</button>
 </nav>
 </div>
@@ -845,18 +902,12 @@ window.togglePucFieldByFuel=function(){
   if(isNon&&$("vehPucDate"))$("vehPucDate").value="";
  }
 };
-window.toggleCustomerForm=function(show){
- const f=$("customerProfileForm"),sum=$("profileSummaryCard"),cBtn=$("profFormCancelBtn");
- if(!f)return;
- f.classList.toggle("hidden",!show);
- if(sum)sum.classList.toggle("hidden",show||!currentCustomerId);
- if(cBtn)cBtn.classList.toggle("hidden",!currentCustomerId);
+window.toggleCustomerForm=function(){
+ if($("customerProfileForm"))$("customerProfileForm").classList.add("hidden");
+ if($("profileSummaryCard"))$("profileSummaryCard").classList.add("hidden");
 };
-window.toggleVehicleForm=function(show){
- const vf=$("vehicleForm");
- if(!vf)return;
- vf.classList.toggle("hidden",!show);
- togglePucFieldByFuel();
+window.toggleVehicleForm=function(){
+ if($("vehicleForm"))$("vehicleForm").classList.add("hidden");
 };
 window.startAddNewVehicle=function(){
  editingVehicleId=null;
@@ -917,7 +968,7 @@ window.editVehicleFromList=function(vId){
 function renderProfileVehicles(){
  const listEl=$("profileVehiclesList"),vSec=$("profileVehiclesSection");
  if(!listEl||!vSec)return;
- vSec.classList.toggle("hidden",!currentCustomerId);
+ vSec.classList.remove("hidden");
  listEl.innerHTML=customerVehiclesList.length?customerVehiclesList.map(v=>{
   const isEv=(v.fuelType||"Petrol")==="EV";
   const active=v.id===currentVehicleId;
@@ -931,13 +982,11 @@ function renderProfileVehicles(){
      <div class="muted" style="font-size:11.5px;margin-top:2px">${safe(v.model||"Model not set")} · ${pucTxt}${insTxt}</div>
     </div>
     <div style="display:flex;gap:4px">
-     ${!active?`<button type="button" class="green" style="padding:5px 9px;font-size:11px" onclick="selectActiveVehicle('${safe(v.id)}')">Select</button>`:`<span class="tag" style="font-size:10px">Active</span>`}
-     <button type="button" class="dark" style="padding:5px 9px;font-size:11px" onclick="editVehicleFromList('${safe(v.id)}')">Edit</button>
-     <button type="button" class="red" style="padding:5px 9px;font-size:11px" onclick="deleteCustomerVehicle('${safe(v.id)}')">Delete</button>
+     ${!active?`<button type="button" class="green" style="padding:5px 10px;font-size:11px" onclick="selectActiveVehicle('${safe(v.id)}')">Select</button>`:`<span class="tag" style="font-size:10px">Active</span>`}
     </div>
    </div>
   </div>`;
- }).join(""):'<p class="muted">Abhi koi vehicle add nahi hai. Upar <b>＋ Add Vehicle</b> par click karein.</p>';
+ }).join(""):`<p class="muted" style="margin:6px 0">Abhi koi vehicle Admin dwara add nahi ki gayi hai. Aap Home → Book Service se request bhej sakte hain.</p>`;
 }
 function refreshHomeVehicleCard(){
  const activeV=getActiveVehicleObj();
@@ -947,14 +996,31 @@ function refreshHomeVehicleCard(){
  const isEv=fuel==="EV";
  const isNonPuc=activeV?.pucStatus==="non_puc";
  const puc=(isEv||isNonPuc)?"":(activeV?(activeV.pucExpiryDate||""):"");
+ const ins=activeV?(activeV.insuranceDate||""):"";
+ const nowMs=Date.now();
+ const insDays=ins?Math.ceil((new Date(ins+"T23:59:59").getTime()-nowMs)/(86400000)):999;
+ const pucDays=puc?Math.ceil((new Date(puc+"T23:59:59").getTime()-nowMs)/(86400000)):999;
+ const insExpiring=Boolean(ins&&Number.isFinite(insDays)&&insDays<=7);
+ const pucExpiring=Boolean(puc&&Number.isFinite(pucDays)&&pucDays<=7);
+
  if($("homeVehTitle"))$("homeVehTitle").textContent=reg?formatVehicleNumber(reg):"Apni Gaadi Add Karein";
- if($("homeVehSub"))$("homeVehSub").textContent=(mod||(reg?"Vehicle ready":"Account me ＋ Add Vehicle karein"))+(activeV?.insuranceDate?(" · Ins: "+activeV.insuranceDate):"");
- const fb=$("homeVehFuelBadge");
- if(fb){
-  fb.textContent=isEv?"⚡ EV":"⛽ PETROL";
-  fb.classList.toggle("ev",isEv);
+ if($("homeVehSub"))$("homeVehSub").textContent=mod||(reg?"Vehicle ready":"Admin dwara vehicle add hone par yahan dikhegi");
+ const insRow=$("homeVehInsRow");
+ if(insRow){
+  if(ins){
+   insRow.innerHTML=`<span class="${insExpiring?"ka-expiry-blink":"muted"}">Ins: ${safe(ins)}</span>${insExpiring?`<button type="button" class="mini-ok-btn" onclick="openRenewExpiryModal('insurance')">OK</button>`:""}`;
+   insRow.classList.remove("hidden");
+  }else{
+   insRow.innerHTML="";
+   insRow.classList.add("hidden");
+  }
  }
- if($("homeVehPucText"))$("homeVehPucText").textContent=isEv?"⚡ EV · No PUC Needed":(isNonPuc?"Non PUC":(puc?("PUC Expiry: "+puc):"PUC: Not set"));
+ const pucEl=$("homeVehPucText");
+ if(pucEl){
+  pucEl.textContent=isEv?"⚡ EV · No PUC Needed":(isNonPuc?"Non PUC":(puc?("PUC Expiry: "+puc):"PUC: Not set"));
+  pucEl.classList.toggle("ka-expiry-blink",pucExpiring);
+ }
+ if($("homePucOkBtn"))$("homePucOkBtn").classList.toggle("hidden",!pucExpiring);
  const pills=$("homeVehiclePills");
  if(pills){
   if(customerVehiclesList.length>1){
@@ -969,6 +1035,44 @@ function refreshHomeVehicleCard(){
  }
 }
 
+let unsubCustProfile=null, unsubCustVehicles=null;
+function syncNewCustomerReqFieldsVisibility(){
+ const hasName=Boolean(($("profName")?.value||"").trim());
+ const hasVeh=Boolean(getActiveVehicleObj()?.registration);
+ const needFields=!(hasName&&hasVeh);
+ if($("newCustReqFields"))$("newCustReqFields").classList.toggle("hidden",!needFields);
+ if($("breakdownNewCustFields"))$("breakdownNewCustFields").classList.toggle("hidden",!needFields);
+ if($("reqNewName")&&hasName&&!$("reqNewName").value)$("reqNewName").value=$("profName").value.trim();
+ if($("bdNewName")&&hasName&&!$("bdNewName").value)$("bdNewName").value=$("profName").value.trim();
+}
+
+function applyCustomerDocData(cDoc,cleanPhone){
+ if(cDoc){
+  const cData=cDoc.data();
+  currentCustomerId=cDoc.id;
+  $("profName").value=cData.name||"";
+  $("profAddress").value=cData.address||"";
+  $("profEmail").value=cData.email||"";
+  $("profLiveLocation").value=cData.liveLocation||"";
+  if($("profSumName"))$("profSumName").textContent=cData.name||"New Customer";
+  if($("profSumPhone"))$("profSumPhone").textContent="📞 +91 "+cleanPhone;
+  if($("profSumEmail"))$("profSumEmail").textContent=cData.email?("✉️ "+cData.email):"";
+  if($("profSumAddress"))$("profSumAddress").textContent=cData.address||"Address Admin dwara add/update kiya jayega.";
+  if($("customerWelcomeText"))$("customerWelcomeText").textContent="Welcome "+(cData.name||cleanPhone||"Customer");
+ }else{
+  currentCustomerId=null;
+  $("profName").value="";
+  $("profAddress").value="";
+  $("profEmail").value="";
+  $("profLiveLocation").value="";
+  if($("profSumName"))$("profSumName").textContent="New Customer (Pending Admin Update)";
+  if($("profSumPhone"))$("profSumPhone").textContent="📞 +91 "+cleanPhone;
+  if($("profSumEmail"))$("profSumEmail").textContent="";
+  if($("profSumAddress"))$("profSumAddress").textContent="Aapki details Admin panel se add/update hone ke baad yahan dikhegi. Tab tak aap Home → Book Service se request bhej sakte hain.";
+ }
+ syncNewCustomerReqFieldsVisibility();
+}
+
 async function prefillLoggedCustomer(cleanPhone){
  loggedPhone=cleanPhone;
  $("profPhone").value=cleanPhone;
@@ -978,31 +1082,46 @@ async function prefillLoggedCustomer(cleanPhone){
  try{
   const cSnap=await getDocs(query(collection(db,"customers"),where("phone","==",cleanPhone)));
   if(!cSnap.empty){
-   const cDoc=cSnap.docs[0];
-   const cData=cDoc.data();
-   currentCustomerId=cDoc.id;
-   if(cData.name){
-    $("profName").value=cData.name;
-    hasSavedProfile=true;
-   }
-   if(cData.address)$("profAddress").value=cData.address;
-   if(cData.email)$("profEmail").value=cData.email;
-   if(cData.liveLocation)$("profLiveLocation").value=cData.liveLocation;
-   if($("profSumName"))$("profSumName").textContent=cData.name||"Customer";
-   if($("profSumPhone"))$("profSumPhone").textContent="📞 +91 "+cleanPhone;
-   if($("profSumEmail"))$("profSumEmail").textContent=cData.email?("✉️ "+cData.email):"";
-   if($("profSumAddress"))$("profSumAddress").textContent=cData.address||"";
-   const vSnap=await getDocs(query(collection(db,"vehicles"),where("customerPhone","==",cleanPhone)));
-   customerVehiclesList=vSnap.docs.map(d=>({id:d.id,...d.data()}));
-   if(customerVehiclesList.length){
-    selectActiveVehicle(customerVehiclesList[0].id);
-   }
+   applyCustomerDocData(cSnap.docs[0],cleanPhone);
+   hasSavedProfile=Boolean(cSnap.docs[0].data()?.name);
+  }else{
+   applyCustomerDocData(null,cleanPhone);
+  }
+  const vSnap=await getDocs(query(collection(db,"vehicles"),where("customerPhone","==",cleanPhone)));
+  customerVehiclesList=vSnap.docs.map(d=>({id:d.id,...d.data()}));
+  if(customerVehiclesList.length){
+   selectActiveVehicle(customerVehiclesList[0].id);
   }
  }catch(e){console.error("Customer prefill:",e)}
  renderProfileVehicles();
  refreshHomeVehicleCard();
- toggleCustomerForm(!hasSavedProfile);
+ updateHomeTrackButtonState();
+ toggleCustomerForm(false);
  toggleVehicleForm(false);
+ syncNewCustomerReqFieldsVisibility();
+
+ if(unsubCustProfile)unsubCustProfile();
+ unsubCustProfile=onSnapshot(query(collection(db,"customers"),where("phone","==",cleanPhone)),snap=>{
+  applyCustomerDocData(snap.empty?null:snap.docs[0],cleanPhone);
+  renderProfileVehicles();
+ });
+
+ if(unsubCustVehicles)unsubCustVehicles();
+ unsubCustVehicles=onSnapshot(query(collection(db,"vehicles"),where("customerPhone","==",cleanPhone)),snap=>{
+  customerVehiclesList=snap.docs.map(d=>({id:d.id,...d.data()}));
+  if(customerVehiclesList.length){
+   const stillExists=customerVehiclesList.some(v=>v.id===currentVehicleId);
+   selectActiveVehicle(stillExists?currentVehicleId:customerVehiclesList[0].id);
+  }else{
+   currentVehicleId=null;
+   if($("trackingRegistration"))$("trackingRegistration").value="";
+  }
+  renderProfileVehicles();
+  refreshHomeVehicleCard();
+  updateHomeTrackButtonState();
+  syncNewCustomerReqFieldsVisibility();
+ });
+
  return hasSavedProfile;
 }
 
@@ -1420,16 +1539,20 @@ function showCustomerThankYou(title,waUrl=""){
 
 // 3, 4, 5. DIRECT 1-TAP REQUEST (APP + WHATSAPP + AUTO THANK-YOU MESSAGE)
 window.sendInstantRequest=async function(reqType,title){
- const name=$("profName").value.trim()||"Customer";
- const phone=$("profPhone").value.trim()||loggedPhone;
+ const savedName=($("profName")?.value||"").trim();
+ const inlineName=($("reqNewName")?.value||"").trim();
+ const name=savedName||inlineName;
+ const phone=($("profPhone")?.value||"").trim()||loggedPhone;
  const av=getActiveVehicleObj();
- const registration=normalize(av?.registration||"");
- const model=(av?.model||"").trim();
- const address=$("profAddress").value.trim();
- const liveLoc=$("profLiveLocation").value.trim();
+ const registration=normalize(av?.registration||$("reqNewReg")?.value||"");
+ const model=(av?.model||$("reqNewModel")?.value||"").trim();
+ const address=($("profAddress")?.value||$("reqNewAddress")?.value||"").trim();
+ const liveLoc=($("profLiveLocation")?.value||"").trim();
  if(!name||!registration||!validPhone(phone)){
-  alert("Pehle Profile me apna Name aur Vehicle Number save karein.");
-  openCustomerPage("customerProfilePage");
+  syncNewCustomerReqFieldsVisibility();
+  alert("Kripya upar apna Customer Name aur Vehicle Number likhkar request bhejein.");
+  if(!name&&$("reqNewName"))$("reqNewName").focus();
+  else if(!registration&&$("reqNewReg"))$("reqNewReg").focus();
   return;
  }
  const garagePhone=String(garageSettings.phone||"8866972211").replace(/\D/g,"");
@@ -1468,11 +1591,17 @@ window.openBreakdownPage=function(){
 window.submitBreakdownRequest=async function(withWhatsApp){
  const location=$("breakdownLocation").value.trim();
  if(!location)return message("breakdownMessage","Kripya Live Location fetch karein ya location link paste karein.");
- const name=$("profName").value.trim()||"Customer";
- const phone=$("profPhone").value.trim()||loggedPhone;
+ const savedName=($("profName")?.value||"").trim();
+ const inlineName=($("bdNewName")?.value||"").trim();
+ const name=savedName||inlineName;
+ const phone=($("profPhone")?.value||"").trim()||loggedPhone;
  const av=getActiveVehicleObj();
- const registration=normalize(av?.registration||"");
+ const registration=normalize(av?.registration||$("bdNewReg")?.value||"");
  const model=(av?.model||"").trim();
+ if(!name||!registration){
+  syncNewCustomerReqFieldsVisibility();
+  return message("breakdownMessage","Kripya upar apna Name aur Vehicle Number likhein.");
+ }
  const note=$("breakdownNote").value.trim();
  const regFormatted=formatVehicleNumber(registration);
  const garagePhone=String(garageSettings.phone||"8866972211").replace(/\D/g,"");
@@ -1509,14 +1638,29 @@ async function loadPublicGarageData(){
    getDoc(doc(db,"settings","garage")),
    getDocs(collection(db,"holidays"))
   ]);
-  if(gSnap.exists()){
-   const x=gSnap.data();
+  const applyGarageCard=(x)=>{
    garageSettings={
     name:x.name||"",phone:x.phone||"",address:x.address||"",
     pan:x.pan||"",shopLicence:x.shopLicence||"",
-    associationNumber:x.associationNumber||"",logo:x.logo||""
+    associationNumber:x.associationNumber||"",logo:x.logo||"",
+    upiNumber:x.upiNumber||"",paymentLink:x.paymentLink||"",paymentQr:x.paymentQr||""
    };
-  }
+   const gParts=[];
+   if(garageSettings.phone)gParts.push("Mo: "+garageSettings.phone);
+   if(garageSettings.address)gParts.push("Add: "+garageSettings.address);
+   if(garageSettings.pan)gParts.push("PAN: "+garageSettings.pan);
+   if(garageSettings.shopLicence)gParts.push("Shop Licence: "+garageSettings.shopLicence);
+   if(garageSettings.associationNumber)gParts.push("Association No: "+garageSettings.associationNumber);
+   if($("homeGarageNameLabel"))$("homeGarageNameLabel").textContent=garageSettings.name||"Kuldevi Auto";
+   if($("homeGarageSubLabel"))$("homeGarageSubLabel").textContent=gParts.join(" | ")||"Mo: 8866972211 | Add: Manharpur-1, Rajkot";
+   const hLogo=$("homeGarageLogo");
+   if(hLogo){
+    if(garageSettings.logo){hLogo.src=garageSettings.logo;hLogo.style.display="block";}
+    else{hLogo.removeAttribute("src");hLogo.style.display="none";}
+   }
+  };
+  if(gSnap.exists())applyGarageCard(gSnap.data());
+  onSnapshot(doc(db,"settings","garage"),snap=>{if(snap.exists())applyGarageCard(snap.data());});
   const headerLogo=$("headerGarageLogo");
   const h1Wrap=$("refreshAppBtn")?.parentElement;
   const hContent=headerLogo?.parentElement?.querySelector(".header-content");
@@ -1623,7 +1767,7 @@ function renderCustomerBillsList(){
    const paid=Array.isArray(b.payments)?b.payments.reduce((s,p)=>s+num(p.amount),0):num(b.paid||0);
    const bal=Math.max(0,tot-paid);
    const dt=b.date||(b.deliveryAt||b.admissionAt?formatDate(b.deliveryAt||b.admissionAt):"—");
-   return `<tr class="live-entry-row" onclick="openCustomerBillDetail('${safe(b.id)}')">
+   return `<tr class="live-entry-row" ontouchstart="startBillRowPress('${safe(b.id)}')" ontouchend="cancelBillRowPress()" ontouchmove="cancelBillRowPress()" onmousedown="startBillRowPress('${safe(b.id)}')" onmouseup="cancelBillRowPress()" onmouseleave="cancelBillRowPress()" onclick="handleBillRowClick('${safe(b.id)}')">
    <td>${i+1}</td>
    <td style="font-size:11px">${safe(dt)}</td>
    <td><b>${safe(formatVehicleNumber(b.registration)||b.registration||"—")}</b></td>
@@ -1638,7 +1782,7 @@ function startCustomerBillsListener(){
  if(!loggedPhone){$("customerBillCount").textContent="0";return;}
  const q=query(collection(db,"bills"),where("customerPhone","==",loggedPhone));
  customerBillsUnsub=onSnapshot(q,snap=>{
-  customerBillsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  customerBillsCache=snap.docs.map(d=>({id:d.id,...d.data()})).filter(b=>!b.hiddenByCustomer&&!localStorage.getItem("kuldeviHiddenBill_"+b.id));
   customerBillsCache.sort((a,b)=>{
    const at=a.updatedAt?.toMillis?.()||new Date(a.deliveryAt||a.admissionAt||0).getTime()||0;
    const bt=b.updatedAt?.toMillis?.()||new Date(b.deliveryAt||b.admissionAt||0).getTime()||0;
@@ -1751,30 +1895,15 @@ window.openCustomerBillDetail=function(id){
  if(!b)return;
  const items=b.items||[];
  const payments=b.payments||[];
+ const pendingPays=b.pendingPayments||[];
  const tot=num(b.total||b.grandTotal||0);
  const paid=payments.length?payments.reduce((s,p)=>s+num(p.amount),0):num(b.paid||0);
  const bal=Math.max(0,tot-paid);
- const g=garageSettings;
- const gParts=[];
- if(g.phone)gParts.push(`Mo: ${safe(g.phone)}`);
- if(g.address)gParts.push(`Add: ${safe(g.address)}`);
- if(g.pan)gParts.push(`PAN: ${safe(g.pan)}`);
- if(g.shopLicence)gParts.push(`Shop Licence: ${safe(g.shopLicence)}`);
- if(g.associationNumber)gParts.push(`Association No: ${safe(g.associationNumber)}`);
  $("customerBillsList").classList.add("hidden");
  $("customerBillDetailView").innerHTML=`
   <div class="row" style="margin-bottom:6px">
    <button type="button" class="dark" onclick="closeCustomerBillDetail()">← BACK</button>
-   <div style="display:flex;gap:5px;flex-wrap:wrap">
-    <button type="button" class="dark" style="padding:8px 10px;font-size:12px" onclick="printCustomerBill('${safe(b.id)}')">🖨️ Print</button>
-    <button type="button" style="background:#2563eb;color:#fff;padding:8px 10px;font-size:12px" onclick="downloadCustomerBillPDF('${safe(b.id)}')">📄 PDF</button>
-    <button type="button" class="green" style="padding:8px 10px;font-size:12px" onclick="shareCustomerBillWA('${safe(b.id)}')">📲 Share</button>
-   </div>
-  </div>
-  <div class="item" style="margin-top:6px">
-   ${g.logo?`<img src="${g.logo}" alt="Logo" style="max-height:48px;max-width:140px;object-fit:contain;margin-bottom:6px;display:block">`:""}
-   <strong style="font-size:17px">${safe(g.name||"Kuldevi Auto")}</strong>
-   ${gParts.length?`<div class="muted" style="font-size:11.5px;margin-top:4px">${gParts.join(" | ")}</div>`:""}
+   <button type="button" class="red" style="padding:7px 12px;font-size:12px" onclick="deleteCustomerBillOnly('${safe(b.id)}')">🗑️ Delete</button>
   </div>
   <div class="item">
    ${b.billNumber?`<div class="row"><b>Bill No</b><strong>${safe(b.billNumber)}</strong></div>`:""}
@@ -1785,8 +1914,7 @@ window.openCustomerBillDetail=function(id){
    ${b.paymentDueDate?`<div><b>Payment Due Date:</b> <strong style="color:#ea580c">${safe(b.paymentDueDate)}</strong></div>`:""}
   </div>
   <div class="sub-tabs-strip">
-   <button type="button" id="custTabBillBtn" class="sub-tab-btn active" onclick="switchCustBillTab('bill')">1. Bill (Parts &amp; Charges)</button>
-   <button type="button" id="custTabPayBtn" class="sub-tab-btn" onclick="switchCustBillTab('payment')">2. Payment (${payments.length})</button>
+   <div class="sub-tab-btn active" style="width:100%;cursor:default;text-align:center">Bill (Parts, Charges &amp; Payment Details)</div>
   </div>
   <div id="custPaneBill">
    <div class="notebook-wrap"><table class="notebook-table">
@@ -1797,16 +1925,19 @@ window.openCustomerBillDetail=function(id){
     }).join(""):'<tr><td colspan="5" class="muted" style="text-align:center">No items</td></tr>'}</tbody>
    </table></div>
   </div>
-  <div id="custPanePay" class="hidden">
+  <div id="custPanePay" style="margin-top:10px">
+   <strong style="font-size:12.5px;color:#0f172a;display:block;margin-bottom:4px">Payment Details</strong>
    <div class="notebook-wrap"><table class="notebook-table">
     <thead><tr><th>No</th><th>Date</th><th>Type</th><th>Mode</th><th>Amount ₹</th></tr></thead>
-    <tbody>${payments.length?payments.map((p,i)=>`<tr><td>${i+1}</td><td style="font-size:11px">${safe(p.date||formatDate(p.createdAt)||"—")}</td><td><b>${safe(p.stage||"Advance")}</b></td><td>${safe(p.mode||p.method||"Offline")}</td><td class="number" style="color:#16a34a">${money(p.amount)}</td></tr>`).join(""):'<tr><td colspan="5" class="muted" style="text-align:center">Abhi koi payment record nahi hai.</td></tr>'}</tbody>
+    <tbody>${payments.length?payments.map((p,i)=>`<tr><td>${i+1}</td><td style="font-size:11px">${safe(p.date||formatDate(p.createdAt)||"—")}</td><td><b>${safe(p.stage||"Advance")}</b></td><td>${safe(p.mode||p.method||"Offline")}${p.utr?` (UTR: ${safe(p.utr)})`:""}</td><td class="number" style="color:#16a34a">${money(p.amount)}</td></tr>`).join(""):'<tr><td colspan="5" class="muted" style="text-align:center">Abhi koi payment record nahi hai.</td></tr>'}</tbody>
    </table></div>
+   ${pendingPays.length?`<div class="item" style="margin-top:8px;border-color:#f59e0b;background:#fffbeb;font-size:12px"><strong>Pending Verification UTR:</strong>${pendingPays.map(pp=>`<div style="margin-top:3px">UTR: <b>${safe(pp.utr)}</b> · ${money(pp.amount)} · <span style="color:#d97706">${safe(pp.status||"Pending Admin Verification")}</span></div>`).join("")}</div>`:""}
   </div>
-  <div class="item" style="border:2px solid #1976b5">
+  <div class="item" style="border:2px solid #1976b5;margin-top:10px">
    <div class="row"><span>Total Bill:</span><strong style="color:#1976b5">${money(tot)}</strong></div>
    <div class="row" style="margin-top:4px;color:#16a34a"><span>Total Paid:</span><b>${money(paid)}</b></div>
    <div class="row" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);color:#ea580c"><b>Balance (Baki):</b><strong>${money(bal)}</strong></div>
+   <button type="button" class="green" style="width:100%;margin-top:10px;padding:11px;font-size:14px" onclick="openCustPayModal('${safe(b.id)}')">💳 Pay Now / Payment Options</button>
   </div>`;
  $("customerBillDetailView").classList.remove("hidden");
 };
@@ -2023,6 +2154,194 @@ window.closeCustomerBillDetail=function(){
     }
   }, 4950);
 })();
+
+
+let activeRenewType="puc";
+window.openRenewExpiryModal=function(type){
+ activeRenewType=type==="insurance"?"insurance":"puc";
+ const av=getActiveVehicleObj();
+ if(!av)return;
+ $("renewModalTitle").textContent=activeRenewType==="insurance"?"Update Insurance Date":"Update PUC Date";
+ $("renewModalSub").textContent=`Gaadi ${formatVehicleNumber(av.registration)||av.registration} ka naya ${activeRenewType==="insurance"?"Insurance":"PUC"} banwa liya ho to nayi expiry date save karein.`;
+ $("renewNewDateInput").value="";
+ $("renewExpiryModal").classList.remove("hidden");
+};
+window.closeRenewExpiryModal=function(){
+ $("renewExpiryModal").classList.add("hidden");
+};
+window.dismissOnlyExpiryModal=function(){
+ const av=getActiveVehicleObj();
+ if(av){
+  if(activeRenewType==="insurance"){
+   localStorage.setItem(`kuldeviDismissedIns_${loggedPhone}_${normalize(av.registration)}_${av.insuranceDate}`,"1");
+   if($("insuranceReminderBanner"))$("insuranceReminderBanner").classList.add("hidden");
+  }else{
+   localStorage.setItem(`kuldeviDismissedPuc_${loggedPhone}_${normalize(av.registration)}_${av.pucExpiryDate}`,"1");
+   if($("pucReminderBanner"))$("pucReminderBanner").classList.add("hidden");
+  }
+ }
+ closeRenewExpiryModal();
+};
+window.saveRenewedExpiryDate=async function(){
+ const av=getActiveVehicleObj();
+ const newDate=($("renewNewDateInput")?.value||"").trim();
+ if(!av||!newDate)return alert("Kripya nayi expiry date chunein.");
+ try{
+  const patch=activeRenewType==="insurance"?{insuranceDate:newDate,updatedAt:serverTimestamp()}:{pucStatus:"puc_date",pucExpiryDate:newDate,updatedAt:serverTimestamp()};
+  await updateDoc(doc(db,"vehicles",av.id),patch);
+  if(activeRenewType==="insurance"){
+   av.insuranceDate=newDate;
+   if($("insuranceReminderBanner"))$("insuranceReminderBanner").classList.add("hidden");
+  }else{
+   av.pucStatus="puc_date";
+   av.pucExpiryDate=newDate;
+   if($("pucReminderBanner"))$("pucReminderBanner").classList.add("hidden");
+  }
+  renderProfileVehicles();
+  refreshHomeVehicleCard();
+  closeRenewExpiryModal();
+ }catch(e){alert("Date update error: "+e.message);}
+};
+
+let activePayBillId=null;
+let activePayBillBalance=0;
+let billPressTimer=null;
+let billLongPressed=false;
+
+window.startBillRowPress=function(billId){
+ billLongPressed=false;
+ if(billPressTimer)clearTimeout(billPressTimer);
+ billPressTimer=setTimeout(()=>{
+  billLongPressed=true;
+  deleteCustomerBillOnly(billId);
+ },550);
+};
+window.cancelBillRowPress=function(){
+ if(billPressTimer){clearTimeout(billPressTimer);billPressTimer=null;}
+};
+window.handleBillRowClick=function(billId){
+ if(billLongPressed){billLongPressed=false;return;}
+ openCustomerBillDetail(billId);
+};
+
+window.openBottomPaymentPage=function(){
+ const unpaid=customerBillsCache.find(b=>{
+  const tot=num(b.total||b.grandTotal||0);
+  const pays=b.payments||[];
+  const paid=pays.length?pays.reduce((s,p)=>s+num(p.amount),0):num(b.paid||0);
+  return Math.max(0,tot-paid)>0;
+ });
+ const target=unpaid||customerBillsCache[0]||null;
+ openCustPayModal(target?target.id:null);
+};
+
+window.openCustPayModal=function(billId){
+ const b=billId?customerBillsCache.find(x=>x.id===billId):null;
+ activePayBillId=b?b.id:null;
+ const payments=b?(b.payments||[]):[];
+ const tot=b?num(b.total||b.grandTotal||0):0;
+ const paid=b?(payments.length?payments.reduce((s,p)=>s+num(p.amount),0):num(b.paid||0)):0;
+ const bal=Math.max(0,tot-paid);
+ activePayBillBalance=bal;
+
+ // 1. Chota Bill Summary Label
+ $("custPayBillSummary").innerHTML=b
+  ?`<div class="row"><b>Bill No: ${safe(b.billNumber||"—")}</b><span class="muted">${safe(formatVehicleNumber(b.registration)||b.registration||"")}</span></div>
+    <div class="row" style="margin-top:4px;font-size:12px"><span>Total: <b>${money(tot)}</b></span><span style="color:#16a34a">Paid: <b>${money(paid)}</b></span><span style="color:#ea580c">Baki: <b>${money(bal)}</b></span></div>`
+  :`<div class="row"><b>Advance Payment</b><span class="muted">Kuldevi Auto</span></div>
+    <div class="muted" style="font-size:11.5px;margin-top:3px">Niche diye QR par scan karke payment karein aur UTR submit karein.</div>`;
+
+ // 2. Bada QR Code Label (Only View, No Upload Button)
+ const g=garageSettings||{};
+ const upiId=(g.upiNumber||"").trim();
+ const adminMob=(g.phone||"8866972211").trim();
+ const qrSrc=(g.paymentQr||"").trim();
+ let qrImgHtml="";
+ if(qrSrc){
+  qrImgHtml=`<img src="${qrSrc}" alt="Admin Payment QR" style="width:100%;max-width:280px;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:12px;border:1px solid var(--border);display:block;margin:0 auto">`;
+ }else if(upiId.includes("@")){
+  const upiUri=`upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(g.name||"Kuldevi Auto")}${bal>0?`&am=${bal}`:""}&cu=INR`;
+  qrImgHtml=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(upiUri)}" alt="UPI QR" style="width:100%;max-width:280px;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:12px;border:1px solid var(--border);display:block;margin:0 auto">`;
+ }else{
+  qrImgHtml=`<div style="min-height:240px;display:flex;align-items:center;justify-content:center;padding:20px;border:1.5px dashed var(--border);border-radius:12px;color:#64748b;font-size:13px">Admin dwara QR Code upload hone par yahan bada QR dikhega.</div>`;
+ }
+ $("custPayQrCard").innerHTML=`${qrImgHtml}<div class="muted" style="font-size:11.5px;margin-top:8px">Admin QR Code Scan karke payment karein</div>`;
+
+ // 3. Ek row me Admin UPI ID + Ek row me Admin Mobile Number
+ $("custPayUpiRow").innerHTML=`
+  <div class="row" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:#f8fafc;margin-bottom:8px">
+   <div>
+    <div class="muted" style="font-size:11px">Admin UPI ID</div>
+    <strong style="color:#1976b5;font-size:13.5px">${safe(upiId||"Not set")}</strong>
+   </div>
+   ${upiId?`<button type="button" class="dark" style="padding:5px 10px;font-size:11.5px" onclick="navigator.clipboard?.writeText('${safe(upiId)}');alert('UPI ID copied!')">📋 Copy</button>`:""}
+  </div>
+  <div class="row" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:#f8fafc">
+   <div>
+    <div class="muted" style="font-size:11px">Admin Mobile Number</div>
+    <strong style="color:#111827;font-size:13.5px">${safe(adminMob)}</strong>
+   </div>
+   <button type="button" class="dark" style="padding:5px 10px;font-size:11.5px" onclick="navigator.clipboard?.writeText('${safe(adminMob)}');alert('Mobile Number copied!')">📋 Copy</button>
+  </div>`;
+
+ $("custUtrInput").value="";
+ $("custUtrMsg").textContent="";
+ $("custPayModal").classList.remove("hidden");
+};
+
+window.closeCustPayModal=function(){
+ $("custPayModal").classList.add("hidden");
+};
+
+window.submitCustomerUtrPayment=async function(){
+ const utr=($("custUtrInput")?.value||"").trim();
+ if(!utr)return message("custUtrMsg","Kripya UTR / Transaction ID number likhein.");
+ try{
+  const entry={
+   utr,amount:activePayBillBalance,
+   date:new Date().toISOString().slice(0,10),
+   status:"Pending Verification",
+   submittedAt:new Date().toISOString()
+  };
+  if(activePayBillId){
+   const b=customerBillsCache.find(x=>x.id===activePayBillId);
+   const nextPending=[...(b?.pendingPayments||[]),entry];
+   await updateDoc(doc(db,"bills",activePayBillId),{pendingPayments:nextPending,updatedAt:serverTimestamp()});
+   if(b){
+    b.pendingPayments=nextPending;
+    if(!$("billsPage").classList.contains("hidden")&&!$("customerBillDetailView").classList.contains("hidden")){
+     openCustomerBillDetail(b.id);
+    }
+   }
+  }else{
+   await addDoc(collection(db,"customerRequests"),{
+    type:"advance_payment",requestType:"advance_payment",serviceType:"advance_payment",purpose:"advance_payment",
+    sentBy:"customer",
+    customerId:currentCustomerId||null,
+    customerName:($("profName")?.value||"").trim()||"Customer",
+    customerPhone:($("profPhone")?.value||"").trim()||loggedPhone,
+    registration:normalize(getActiveVehicleObj()?.registration||""),
+    utr,amount:activePayBillBalance,
+    message:`Payment UTR: ${utr}`,
+    status:"pending",createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+   });
+  }
+  message("custUtrMsg","✅ Transaction ID submit ho gaya! Admin confirm karte hi update ho jayega.",true);
+  setTimeout(()=>closeCustPayModal(),1200);
+ }catch(e){message("custUtrMsg","Submit error: "+e.message);}
+};
+
+window.deleteCustomerBillOnly=async function(billId){
+ const b=customerBillsCache.find(x=>x.id===billId);
+ if(!b||!confirm("Kya aap yeh bill apne app se delete karna chahte hain? (Admin ke record me safe rahega)"))return;
+ localStorage.setItem("kuldeviHiddenBill_"+billId,"1");
+ try{
+  await updateDoc(doc(db,"bills",billId),{hiddenByCustomer:true,updatedAt:serverTimestamp()});
+ }catch(e){console.warn("Bill hide sync:",e);}
+ customerBillsCache=customerBillsCache.filter(x=>x.id!==billId);
+ closeCustomerBillDetail();
+ renderCustomerBillsList();
+};
 
 </script>
 </body>
