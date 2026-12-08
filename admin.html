@@ -408,6 +408,16 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .sub-tab-btn{flex:1;padding:9px 4px;border:none;border-radius:9px;background:transparent;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;text-align:center;margin:0}
 .sub-tab-btn.active{background:var(--card);color:#ea580c;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
 .page-title{font-size:18px;font-weight:900;margin:6px 0 10px}
+
+.stock-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+.stock-table th,.stock-table td{padding:7px 4px!important;font-size:11px!important;overflow-wrap:anywhere}
+.stock-table th:nth-child(1),.stock-table td:nth-child(1){width:30px;text-align:center}
+.stock-table th:nth-child(2),.stock-table td:nth-child(2){width:34%;white-space:normal;word-break:break-word}
+.stock-table th:nth-child(3),.stock-table td:nth-child(3){width:21%;white-space:normal;word-break:break-word}
+.stock-table th:nth-child(4),.stock-table td:nth-child(4){width:15%;text-align:right}
+.stock-table th:nth-child(5),.stock-table td:nth-child(5){width:11%;text-align:right}
+.stock-table th:nth-child(6),.stock-table td:nth-child(6){width:19%;text-align:right}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
@@ -513,7 +523,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
  </form>
  <div id="trackingResult" class="item hidden" aria-live="polite"></div>
  <p id="trackingMessage" class="muted" aria-live="polite"></p>
- <div id="customerGarageInfo" class="item hidden" style="margin-top:12px"></div>
+ <div id="customerGarageInfo" class="item hidden" style="display:none!important"></div>
 </section>
 
 <section id="adminSection" class="hidden">
@@ -819,11 +829,6 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
  <div class="card">
   <div class="row" style="margin-bottom:8px">
    <button type="button" class="dark" onclick="closeShivBillEditor()">← BACK</button>
-   <div style="display:flex;gap:5px;flex-wrap:wrap">
-    <button type="button" class="dark" style="padding:8px 10px;font-size:12px" onclick="printShivBill()">🖨️ Print</button>
-    <button type="button" style="background:#2563eb;color:#fff;padding:8px 10px;font-size:12px" onclick="downloadShivBillPDF()">📄 PDF</button>
-    <button type="button" class="green" style="padding:8px 10px;font-size:12px" onclick="shareShivBillWA()">📲 Share</button>
-   </div>
   </div>
   <h2 class="page-title" style="color:#ea580c">Bill Book &amp; Payment</h2>
   <div class="bill-box" style="margin-bottom:8px">
@@ -864,6 +869,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   </div>
 
   <div id="shivPanePayment" class="hidden">
+   <div id="shivPendingUtrBox"></div>
    <div class="bill-table-wrap">
     <table class="bill-table">
      <thead><tr><th>No</th><th>Date</th><th>Type</th><th>Mode</th><th>Amount ₹</th><th></th></tr></thead>
@@ -898,6 +904,8 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
       <input id="shivPayAmountInput" type="number" min="0" step="0.01" placeholder="₹ Amount" style="margin:3px 0 8px;padding:8px;font-size:12.5px">
      </div>
     </div>
+    <label>UTR / Transaction ID (Optional)</label>
+    <input id="shivPayUtrInput" placeholder="e.g. 434219876543" style="margin:3px 0 8px;padding:8px;font-size:12.5px">
     <button type="button" class="green" style="width:100%" onclick="addShivBillPayment()">＋ Add Payment</button>
    </div>
   </div>
@@ -909,6 +917,11 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   </div>
 
   <button type="button" class="green" style="width:100%;margin-top:8px;padding:13px" onclick="saveShivBill()">💾 SAVE BILL</button>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">
+   <button type="button" class="dark" style="padding:9px 6px;font-size:12px" onclick="printShivBill()">🖨️ Print</button>
+   <button type="button" style="background:#2563eb;color:#fff;padding:9px 6px;font-size:12px" onclick="downloadShivBillPDF()">📄 PDF</button>
+   <button type="button" class="green" style="padding:9px 6px;font-size:12px" onclick="shareShivBillWA()">📲 Share</button>
+  </div>
   <p id="shivBillSaveMsg" class="muted"></p>
  </div>
 </section>
@@ -918,7 +931,19 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
  <div class="card">
   <button class="dark" onclick="goHome()">← HOME</button>
   <h2 class="page-title">Stock List</h2>
-  <form id="stockForm">
+  <select id="stockSort" aria-label="Sort parts">
+   <option value="alpha_asc">Sort: Name (A → Z)</option>
+   <option value="alpha_desc">Sort: Name (Z → A)</option>
+   <option value="time_desc">Sort: Time (Newest First)</option>
+   <option value="time_asc">Sort: Time (Oldest First)</option>
+  </select>
+  <div id="stockList"></div>
+  <button type="button" id="addStockToggleBtn" class="green" style="width:100%;margin-top:10px" onclick="toggleStockForm()">＋ Add Stock</button>
+  <form id="stockForm" class="item hidden" style="margin-top:10px">
+   <div class="row" style="margin-bottom:6px">
+    <strong style="color:#ea580c">Add New Stock</strong>
+    <button type="button" class="dark" style="padding:4px 10px;font-size:11px" onclick="toggleStockForm(false)">Cancel</button>
+   </div>
    <label>Items Name</label>
    <input id="stockName" required placeholder="e.g. Clutch Plate, Engine Oil">
    <label>Model - Sub Model (e.g. Bajaj-Discover, Activa-125)</label>
@@ -929,13 +954,6 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <input id="stockRate" type="number" min="0" required>
    <button type="submit" class="green">SAVE STOCK</button>
   </form>
-  <select id="stockSort" aria-label="Sort parts">
-   <option value="alpha_asc">Sort: Name (A → Z)</option>
-   <option value="alpha_desc">Sort: Name (Z → A)</option>
-   <option value="time_desc">Sort: Time (Newest First)</option>
-   <option value="time_asc">Sort: Time (Oldest First)</option>
-  </select>
-  <div id="stockList"></div>
  </div>
 </section>
 
@@ -944,13 +962,6 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
  <div class="card">
   <button class="dark" onclick="goHome()">← HOME</button>
   <h2 class="page-title">Charges List</h2>
-  <form id="labourForm">
-   <label>Charge / Work Name</label>
-   <input id="labourName" required placeholder="e.g. General Service">
-   <label>Rate (₹)</label>
-   <input id="labourRate" type="number" min="0" step="0.01" required>
-   <button type="submit" class="green">SAVE CHARGE</button>
-  </form>
   <select id="labourSort" aria-label="Sort charges">
    <option value="alpha_asc">Sort: Name (A → Z)</option>
    <option value="alpha_desc">Sort: Name (Z → A)</option>
@@ -958,6 +969,18 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <option value="time_asc">Sort: Time (Oldest First)</option>
   </select>
   <div id="labourList"></div>
+  <button type="button" id="addLabourToggleBtn" class="green" style="width:100%;margin-top:10px" onclick="toggleLabourForm()">＋ Add Charge</button>
+  <form id="labourForm" class="item hidden" style="margin-top:10px">
+   <div class="row" style="margin-bottom:6px">
+    <strong style="color:#ea580c">Add New Charge</strong>
+    <button type="button" class="dark" style="padding:4px 10px;font-size:11px" onclick="toggleLabourForm(false)">Cancel</button>
+   </div>
+   <label>Charge / Work Name</label>
+   <input id="labourName" required placeholder="e.g. General Service">
+   <label>Rate (₹)</label>
+   <input id="labourRate" type="number" min="0" step="0.01" required>
+   <button type="submit" class="green">SAVE CHARGE</button>
+  </form>
  </div>
 </section>
 
@@ -1109,39 +1132,59 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   <button onclick="setTheme('light')">☀️ Light Theme</button>
 
   <hr>
-  <h3>Garage Details</h3>
-  <label>Garage Name</label>
-  <input id="garageName" value="Kuldevi Auto">
-  <label>Mobile Number</label>
-  <input id="garagePhone" value="8866972211">
-  <label>Address</label>
-  <input id="garageAddress" value="Manharpur-1, Rajkot">
-  <label>PAN Card</label>
-  <input id="garagePan" placeholder="Optional">
-  <label>Shop Licence</label>
-  <input id="garageShopLicence" placeholder="Optional">
-  <label>Association Number</label>
-  <input id="garageAssociationNumber" placeholder="Optional">
-  <label>Garage Logo (Upload Image)</label>
-  <input id="garageLogoFile" type="file" accept="image/*">
-  <input id="garageLogo" type="hidden">
-  <div id="garageLogoPreviewWrap" class="hidden" style="margin:6px 0 12px">
-   <img id="garageLogoPreview" alt="Logo Preview" style="max-height:80px;max-width:200px;border-radius:8px;border:1px solid var(--border);object-fit:contain;display:block;margin-bottom:6px">
-   <button type="button" class="red" onclick="clearGarageLogo()">REMOVE LOGO</button>
+  <button type="button" class="dark" style="width:100%;margin-bottom:8px;text-align:left;display:flex;justify-content:space-between;align-items:center" onclick="toggleSettingsPanel('garageDetailsPanel')"><span>🏪 Garage Details</span><span>▼</span></button>
+  <div id="garageDetailsPanel" class="item hidden" style="margin-bottom:10px">
+   <label>Garage Name</label>
+   <input id="garageName" value="Kuldevi Auto">
+   <label>Mobile Number</label>
+   <input id="garagePhone" value="8866972211">
+   <label>Address</label>
+   <input id="garageAddress" value="Manharpur-1, Rajkot">
+   <label>PAN Card</label>
+   <input id="garagePan" placeholder="Optional">
+   <label>Shop Licence</label>
+   <input id="garageShopLicence" placeholder="Optional">
+   <label>Association Number</label>
+   <input id="garageAssociationNumber" placeholder="Optional">
+   <label>Garage Logo (Upload Image)</label>
+   <input id="garageLogoFile" type="file" accept="image/*">
+   <input id="garageLogo" type="hidden">
+   <div id="garageLogoPreviewWrap" class="hidden" style="margin:6px 0 12px">
+    <img id="garageLogoPreview" alt="Logo Preview" style="max-height:80px;max-width:200px;border-radius:8px;border:1px solid var(--border);object-fit:contain;display:block;margin-bottom:6px">
+    <button type="button" class="red" onclick="clearGarageLogo()">REMOVE LOGO</button>
+   </div>
+   <button type="button" class="green" style="width:100%" onclick="saveGarageSettings('garageDetailsPanel')">SAVE GARAGE DETAILS</button>
   </div>
-  <button onclick="saveGarageSettings()">SAVE GARAGE DETAILS</button>
+
+  <button type="button" class="dark" style="width:100%;margin-bottom:8px;text-align:left;display:flex;justify-content:space-between;align-items:center" onclick="toggleSettingsPanel('paymentDetailsPanel')"><span>💳 Payment Details</span><span>▼</span></button>
+  <div id="paymentDetailsPanel" class="item hidden" style="margin-bottom:10px">
+   <label>Payment UPI ID / Number (Customer Payment ke liye)</label>
+   <input id="garageUpiNumber" placeholder="e.g. 8866972211@ybl ya 8866972211">
+   <label>Payment / Razorpay Link (Optional)</label>
+   <input id="garagePaymentLink" placeholder="https://rzp.io/...">
+   <label>Payment QR Code (Upload Image)</label>
+   <input id="garagePaymentQrFile" type="file" accept="image/*">
+   <input id="garagePaymentQr" type="hidden">
+   <div id="garageQrPreviewWrap" class="hidden" style="margin:6px 0 12px">
+    <img id="garageQrPreview" alt="QR Preview" style="max-height:120px;max-width:120px;border-radius:8px;border:1px solid var(--border);object-fit:contain;display:block;margin-bottom:6px">
+    <button type="button" class="red" onclick="clearGarageQr()">REMOVE QR</button>
+   </div>
+   <button type="button" class="green" style="width:100%" onclick="saveGarageSettings('paymentDetailsPanel')">SAVE PAYMENT DETAILS</button>
+  </div>
   <p id="settingsMessage" class="muted"></p>
 
-  <hr>
-  <h3>💾 Backup &amp; Restore (Data Backup)</h3>
-  <p class="muted">Apne pure garage data (Customers, Vehicles, Stock, Charges, Live Entries, Bills, Holidays &amp; Settings) ki JSON backup file download ya restore karein.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
-   <button type="button" class="green" onclick="downloadGarageBackup()">⬇ DOWNLOAD BACKUP (JSON)</button>
+  <button type="button" class="dark" style="width:100%;margin-bottom:8px;text-align:left;display:flex;justify-content:space-between;align-items:center" onclick="toggleSettingsPanel('backupDetailsPanel')"><span>💾 Backup &amp; Restore</span><span>▼</span></button>
+  <div id="backupDetailsPanel" class="item hidden" style="margin-bottom:10px">
+   <p class="muted" style="margin-top:0">Apne pure garage data (Customers, Vehicles, Stock, Charges, Live Entries, Bills, Holidays &amp; Settings) ki JSON backup file download ya restore karein.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+    <button type="button" class="green" style="width:100%" onclick="downloadGarageBackup()">⬇ DOWNLOAD BACKUP (JSON)</button>
+   </div>
+   <label style="margin-top:8px;display:block">Backup File (.json) se Restore Karein</label>
+   <input id="restoreBackupFile" type="file" accept=".json,application/json">
+   <button type="button" class="dark" style="width:100%" onclick="restoreGarageBackup()">⬆ RESTORE BACKUP</button>
+   <p id="backupRestoreMsg" class="muted"></p>
+   <button type="button" style="width:100%;margin-top:6px;background:#475569;color:#fff" onclick="toggleSettingsPanel('backupDetailsPanel',false)">← Back</button>
   </div>
-  <label style="margin-top:8px;display:block">Backup File (.json) se Restore Karein</label>
-  <input id="restoreBackupFile" type="file" accept=".json,application/json">
-  <button type="button" class="dark" onclick="restoreGarageBackup()">⬆ RESTORE BACKUP</button>
-  <p id="backupRestoreMsg" class="muted"></p>
  </div>
 </section>
 
@@ -3863,7 +3906,7 @@ $("stockForm").addEventListener("submit",async e=>{
    name:$("stockName").value.trim(),model:($("stockModel")?.value||"").trim(),quantity:num($("stockQty").value),
    rate:num($("stockRate").value),updatedAt:serverTimestamp()
   });
-  $("stockForm").reset();loadStock();
+  $("stockForm").reset();toggleStockForm(false);loadStock();
  }catch(e){alert(e.message)}
 });
 async function loadStock(){
@@ -3884,7 +3927,7 @@ function renderStock(){
   </div>
   <div class="stock-table-wrap notebook-wrap">
    <table class="stock-table notebook-table">
-    <thead><tr><th>Kram</th><th>Items Name</th><th>Model - Sub Model</th><th>Rate</th><th>Qty</th><th>Total</th></tr></thead>
+    <thead><tr><th>No</th><th>Items</th><th>Models</th><th>Rate</th><th>Qty</th><th>Total</th></tr></thead>
     <tbody>${items.map((x,index)=>`<tr class="live-entry-row stock-row" data-id="${safe(x.id)}">
      <td>${index+1}</td><td><b>${safe(x.name)}</b></td>
      <td style="font-size:11.5px">${safe(x.model||"—")}</td>
@@ -3943,6 +3986,7 @@ $("labourForm").addEventListener("submit",async event=>{
  try{
   await addDoc(collection(db,"labour"),{name,rate,updatedAt:serverTimestamp()});
   $("labourForm").reset();
+  toggleLabourForm(false);
   await loadLabour();
  }catch(error){alert(error.message)}
 });
@@ -4021,11 +4065,13 @@ async function loadHolidays(){
  try{
   const s=await getDocs(collection(db,"holidays"));
   const todayStr=new Date().toISOString().slice(0,10);
-  const holidays=s.docs.map(d=>d.data()).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  window._holidaysList=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const holidays=window._holidaysList;
   $("holidayList").innerHTML=holidays.length?`<div class="notebook-wrap"><table class="notebook-table"><thead><tr><th>No.</th><th>Date</th><th>Reason</th></tr></thead><tbody>${holidays.map((x,i)=>{
    const isComing=x.date&&x.date>=todayStr;
-   return `<tr style="${isComing?"background:color-mix(in srgb,var(--yellow) 18%,transparent)":""}"><td>${i+1}</td><td><b style="${isComing?"color:var(--yellow)":""}">${safe(x.date)}</b>${isComing?' <span class="tag" style="background:var(--yellow);color:#171717">Coming</span>':""}</td><td>${safe(x.reason)}</td></tr>`;
-  }).join("")}</tbody></table></div>`:"<p>No holidays.</p>";
+   return `<tr class="live-entry-row holiday-row" data-id="${safe(x.id)}" style="${isComing?"background:color-mix(in srgb,var(--yellow) 18%,transparent)":""}"><td>${i+1}</td><td><b style="${isComing?"color:var(--yellow)":""}">${safe(x.date)}</b>${isComing?' <span class="tag" style="background:var(--yellow);color:#171717">Coming</span>':""}</td><td>${safe(x.reason)}</td></tr>`;
+  }).join("")}</tbody></table></div><p class="muted" style="margin-top:6px">💡 Kisi bhi holiday par Long Press karke Edit ya Delete karein.</p>`:"<p>No holidays.</p>";
+  bindHolidayLongPress();
  }catch(e){$("holidayList").textContent=e.message}
 }
 
@@ -4112,7 +4158,8 @@ async function loadGarageSettings(){
    garageSettings={
     name:x.name||"",phone:x.phone||"",address:x.address||"",
     pan:x.pan||"",shopLicence:x.shopLicence||"",
-    associationNumber:x.associationNumber||"",logo:x.logo||""
+    associationNumber:x.associationNumber||"",logo:x.logo||"",
+    upiNumber:x.upiNumber||"",paymentLink:x.paymentLink||"",paymentQr:x.paymentQr||""
    };
   }
   $("garageName").value=garageSettings.name||"";
@@ -4122,10 +4169,22 @@ async function loadGarageSettings(){
   $("garageShopLicence").value=garageSettings.shopLicence||"";
   $("garageAssociationNumber").value=garageSettings.associationNumber||"";
   $("garageLogo").value=garageSettings.logo||"";
+  if($("garageUpiNumber"))$("garageUpiNumber").value=garageSettings.upiNumber||"";
+  if($("garagePaymentLink"))$("garagePaymentLink").value=garageSettings.paymentLink||"";
+  if($("garagePaymentQr"))$("garagePaymentQr").value=garageSettings.paymentQr||"";
+  if($("garageQrPreviewWrap")){
+   if(garageSettings.paymentQr){
+    $("garageQrPreview").src=garageSettings.paymentQr;
+    $("garageQrPreviewWrap").classList.remove("hidden");
+   }else{
+    $("garageQrPreview").removeAttribute("src");
+    $("garageQrPreviewWrap").classList.add("hidden");
+   }
+  }
   applyGarageSettingsUI();
  }catch(e){console.error("Garage settings load:",e)}
 }
-window.saveGarageSettings=async function(){
+window.saveGarageSettings=async function(panelToHide){
  try{
   const next={
    name:$("garageName").value.trim(),
@@ -4134,12 +4193,16 @@ window.saveGarageSettings=async function(){
    pan:$("garagePan").value.trim(),
    shopLicence:$("garageShopLicence").value.trim(),
    associationNumber:$("garageAssociationNumber").value.trim(),
-   logo:$("garageLogo").value.trim()
+   logo:$("garageLogo").value.trim(),
+   upiNumber:($("garageUpiNumber")?.value||"").trim(),
+   paymentLink:($("garagePaymentLink")?.value||"").trim(),
+   paymentQr:($("garagePaymentQr")?.value||"").trim()
   };
   await setDoc(doc(db,"settings","garage"),{...next,updatedAt:serverTimestamp()},{merge:true});
   garageSettings=next;
   applyGarageSettingsUI();
-  message("settingsMessage","Garage details saved.",true);
+  message("settingsMessage","Details saved.",true);
+  if(panelToHide&&$(panelToHide))$(panelToHide).classList.add("hidden");
  }catch(e){message("settingsMessage",e.message)}
 };
 loadGarageSettings();
@@ -4393,7 +4456,34 @@ window.updateShivBillTotals=function(){
  return {total,paid,balance:Math.max(0,total-paid)};
 };
 
+window.verifyCustomerUtr=function(idx){
+ const arr=activeShivBillState.pendingPayments||[];
+ const item=arr[idx];
+ if(!item)return;
+ activeShivBillState.payments.push({
+  date:item.date||new Date().toISOString().slice(0,10),
+  stage:"Online",
+  mode:"Online (UTR)",
+  utr:item.utr||"",
+  amount:num(item.amount)
+ });
+ arr.splice(idx,1);
+ activeShivBillState.pendingPayments=arr;
+ renderShivBillPayments();
+ updateShivBillTotals();
+};
+window.rejectCustomerUtr=function(idx){
+ const arr=activeShivBillState.pendingPayments||[];
+ arr.splice(idx,1);
+ activeShivBillState.pendingPayments=arr;
+ renderShivBillPayments();
+};
 window.renderShivBillPayments=function(){
+ const pBox=$("shivPendingUtrBox");
+ if(pBox){
+  const pend=activeShivBillState.pendingPayments||[];
+  pBox.innerHTML=pend.length?`<div class="item" style="border-color:#f59e0b;background:#fffbeb;margin-bottom:8px"><strong style="color:#b45309;font-size:12.5px">Customer Submitted UTR (Verify Karein):</strong>${pend.map((pp,idx)=>`<div class="row" style="margin-top:6px;padding-top:6px;border-top:1px dashed #fcd34d"><div><b>UTR: ${safe(pp.utr)}</b> · <span style="color:#16a34a;font-weight:800">${money(pp.amount)}</span><div class="muted" style="font-size:11px">${safe(pp.date||"")}</div></div><div style="display:flex;gap:4px"><button type="button" class="green" style="padding:4px 8px;font-size:11px" onclick="verifyCustomerUtr(${idx})">✓ Verify &amp; Add</button><button type="button" class="red" style="padding:4px 8px;font-size:11px" onclick="rejectCustomerUtr(${idx})">✕</button></div></div>`).join("")}</div>`:"";
+ }
  const tb=$("shivBillPayBody");
  tb.innerHTML=activeShivBillState.payments.length?activeShivBillState.payments.map((p,i)=>`
   <tr>
@@ -4413,9 +4503,11 @@ window.addShivBillPayment=function(){
   date:$("shivPayDateInput").value||new Date().toISOString().slice(0,10),
   stage:$("shivPayStageInput").value||"Advance",
   mode:$("shivPayModeInput").value||"Offline",
+  utr:($("shivPayUtrInput")?.value||"").trim(),
   amount:amt
  });
  $("shivPayAmountInput").value="";
+ if($("shivPayUtrInput"))$("shivPayUtrInput").value="";
  renderShivBillPayments();
  updateShivBillTotals();
 };
@@ -4449,7 +4541,7 @@ window.saveShivBill=async function(){
   hasService,
   serviceDate:hasService?billDate:(existingBill?.serviceDate||null),
   items,
-  payments:activeShivBillState.payments,
+  payments:activeShivBillState.payments,pendingPayments:activeShivBillState.pendingPayments||[],
   total,paid,balance,
   updatedAt:serverTimestamp()
  };
@@ -4585,8 +4677,8 @@ window.downloadShivBillPDF=async function(){
  const reg=(formatVehicleNumber($("shivBillVehicleSelect").value||"")||"Bill").replace(/[^A-Za-z0-9_-]/g,"_");
  const dt=$("shivBillDateInput").value||new Date().toISOString().slice(0,10);
  const wrap=document.createElement("div");
- wrap.style.background="#fff";
- wrap.innerHTML=buildShivBillPrintHTML();
+ wrap.style.cssText="background:#ffffff!important;color:#111827!important;padding:10px;";
+ wrap.innerHTML=`<style>#pdfBillRoot,#pdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#pdfBillRoot table{background:#ffffff!important;width:100%!important}#pdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style><div id="pdfBillRoot">${buildShivBillPrintHTML()}</div>`;
  document.body.appendChild(wrap);
  try{
   await html2pdf().set({margin:6,filename:`Kuldevi_Auto_${reg}_${dt}.pdf`,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(wrap).save();
@@ -4600,6 +4692,95 @@ window.shareShivBillWA=function(){
  const msg=`*KULDEVI AUTO - Bill*%0ABill No: ${activeShivBillState.billNumber||""}%0ACustomer: ${c.name}%0AVehicle: ${reg}%0ATotal: ${money(total)}%0APaid: ${money(paid)}%0A*Balance: ${money(balance)}*`;
  const ph=String(c.phone||"").replace(/\D/g,"").slice(-10);
  window.open(ph?`https://api.whatsapp.com/send?phone=91${ph}&text=${msg}`:`https://api.whatsapp.com/send?text=${msg}`,"_blank");
+};
+
+
+window.clearGarageQr=async function(){
+ if($("garagePaymentQr"))$("garagePaymentQr").value="";
+ if($("garagePaymentQrFile"))$("garagePaymentQrFile").value="";
+ if($("garageQrPreviewWrap"))$("garageQrPreviewWrap").classList.add("hidden");
+ await saveGarageSettings();
+};
+$("garagePaymentQrFile")?.addEventListener("change",e=>{
+ const file=e.target.files?.[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const maxSide=520;
+   let w=img.width,h=img.height;
+   if(w>maxSide||h>maxSide){
+    const ratio=Math.min(maxSide/w,maxSide/h);
+    w=Math.round(w*ratio);h=Math.round(h*ratio);
+   }
+   const cv=document.createElement("canvas");
+   cv.width=w;cv.height=h;
+   const ctx=cv.getContext("2d");
+   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
+   ctx.drawImage(img,0,0,w,h);
+   const dataUrl=cv.toDataURL("image/jpeg",0.86);
+   $("garagePaymentQr").value=dataUrl;
+   $("garageQrPreview").src=dataUrl;
+   $("garageQrPreviewWrap").classList.remove("hidden");
+  };
+  img.src=String(reader.result||"");
+ };
+ reader.readAsDataURL(file);
+});
+
+
+window.toggleStockForm=function(force){
+ const f=$("stockForm");
+ if(!f)return;
+ const show=typeof force==="boolean"?force:f.classList.contains("hidden");
+ f.classList.toggle("hidden",!show);
+ if(show)f.scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+window.toggleLabourForm=function(force){
+ const f=$("labourForm");
+ if(!f)return;
+ const show=typeof force==="boolean"?force:f.classList.contains("hidden");
+ f.classList.toggle("hidden",!show);
+ if(show)f.scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+window.toggleSettingsPanel=function(id,force){
+ const el=$(id);
+ if(!el)return;
+ const show=typeof force==="boolean"?force:el.classList.contains("hidden");
+ el.classList.toggle("hidden",!show);
+};
+function bindHolidayLongPress(){
+ bindRowLongPress($("holidayList"),".holiday-row",
+  el=>editHolidayItem(el.dataset.id),
+  el=>{
+   const h=(window._holidaysList||[]).find(x=>x.id===el.dataset.id);
+   if(!h)return;
+   openRowActionSheet(h.date||"Holiday",`
+    <button type="button" class="green" onclick="closeRowActionSheet();editHolidayItem('${safe(h.id)}')">✏️ EDIT HOLIDAY</button>
+    <button type="button" class="red" onclick="closeRowActionSheet();deleteHolidayItem('${safe(h.id)}')">🗑️ DELETE HOLIDAY</button>
+   `);
+  }
+ );
+}
+window.editHolidayItem=async function(id){
+ const h=(window._holidaysList||[]).find(x=>x.id===id);
+ if(!h)return;
+ const dt=prompt("Holiday Date (YYYY-MM-DD):",h.date||"");
+ if(dt===null)return;
+ const rsn=prompt("Reason:",h.reason||"");
+ if(rsn===null)return;
+ try{
+  await updateDoc(doc(db,"holidays",id),{date:dt.trim(),reason:rsn.trim(),updatedAt:serverTimestamp()});
+  loadHolidays();
+ }catch(e){alert(e.message);}
+};
+window.deleteHolidayItem=async function(id){
+ if(!confirm("Kya aap yeh holiday delete karna chahte hain?"))return;
+ try{
+  await deleteDoc(doc(db,"holidays",id));
+  loadHolidays();
+ }catch(e){alert(e.message);}
 };
 
 </script>
