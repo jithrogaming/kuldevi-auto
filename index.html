@@ -787,6 +787,12 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <button type="button" class="dark" style="width:100%;margin-top:10px;padding:11px;font-size:14px" onclick="closeCustPayModal()">← Back</button>
   </div>
  </div>
+ <div id="qrZoomModal" class="hidden" style="position:fixed;inset:0;background:#ffffff;z-index:2600;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px">
+  <button type="button" class="dark" style="position:absolute;top:14px;right:14px;padding:8px 14px;font-size:16px;border-radius:999px" onclick="closeQrZoomModal()">✕</button>
+  <img id="qrZoomImg" alt="QR Code Full Screen" style="width:min(92vw,420px);max-height:74vh;height:auto;object-fit:contain;border:1.5px solid #e2e8f0;border-radius:16px;padding:10px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,0.12)">
+  <div class="muted" style="font-size:13px;margin-top:12px;font-weight:700">Scan QR Code to Pay</div>
+  <button type="button" class="dark" style="width:min(92vw,320px);margin-top:16px;padding:12px;font-size:15px" onclick="closeQrZoomModal()">← Back</button>
+ </div>
  <div id="acceptPopupBackdrop" class="hidden" style="position:fixed;inset:0;background:#0009;z-index:1000" onclick="closeAcceptPopup()"></div>
  <div id="acceptPopupModal" class="card hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,360px);z-index:1001;border:2px solid #168342;margin:0;text-align:center;box-shadow:0 10px 30px #000b">
   <h3 id="acceptPopupTitle" style="color:#168342;margin-top:0">✅ Request Accepted!</h3>
@@ -2138,14 +2144,14 @@ window.openCustPayModal=function(billId){
  const qrSrc=(g.paymentQr||"").trim();
  let qrImgHtml="";
  if(qrSrc){
-  qrImgHtml=`<img src="${qrSrc}" alt="Admin Payment QR" style="width:100%;max-width:280px;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:12px;border:1px solid var(--border);display:block;margin:0 auto">`;
+  qrImgHtml=`<img src="${qrSrc}" alt="Admin Payment QR" onclick="openQrZoomModal(this.src)" style="cursor:zoom-in;width:100%;max-width:280px;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:12px;border:1px solid var(--border);display:block;margin:0 auto">`;
  }else if(upiId.includes("@")){
   const upiUri=`upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(g.name||"Kuldevi Auto")}${bal>0?`&am=${bal}`:""}&cu=INR`;
-  qrImgHtml=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(upiUri)}" alt="UPI QR" style="width:100%;max-width:280px;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:12px;border:1px solid var(--border);display:block;margin:0 auto">`;
+  qrImgHtml=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(upiUri)}" alt="UPI QR" onclick="openQrZoomModal(this.src)" style="cursor:zoom-in;width:100%;max-width:280px;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:12px;border:1px solid var(--border);display:block;margin:0 auto">`;
  }else{
   qrImgHtml=`<div style="min-height:240px;display:flex;align-items:center;justify-content:center;padding:20px;border:1.5px dashed var(--border);border-radius:12px;color:#64748b;font-size:13px">Admin dwara QR Code upload hone par yahan bada QR dikhega.</div>`;
  }
- $("custPayQrCard").innerHTML=`${qrImgHtml}<div class="muted" style="font-size:11.5px;margin-top:8px">Admin QR Code Scan karke payment karein</div>`;
+ $("custPayQrCard").innerHTML=`${qrImgHtml}<div class="muted" style="font-size:11.5px;margin-top:8px">🔍 QR par tap karke full-screen zoom karein</div>`;
 
  // 3. Pay Direct + GPay/PhonePe/Paytm + Combined Mobile Number & UPI ID Card
  $("custPayUpiRow").innerHTML=`
@@ -2227,21 +2233,44 @@ window.deleteCustomerBillOnly=async function(billId){
 };
 
 
+window.openQrZoomModal=function(src){
+ if(!src||!$("qrZoomModal")||!$("qrZoomImg"))return;
+ $("qrZoomImg").src=src;
+ $("qrZoomModal").classList.remove("hidden");
+};
+window.closeQrZoomModal=function(){
+ if($("qrZoomModal"))$("qrZoomModal").classList.add("hidden");
+};
 window.launchDirectUpiApp=function(app,upiId,amt,billNo){
  const pa=(upiId||"").trim();
  if(!pa||!pa.includes("@")){
-  alert("Direct GPay/PhonePe/Paytm ke liye Admin Panel → Garage Details me valid UPI ID (jaise name@ybl) save hona zaroori hai. Abhi aap QR scan ya number copy karke payment karein.");
+  alert("Direct GPay/PhonePe/Paytm ke liye Admin Panel → Garage Details me valid UPI ID (jaise name@ybl) save hona zaroori hai. Abhi aap QR code scan karke payment karein.");
   return;
  }
  const pn=encodeURIComponent((garageSettings?.name||"Kuldevi Auto").trim());
  const tn=encodeURIComponent(billNo?("Kuldevi Auto Bill "+billNo):"Kuldevi Auto Payment");
  const am=amt>0?`&am=${encodeURIComponent(String(amt))}`:"";
  const qs=`pa=${encodeURIComponent(pa)}&pn=${pn}${am}&cu=INR&tn=${tn}`;
- let url=`upi://pay?${qs}`;
- if(app==="gpay")url=`tez://upi/pay?${qs}`;
- else if(app==="phonepe")url=`phonepe://pay?${qs}`;
- else if(app==="paytm")url=`paytmmp://pay?${qs}`;
- window.location.href=url;
+ const isAndroid=/android/i.test(navigator.userAgent||"");
+ let targetUrl=`upi://pay?${qs}`;
+ if(isAndroid){
+  let pkg="";
+  if(app==="gpay")pkg=";package=com.google.android.apps.nbu.paisa.user";
+  else if(app==="phonepe")pkg=";package=com.phonepe.app";
+  else if(app==="paytm")pkg=";package=net.one97.paytm";
+  targetUrl=`intent://pay?${qs}#Intent;scheme=upi${pkg};end`;
+ }else{
+  if(app==="gpay")targetUrl=`tez://upi/pay?${qs}`;
+  else if(app==="phonepe")targetUrl=`phonepe://pay?${qs}`;
+  else if(app==="paytm")targetUrl=`paytmmp://pay?${qs}`;
+ }
+ const a=document.createElement("a");
+ a.href=targetUrl;
+ a.target="_blank";
+ a.rel="noopener noreferrer";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
 };
 
 </script>
