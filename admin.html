@@ -1410,7 +1410,7 @@ window.openPage=function(id){
  });
  if(id==="homePage")loadHomeCounts();
  if(id==="businessPage")loadBills();
- if(id==="customerPage")renderCustomers();
+ if(id==="customerPage")loadCustomers();
  if(id==="livePage"){if($("liveListView")){$("liveListView").classList.remove("hidden");$("liveBillView").classList.add("hidden");}loadLiveEntries();}
  if(id==="servicePage")loadRequests();
  if(id==="stockPage")loadStock();
@@ -2068,7 +2068,7 @@ async function loadLiveEntries(){
    getDocs(collection(db,"liveEntries")),
    getDocs(collection(db,"bills"))
   ]);
-  const liveBills=billSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const liveBills=billSnap.docs.map(d=>({id:d.id,...d.data()})).filter(b=>!b.hiddenByAdmin);
   liveEntries=snap.docs.map(d=>{
    const entry={id:d.id,...d.data()};
    const matchingBills=liveBills.filter(b=>
@@ -3039,7 +3039,7 @@ $("createBillForm").addEventListener("submit",async e=>{
    getDocs(collection(db,"bills"))
   ]);
   const currentEntries=liveSnap.docs.map(d=>({id:d.id,...d.data()}));
-  const currentBills=billSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const currentBills=billSnap.docs.map(d=>({id:d.id,...d.data()})).filter(b=>!b.hiddenByAdmin);
   const activeEntry=currentEntries.find(entry=>entry.status==="in_garage"&&normalize(entry.registration)===normalize(v.registration));
   const matchingActiveBills=currentBills.filter(bill=>
    (activeEntry&&(bill.id===activeEntry.billId||bill.liveEntryId===activeEntry.id||
@@ -3176,7 +3176,7 @@ window.finishBillWithoutDelivery=async function(){
 async function loadBills(){
  try{
   const s=await getDocs(collection(db,"bills"));
-  bills=s.docs.map(d=>({id:d.id,...d.data()}));
+  bills=s.docs.map(d=>({id:d.id,...d.data()})).filter(b=>!b.hiddenByAdmin);
   bills.sort((a,b)=>{
    const at=a.updatedAt?.toMillis?.()||new Date(a.deliveryAt||a.admissionAt||0).getTime()||0;
    const bt=b.updatedAt?.toMillis?.()||new Date(b.deliveryAt||b.admissionAt||0).getTime()||0;
@@ -3225,7 +3225,7 @@ window.deleteBillRecord=async function(id){
  const b=bills.find(x=>x.id===id);
  if(!b||!confirm(`Delete bill "${b.billNumber||b.customerName}"?`))return;
  try{
-  await deleteDoc(doc(db,"bills",id));
+  await updateDoc(doc(db,"bills",id),{hiddenByAdmin:true,updatedAt:serverTimestamp()});
   await loadBills();
   await loadHomeCounts();
  }catch(e){alert("Delete error: "+e.message)}
@@ -3536,7 +3536,13 @@ async function syncAcceptedGarageRequestsToLive(docsList){
   if(!$("livePage").classList.contains("hidden"))loadLiveEntries();
  }
 }
+let adminCustUnsub=null;
 function startAdminRequestsListener(){
+ if(!adminCustUnsub){
+  adminCustUnsub=onSnapshot(collection(db,"customers"),()=>{
+   loadCustomers();
+  },e=>console.error("Admin customers listener:",e));
+ }
  if(adminReqUnsub)return;
  adminReqUnsub=onSnapshot(collection(db,"customerRequests"),snap=>{
   syncAcceptedGarageRequestsToLive(snap.docs);
@@ -3586,9 +3592,12 @@ window.openIncomingRequestDetail=function(id){
   <button type="button" class="dark" onclick="closeIncomingRequestDetail()">← CLOSE</button>
   <h3 style="margin-top:8px">${safe(r.customerName||"Customer")} — ${safe(requestTypeName(r))}</h3>
   <div><b>Mobile:</b> ${safe(r.phone||"—")}</div>
+  ${r.email?`<div><b>Email:</b> ${safe(r.email)}</div>`:""}
   <div><b>Vehicle:</b> ${safe(formatVehicleNumber(r.registration)||r.registration||"—")}${r.model?` (${safe(r.model)})`:""}</div>
   <div><b>Date:</b> ${safe(formatDate(r.createdAt||r.updatedAt))}</div>
-  ${(r.serviceLocation||r.address)?`<div><b>Location / Address:</b> ${safe(r.serviceLocation||r.address)}</div>`:""}
+  ${(r.serviceLocation||r.address)?`<div><b>Address:</b> ${safe(r.serviceLocation||r.address)}</div>`:""}
+  ${r.liveLocation?`<div><b>Location Link:</b> ${safe(r.liveLocation)}</div>`:""}
+  ${Array.isArray(r.vehicles)&&r.vehicles.length?`<div style="margin-top:8px"><b>Submitted Vehicles (${r.vehicles.length}):</b>${r.vehicles.map((v,idx)=>`<div class="item" style="margin:4px 0;padding:8px"><b>${idx+1}. ${safe(formatVehicleNumber(v.registration)||v.registration)}</b> (${safe(v.fuelType||"Petrol")})<br>Model: ${safe(v.model||"—")} ${v.modelYear?`(${safe(v.modelYear)})`:""}<br>PUC: ${v.fuelType==="EV"?"EV (N/A)":v.pucStatus==="non_puc"?"Non PUC":safe(v.pucExpiry||"—")} | Insurance: ${safe(v.insuranceExpiry||"—")}</div>`).join("")}</div>`:""}
   <div style="margin-top:6px"><b>Details:</b> ${safe(r.message||"")}</div>
   <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
    <button type="button" class="green" onclick="handleAdminRequestStatus('${safe(r.id)}','accepted')">✅ ACCEPT</button>
@@ -3606,6 +3615,8 @@ function requestTypeName(request){
  if(kind.includes("service"))return "Service Request";
  if(kind.includes("payment"))return "Payment Request";
  if(kind.includes("puc"))return "PUC Request";
+ if(kind.includes("new_customer_joined"))return "Naya Customer Juda Hai";
+ if(kind.includes("new_customer_registration"))return "New Customer Registration";
  if(kind.includes("visit")||kind.includes("customer"))return "Visit Request";
  return kind?kind.replace(/_/g," ").replace(/\b\w/g,char=>char.toUpperCase()):"Request";
 }
@@ -3699,6 +3710,64 @@ window.handleAdminRequestStatus=async function(id,newStatus){
   await updateDoc(doc(db,"customerRequests",id),{
    status:newStatus,updatedAt:serverTimestamp()
   });
+  if(newStatus==="accepted"&&String(r.requestType||"").toLowerCase()==="new_customer_joined"){
+   closeIncomingRequestDetail();
+   await loadCustomers();
+   await loadIncomingCustomerRequests();
+   await loadRequests();
+   await loadHomeCounts();
+   alert("Naya Customer notification accept ho gaya! Customer List me pehle se saved hai.");
+   return;
+  }
+  const isNewReg=String(r.requestType||"").toLowerCase()==="new_customer_registration";
+  if(newStatus==="accepted"&&isNewReg){
+   const cleanPhone=String(r.phone||"").replace(/\D/g,"").slice(-10);
+   const cleanEmail=String(r.email||"").trim().toLowerCase();
+   let custDoc=customers.find(c=>(cleanEmail&&String(c.email||"").toLowerCase()===cleanEmail)||(cleanPhone&&c.phone===cleanPhone));
+   let custId=custDoc?.id||null;
+   const custPayload={
+    name:String(r.customerName||"Customer").trim(),
+    phone:cleanPhone,
+    address:String(r.address||"").trim(),
+    email:cleanEmail,
+    liveLocation:String(r.liveLocation||"").trim(),
+    updatedAt:serverTimestamp()
+   };
+   if(custId){
+    await updateDoc(doc(db,"customers",custId),custPayload);
+   }else{
+    const ref=await addDoc(collection(db,"customers"),{...custPayload,createdAt:serverTimestamp()});
+    custId=ref.id;
+   }
+   const vList=Array.isArray(r.vehicles)?r.vehicles:[];
+   for(const v of vList){
+    const reg=normalize(v.registration||"");
+    if(!reg)continue;
+    const dup=vehicles.find(ex=>ex.customerId===custId&&normalize(ex.registration)===reg);
+    if(!dup){
+     await addDoc(collection(db,"vehicles"),{
+      customerId:custId,
+      customerName:custPayload.name,
+      customerPhone:cleanPhone,
+      registration:reg,
+      fuelType:v.fuelType||"Petrol",
+      model:String(v.model||"").trim(),
+      modelYear:String(v.modelYear||"").trim(),
+      pucStatus:v.fuelType==="EV"?"non_puc":(v.pucStatus||"puc_date"),
+      pucExpiry:(v.fuelType==="EV"||v.pucStatus==="non_puc")?"":(v.pucExpiry||""),
+      insuranceExpiry:v.insuranceExpiry||"",
+      createdAt:serverTimestamp()
+     });
+    }
+   }
+   closeIncomingRequestDetail();
+   await loadCustomers();
+   await loadIncomingCustomerRequests();
+   await loadRequests();
+   await loadHomeCounts();
+   alert("Naya Customer aur Vehicle details save ho gayi hain!");
+   return;
+  }
   const isPuc=String(r.requestType||"").toLowerCase().includes("puc")||String(r.type||"").toLowerCase().includes("puc");
   if(newStatus==="accepted"&&!isPuc){
    const reg=normalize(r.registration||"");
@@ -4105,23 +4174,7 @@ function applyGarageSettingsUI(){
   previewImg.removeAttribute("src");
   previewWrap.classList.add("hidden");
  }
- const custInfo=$("customerGarageInfo");
- if(custInfo){
-  const rows=[];
-  if(g.logo)rows.push(`<img src="${g.logo}" alt="Garage Logo" style="max-height:52px;max-width:150px;object-fit:contain;border-radius:6px;margin-bottom:6px;display:block">`);
-  if(g.name)rows.push(`<div><b>${safe(g.name)}</b></div>`);
-  if(g.phone)rows.push(`<div><b>Mobile:</b> ${safe(g.phone)}</div>`);
-  if(g.address)rows.push(`<div><b>Address:</b> ${safe(g.address)}</div>`);
-  if(g.pan)rows.push(`<div><b>PAN Card:</b> ${safe(g.pan)}</div>`);
-  if(g.shopLicence)rows.push(`<div><b>Shop Licence:</b> ${safe(g.shopLicence)}</div>`);
-  if(g.associationNumber)rows.push(`<div><b>Association No:</b> ${safe(g.associationNumber)}</div>`);
-  if(rows.length){
-   custInfo.innerHTML=rows.join("");
-   custInfo.classList.remove("hidden");
-  }else{
-   custInfo.classList.add("hidden");
-  }
- }
+
 }
 $("garageLogoFile").addEventListener("change",e=>{
  const file=e.target.files?.[0];
@@ -4292,7 +4345,7 @@ let activeShivBillState={customerId:null,billId:null,liveEntry:null,payments:[],
 window.renderCustomerDetailBills=function(custId){
  const wrap=$("custDetailBillsWrap");
  if(!wrap)return;
- const custBills=bills.filter(b=>b.customerId===custId).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+ const custBills=bills.filter(b=>b.customerId===custId&&!b.hiddenByAdmin).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
  if(!custBills.length){
   wrap.innerHTML='<p class="muted">Abhi koi bill nahi hai. Upar <b>＋ NEW BILL</b> par click karke naya bill banayein.</p>';
   return;
@@ -4328,7 +4381,7 @@ window.renderCustomerDetailBills=function(custId){
 window.deleteCustBillRecord=async function(billId,custId){
  if(!confirm("Kya aap is bill ko delete karna chahte hain?"))return;
  try{
-  await deleteDoc(doc(db,"bills",billId));
+  await updateDoc(doc(db,"bills",billId),{hiddenByAdmin:true,updatedAt:serverTimestamp()});
   bills=bills.filter(b=>b.id!==billId);
   renderCustomerDetailBills(custId);
  }catch(e){alert("Delete bill error: "+e.message);}
