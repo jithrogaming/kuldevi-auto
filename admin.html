@@ -282,9 +282,9 @@ body{display:flex;justify-content:center;align-items:flex-start}
   @keyframes admSlideIn { to { opacity: 1; transform: translateX(0); } }
   @keyframes admProgress { from { width: 0%; } to { width: 100%; } }
 /* HEADER (OLD LAYOUT + NEW ORANGE/LIGHT COLOR) */
-header{position:relative;width:100%;height:130px;background:linear-gradient(135deg,#ea580c,#c2410c);text-align:center;padding:8px 14px 6px;border-bottom:4px solid #ea580c;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-header .header-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;z-index:0}
-header .header-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.42);padding:6px 16px;border-radius:14px}
+header{position:relative;width:100%;min-height:92px;height:auto;background:linear-gradient(135deg,#ea580c,#c2410c);text-align:center;padding:0;border-bottom:4px solid #ea580c;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center}
+header .header-bg{position:relative;width:100%;height:auto;display:block;object-fit:cover;background:#fff;z-index:0}
+header .header-content{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.42);padding:4px 14px;border-radius:12px;white-space:nowrap}
 header h1{margin:4px 0;color:#ffd000;font-size:23px}
 header p{margin:4px 0 0;color:#fff;font-size:13px}
 .dash-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
@@ -536,42 +536,24 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 
 <!-- HOME -->
 <section id="homePage">
- <div class="dash-list">
-  <div class="dash-ring">
-   <button class="dash-btn" onclick="openPage('livePage')">
-    <span class="dash-left"><span class="dash-label">Live &amp;<br>Request</span></span>
-    <span class="dash-count-box"><strong id="liveTodayCount" class="dash-count">0</strong></span>
+ <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+  <button type="button" class="dash-btn" style="width:100%;min-height:68px;border:1.5px solid var(--border);border-radius:18px;padding:14px 16px;box-shadow:0 2px 10px rgba(15,23,42,0.05)" onclick="openPage('livePage')">
+   <span class="dash-left"><span class="dash-label" style="font-size:16px;font-weight:900">Live &amp; Request</span></span>
+   <span class="dash-count-box"><strong id="liveTodayCount" class="dash-count">0</strong></span>
+  </button>
+  <button type="button" class="dash-btn" style="width:100%;min-height:68px;border:1.5px solid var(--border);border-radius:18px;padding:14px 16px;box-shadow:0 2px 10px rgba(15,23,42,0.05)" onclick="openPage('servicePage')">
+   <span class="dash-left"><span class="dash-label" style="font-size:16px;font-weight:900">Your Request</span><span id="yourReqHomeBadge" class="tag hidden" style="font-size:10px;padding:2px 6px"></span></span>
+   <span class="dash-count-box"><strong id="serviceRequestCount" class="dash-count">0</strong></span>
+  </button>
+  <button id="customerListButton" type="button" class="dash-btn dash-center-btn" style="width:100%;min-height:68px;justify-content:center;border:1.5px solid var(--border);border-radius:18px;padding:14px 16px;box-shadow:0 2px 10px rgba(15,23,42,0.05)" onclick="openPage('customerPage')">
+   <span class="dash-left" style="align-items:center"><span class="dash-label" style="font-size:16px;font-weight:900">Customer &amp; Bill Book</span></span>
+  </button>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <button type="button" class="dash-btn dash-center-btn" style="min-height:84px;justify-content:center;border:1.5px solid var(--border);border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(15,23,42,0.05)" onclick="openPage('stockPage')">
+    <span class="dash-left" style="align-items:center"><span class="dash-label" style="font-size:16px;font-weight:900">Stock</span></span>
    </button>
-  </div>
-  <div class="dash-ring">
-   <button class="dash-btn" onclick="openPage('servicePage')">
-    <span class="dash-left"><span class="dash-label">Your<br>Request</span><span id="yourReqHomeBadge" class="tag hidden" style="font-size:10px;padding:2px 6px"></span></span>
-    <span class="dash-count-box"><strong id="serviceRequestCount" class="dash-count">0</strong></span>
-   </button>
-  </div>
-  <div class="dash-ring" style="grid-column:span 2">
-   <button id="customerListButton" class="dash-btn dash-center-btn" type="button" onclick="openPage('customerPage')">
-    <span class="dash-left"><span class="dash-label">Customer &amp; Bill Book</span></span>
-   </button>
-  </div>
-  <div class="dash-ring">
-   <button class="dash-btn dash-center-btn" onclick="openPage('stockPage')">
-    <span class="dash-left"><span class="dash-label">Stock</span></span>
-   </button>
-  </div>
-  <div class="dash-ring">
-   <button class="dash-btn dash-center-btn" onclick="openPage('labourPage')">
-    <span class="dash-left"><span class="dash-label">Charges</span></span>
-   </button>
-  </div>
-  <div class="dash-ring">
-   <button class="dash-btn dash-center-btn" onclick="openPage('customerTrackingSection')">
-    <span class="dash-left"><span class="dash-label">Track</span></span>
-   </button>
-  </div>
-  <div class="dash-ring">
-   <button class="dash-btn" onclick="openPage('holidayPage')">
-    <span class="dash-left"><span class="dash-label">Holyday</span><span id="nextHolidayBadge" style="font-size:11px;color:#ea580c;font-weight:800"></span></span>
+   <button type="button" class="dash-btn dash-center-btn" style="min-height:84px;justify-content:center;border:1.5px solid var(--border);border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(15,23,42,0.05)" onclick="openPage('labourPage')">
+    <span class="dash-left" style="align-items:center"><span class="dash-label" style="font-size:16px;font-weight:900">Charges</span></span>
    </button>
   </div>
  </div>
@@ -923,11 +905,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   </div>
 
   <button type="button" class="green" style="width:100%;margin-top:8px;padding:13px" onclick="saveShivBill()">💾 SAVE BILL</button>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">
-   <button type="button" class="dark" style="padding:9px 6px;font-size:12px" onclick="printShivBill()">🖨️ Print</button>
-   <button type="button" style="background:#2563eb;color:#fff;padding:9px 6px;font-size:12px" onclick="downloadShivBillPDF()">📄 PDF</button>
-   <button type="button" class="green" style="padding:9px 6px;font-size:12px" onclick="shareShivBillWA()">📲 Share</button>
-  </div>
+  <button type="button" style="width:100%;background:#2563eb;color:#fff;margin-top:8px;padding:12px;font-size:14px" onclick="downloadShivBillPDF()">📄 Save PDF</button>
   <p id="shivBillSaveMsg" class="muted"></p>
  </div>
 </section>
@@ -1191,6 +1169,9 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <p id="backupRestoreMsg" class="muted"></p>
    <button type="button" style="width:100%;margin-top:6px;background:#475569;color:#fff" onclick="toggleSettingsPanel('backupDetailsPanel',false)">← Back</button>
   </div>
+  <button type="button" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#334155;color:#fff;margin-top:8px" onclick="openPage('holidayPage')">
+   <span>📅 Garage Holiday <span id="nextHolidayBadge" style="font-size:11px;color:#fdba74;font-weight:700;margin-left:6px"></span></span><span>▶</span>
+  </button>
  </div>
 </section>
 
@@ -4125,19 +4106,21 @@ function applyGarageSettingsUI(){
   previewWrap.classList.add("hidden");
  }
  const custInfo=$("customerGarageInfo");
- const rows=[];
- if(g.logo)rows.push(`<img src="${g.logo}" alt="Garage Logo" style="max-height:52px;max-width:150px;object-fit:contain;border-radius:6px;margin-bottom:6px;display:block">`);
- if(g.name)rows.push(`<div><b>${safe(g.name)}</b></div>`);
- if(g.phone)rows.push(`<div><b>Mobile:</b> ${safe(g.phone)}</div>`);
- if(g.address)rows.push(`<div><b>Address:</b> ${safe(g.address)}</div>`);
- if(g.pan)rows.push(`<div><b>PAN Card:</b> ${safe(g.pan)}</div>`);
- if(g.shopLicence)rows.push(`<div><b>Shop Licence:</b> ${safe(g.shopLicence)}</div>`);
- if(g.associationNumber)rows.push(`<div><b>Association No:</b> ${safe(g.associationNumber)}</div>`);
- if(rows.length){
-  custInfo.innerHTML=rows.join("");
-  custInfo.classList.remove("hidden");
- }else{
-  custInfo.classList.add("hidden");
+ if(custInfo){
+  const rows=[];
+  if(g.logo)rows.push(`<img src="${g.logo}" alt="Garage Logo" style="max-height:52px;max-width:150px;object-fit:contain;border-radius:6px;margin-bottom:6px;display:block">`);
+  if(g.name)rows.push(`<div><b>${safe(g.name)}</b></div>`);
+  if(g.phone)rows.push(`<div><b>Mobile:</b> ${safe(g.phone)}</div>`);
+  if(g.address)rows.push(`<div><b>Address:</b> ${safe(g.address)}</div>`);
+  if(g.pan)rows.push(`<div><b>PAN Card:</b> ${safe(g.pan)}</div>`);
+  if(g.shopLicence)rows.push(`<div><b>Shop Licence:</b> ${safe(g.shopLicence)}</div>`);
+  if(g.associationNumber)rows.push(`<div><b>Association No:</b> ${safe(g.associationNumber)}</div>`);
+  if(rows.length){
+   custInfo.innerHTML=rows.join("");
+   custInfo.classList.remove("hidden");
+  }else{
+   custInfo.classList.add("hidden");
+  }
  }
 }
 $("garageLogoFile").addEventListener("change",e=>{
@@ -4336,9 +4319,7 @@ window.renderCustomerDetailBills=function(custId){
    if(!b)return;
    openRowActionSheet(`Bill - ${formatVehicleNumber(b.registration)||b.date||""}`,`
     <button type="button" class="green" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'})">✏️ EDIT BILL / PAYMENT</button>
-    <button type="button" class="dark" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'}).then(()=>printShivBill())">🖨️ PRINT BILL</button>
-    <button type="button" style="background:#2563eb;color:#fff" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'}).then(()=>downloadShivBillPDF())">📄 DOWNLOAD PDF</button>
-    <button type="button" class="green" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'}).then(()=>shareShivBillWA())">📲 SHARE WHATSAPP</button>
+    <button type="button" style="background:#2563eb;color:#fff" onclick="closeRowActionSheet();openShivBillEditor({customerId:'${safe(custId)}',billId:'${safe(b.id)}'}).then(()=>downloadShivBillPDF())">📄 SAVE PDF</button>
     <button type="button" class="red" onclick="closeRowActionSheet();deleteCustBillRecord('${safe(b.id)}','${safe(custId)}')">🗑️ DELETE BILL</button>
    `);
   }
@@ -4708,24 +4689,41 @@ window.downloadShivBillPDF=async function(){
  const dt=$("shivBillDateInput").value||new Date().toISOString().slice(0,10);
  const fname=`Kuldevi_Auto_${reg}_${dt}.pdf`;
  const wrap=document.createElement("div");
- wrap.style.cssText="background:#ffffff!important;color:#111827!important;padding:10px;";
- wrap.innerHTML=`<style>#pdfBillRoot,#pdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#pdfBillRoot table{background:#ffffff!important;width:100%!important}#pdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style><div id="pdfBillRoot">${buildShivBillPrintHTML()}</div>`;
+ wrap.style.cssText="position:fixed;inset:0;background:#ffffff;color:#111827;padding:14px;z-index:9999;overflow:auto;";
+ const root=document.createElement("div");
+ root.id="pdfBillRoot";
+ root.style.cssText="max-width:740px;margin:0 auto;background:#ffffff;color:#111827;";
+ root.innerHTML=`<style>#pdfBillRoot,#pdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#pdfBillRoot table{background:#ffffff!important;width:100%!important}#pdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style>${buildShivBillPrintHTML()}`;
+ wrap.appendChild(root);
  document.body.appendChild(wrap);
+ await new Promise(r=>setTimeout(r,120));
  try{
-  const worker=html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(wrap);
+  const worker=html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(root);
   const blob=await worker.outputPdf("blob");
-  const file=new File([blob],fname,{type:"application/pdf"});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:fname});
-  }else{
-   const url=URL.createObjectURL(blob);
+  let handled=false;
+  try{
+   const file=new File([blob],fname,{type:"application/pdf"});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:fname});
+    handled=true;
+   }
+  }catch(_){}
+  if(!handled){
+   const dataUrl=await new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>res(fr.result);
+    fr.onerror=rej;
+    fr.readAsDataURL(blob);
+   });
    const a=document.createElement("a");
-   a.href=url;a.download=fname;
-   document.body.appendChild(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),4000);
+   a.href=dataUrl;
+   a.download=fname;
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
   }
  }catch(e){
-  if(e?.name!=="AbortError")alert("PDF save karne ke liye phone Settings → Apps → Kuldevi Auto → Permissions → Files & Media Allow karein, ya Print button se Save as PDF karein.");
+  if(e?.name!=="AbortError")alert("PDF save error: "+(e?.message||"Phone Settings → Apps → Kuldevi Auto → Permissions → Files & Media Allow karein."));
  }finally{wrap.remove();}
 };
 window.shareShivBillWA=function(){
