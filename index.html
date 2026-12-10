@@ -2305,11 +2305,11 @@ window.openCustPayModal=function(billId){
  // 3. Pay Direct + GPay/PhonePe/Paytm + Combined Mobile Number & UPI ID Card
  $("custPayUpiRow").innerHTML=`
   <div style="margin-bottom:4px">
-   <button type="button" style="width:100%;background:#1a73e8;color:#fff;padding:10px;border-radius:10px;font-size:13px;font-weight:800;margin:0 0 6px" onclick="launchDirectUpiApp('upi','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">📲 Pay Direct (GPay / PhonePe / Paytm)</button>
-   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
-    <button type="button" class="dark" style="padding:7px 4px;font-size:11.5px;margin:0" onclick="launchDirectUpiApp('gpay','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">GPay</button>
-    <button type="button" style="background:#5f259f;color:#fff;padding:7px 4px;font-size:11.5px;margin:0" onclick="launchDirectUpiApp('phonepe','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">PhonePe</button>
-    <button type="button" style="background:#00baf2;color:#0f172a;padding:7px 4px;font-size:11.5px;margin:0" onclick="launchDirectUpiApp('paytm','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">Paytm</button>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#1a73e8;color:#fff" onclick="launchDirectUpiApp('upi','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">📲 Pay Direct</button>
+    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#334155;color:#fff" onclick="launchDirectUpiApp('gpay','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">GPay</button>
+    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#5f259f;color:#fff" onclick="launchDirectUpiApp('phonepe','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">PhonePe</button>
+    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#00baf2;color:#0f172a" onclick="launchDirectUpiApp('paytm','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">Paytm</button>
    </div>
   </div>`;
 
@@ -2391,7 +2391,7 @@ window.closeQrZoomModal=function(){
  if($("qrZoomModal"))$("qrZoomModal").classList.add("hidden");
 };
 window.launchDirectUpiApp=function(app,upiId,amt,billNo){
- const pa=(upiId||"").trim();
+ const pa=(upiId||"").replace(/\s+/g,"").toLowerCase();
  if(!pa||!pa.includes("@")){
   alert("Direct GPay/PhonePe/Paytm ke liye Admin Panel → Garage Details me valid UPI ID (jaise name@ybl) save hona zaroori hai. Abhi aap QR code scan karke payment karein.");
   return;
@@ -2413,13 +2413,7 @@ window.launchDirectUpiApp=function(app,upiId,amt,billNo){
   else if(app==="phonepe")targetUrl=`phonepe://pay?${qs}`;
   else if(app==="paytm")targetUrl=`paytmmp://pay?${qs}`;
  }
- try{
-  const f=document.createElement("iframe");
-  f.style.cssText="display:none;width:0;height:0;border:0;";
-  f.src=targetUrl;
-  document.body.appendChild(f);
-  setTimeout(()=>{try{f.remove();}catch(_){}},2500);
- }catch(_){}
+ try{(window.top||window).location.href=targetUrl;}catch(_){window.location.href=targetUrl;}
  setTimeout(()=>{
   if(document.visibilityState==="visible"&&$("custUtrMsg")){
    $("custUtrMsg").textContent="Agar UPI app open na ho to 'Show QR Code' par click karke QR scan karein (ya Chrome me kholkar pay karein).";
