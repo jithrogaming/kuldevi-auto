@@ -1531,6 +1531,7 @@ async function loadDashboard(){
   labourItems=ls.docs.map(d=>({id:d.id,...d.data()}));
   rateItems=rs.docs.map(d=>({id:d.id,...d.data()}));
   fillCustomerSelects();
+  renderCustomers();
   startAdminRequestsListener();
   await Promise.all([loadHomeCounts(),loadGarageSettings()]);
  }catch(e){alert("Loading error: "+e.message)}
@@ -1707,6 +1708,78 @@ $("newCustomerForm").addEventListener("submit",async e=>{
 });
 
 // CUSTOMER LIST
+let _syncingMissingBillCust=false;
+async function loadCustomers(){
+ try{
+  const [cs,vs,bs,rs,ls]=await Promise.all([
+   getDocs(collection(db,"customers")),
+   getDocs(collection(db,"vehicles")),
+   getDocs(collection(db,"bills")),
+   getDocs(collection(db,"customerRequests")),
+   getDocs(collection(db,"liveEntries"))
+  ]);
+  customers=cs.docs.map(d=>({id:d.id,...d.data()}));
+  vehicles=vs.docs.map(d=>({id:d.id,...d.data()}));
+  const activeBills=bs.docs.map(d=>({id:d.id,...d.data()})).filter(b=>!b.hiddenByAdmin);
+  const custReqs=rs.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.sentBy==="customer");
+  const liveAll=ls.docs.map(d=>({id:d.id,...d.data()}));
+  if(!_syncingMissingBillCust){
+   _syncingMissingBillCust=true;
+   try{
+    const byId=new Map(),byEmail=new Map(),byPhone=new Map();
+    const indexCust=c=>{
+     if(c.id)byId.set(c.id,c);
+     const em=String(c.email||"").trim().toLowerCase();
+     if(em)byEmail.set(em,c);
+     const ph=String(c.phone||"").replace(/\D/g,"").slice(-10);
+     if(ph.length===10)byPhone.set(ph,c);
+    };
+    customers.forEach(indexCust);
+    const recoverFromSource=async src=>{
+     const sId=src.customerId||"";
+     const sEmail=String(src.email||src.customerEmail||"").trim().toLowerCase();
+     const sPhone=String(src.phone||src.customerPhone||"").replace(/\D/g,"").slice(-10);
+     const sName=String(src.customerName||src.name||"").trim();
+     const sAddr=String(src.address||src.customerAddress||src.location||"").trim();
+     const sReg=normalize(src.registration||"");
+     const sModel=String(src.model||src.vehicleModel||"").trim();
+     if(!sName&&!sPhone&&!sEmail)return;
+     let cust=(sId&&byId.get(sId))||(sEmail&&byEmail.get(sEmail))||(sPhone.length===10&&byPhone.get(sPhone))||null;
+     if(!cust){
+      const payload={name:sName||"Customer",phone:sPhone,address:sAddr,email:sEmail,createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+      const cRef=await addDoc(collection(db,"customers"),payload);
+      cust={id:cRef.id,...payload};
+      customers.push(cust);
+      indexCust(cust);
+     }else{
+      const patch={};
+      if(sEmail&&!cust.email){patch.email=sEmail;cust.email=sEmail;}
+      if(sAddr&&!cust.address){patch.address=sAddr;cust.address=sAddr;}
+      if(sName&&(!cust.name||cust.name==="Customer")){patch.name=sName;cust.name=sName;}
+      if(Object.keys(patch).length){
+       patch.updatedAt=serverTimestamp();
+       await updateDoc(doc(db,"customers",cust.id),patch).catch(()=>{});
+       indexCust(cust);
+      }
+     }
+     const delVehs=Array.isArray(cust.deletedVehicles)?cust.deletedVehicles.map(normalize):[];
+     if(sReg&&!delVehs.includes(sReg)&&!vehicles.some(v=>normalize(v.registration)===sReg)){
+      const vData={customerId:cust.id,customerName:cust.name||sName||"Customer",customerPhone:cust.phone||sPhone,registration:sReg,model:sModel,fuelType:src.fuelType||"Petrol",createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+      const vRef=await addDoc(collection(db,"vehicles"),vData);
+      vehicles.push({id:vRef.id,...vData});
+     }
+    };
+    for(const r of custReqs)await recoverFromSource(r);
+    for(const l of liveAll)await recoverFromSource(l);
+    for(const b of activeBills)await recoverFromSource(b);
+   }finally{_syncingMissingBillCust=false;}
+  }
+  fillCustomerSelects();
+  renderCustomers();
+ }catch(e){
+  if($("customerList"))$("customerList").textContent=e.message;
+ }
+}
 function renderCustomers(){
  const s=($("customerSearch").value||"").toLowerCase().trim();
  const filtered=customers.filter(c=>{
@@ -1825,8 +1898,19 @@ window.openCustomer=function(id){
 window.deleteAdminVehicle=async function(vId,custId){
  if(!confirm("Kya aap is vehicle ko delete karna chahte hain?"))return;
  try{
+  const vObj=vehicles.find(v=>v.id===vId);
+  const reg=normalize(vObj?.registration||"");
   await deleteDoc(doc(db,"vehicles",vId));
   vehicles=vehicles.filter(v=>v.id!==vId);
+  if(reg&&custId){
+   const cObj=customers.find(c=>c.id===custId);
+   const prev=Array.isArray(cObj?.deletedVehicles)?cObj.deletedVehicles.map(normalize):[];
+   if(!prev.includes(reg)){
+    const next=[...prev,reg];
+    await updateDoc(doc(db,"customers",custId),{deletedVehicles:next,updatedAt:serverTimestamp()}).catch(()=>{});
+    if(cObj)cObj.deletedVehicles=next;
+   }
+  }
   openCustomer(custId);
   toggleCustDetailSection("custVehicleFormWrap",true);
   if(typeof renderCustomers==="function")renderCustomers();
@@ -3155,7 +3239,7 @@ window.confirmBillDelivery=async function(){
   if(visits.length)visits[visits.length-1]={...visits[visits.length-1],exitAt:delivery};
   else visits.push({entryAt:billData.admissionAt||null,exitAt:delivery,reason:"Delivered"});
   await updateDoc(doc(db,"bills",lastSavedBillId),{
-   deliveryAt:delivery,status:"delivered",visits,updatedAt:serverTimestamp()
+   deliveryAt:delivery,status:"delivered",visits,hiddenByCustomer:false,updatedAt:serverTimestamp()
   });
   if(lastSavedLiveEntryId){
    await updateDoc(doc(db,"liveEntries",lastSavedLiveEntryId),{
@@ -3553,6 +3637,7 @@ function startAdminRequestsListener(){
  }
  if(adminReqUnsub)return;
  adminReqUnsub=onSnapshot(collection(db,"customerRequests"),snap=>{
+  loadCustomers();
   syncAcceptedGarageRequestsToLive(snap.docs);
   loadHomeCounts();
   if(!$("servicePage").classList.contains("hidden")&&$("requestDetails").classList.contains("hidden"))loadRequests();
@@ -4608,6 +4693,7 @@ window.saveShivBill=async function(){
   items,
   payments:activeShivBillState.payments,pendingPayments:activeShivBillState.pendingPayments||[],
   total,paid,balance,
+  hiddenByCustomer:false,
   updatedAt:serverTimestamp()
  };
  try{
