@@ -19,7 +19,7 @@ header .header-bg{position:relative;width:100%;height:auto;display:block;object-
 header .header-content{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:1;display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.42);padding:4px 14px;border-radius:12px;white-space:nowrap}
 header h1{margin:4px 0;color:#ffd000;font-size:23px}
 header p{margin:4px 0 0;color:#fff;font-size:13px}
-main{width:100%;padding:12px 14px;flex:1}
+main{width:100%;padding:8px 12px;flex:1}
 .card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:15px;margin:10px 0;box-shadow:0 4px 12px rgba(0,0,0,0.03)}
 h2,h3{margin-top:4px}
 input,select,textarea{width:100%;padding:10px 12px;margin:6px 0 11px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;background:var(--input);color:var(--text);outline:none}
@@ -67,7 +67,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .ath-card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:15px;margin:8px 0;box-shadow:0 2px 10px rgba(15,23,42,0.04)}
 .ath-hero-card{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:16px;margin:8px 0;box-shadow:0 2px 12px rgba(15,23,42,0.05)}
 .ath-cta-pill{background:#111827;color:#fff;border-radius:999px;padding:10px 16px;font-size:12.5px;font-weight:800;white-space:nowrap;margin:0}
-.ath-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.ath-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:5px 0}
 .ath-mini-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:13px 12px;text-align:left;color:#111827;margin:0;box-shadow:0 2px 8px rgba(15,23,42,0.04);display:flex;flex-direction:column;gap:6px;width:100%}
 .ath-mini-top{display:flex;justify-content:space-between;align-items:center;width:100%}
 .ath-ico{width:34px;height:34px;border-radius:10px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:17px}
@@ -314,11 +314,11 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .ka-btn-track{background:#0f172a;color:#fff!important;border:1.5px solid #0f172a}
 .ka-btn-book{background:#0f172a!important;color:#fff!important;border:1.5px solid #0f172a!important}
 .ka-btn-view{background:#0f172a!important;color:#fff!important;border:1.5px solid #0f172a!important}
-#homeVehicleSummaryCard,.ath-hero-card{padding:14px 15px!important;border-radius:18px!important;border:1px solid #e2e8f0!important;box-shadow:0 2px 10px rgba(15,23,42,0.05)!important;margin:10px 0!important}
-.ka-veh-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+#homeVehicleSummaryCard,.ath-hero-card{padding:11px 13px!important;border-radius:16px!important;border:1px solid #e2e8f0!important;box-shadow:0 2px 8px rgba(15,23,42,0.05)!important;margin:5px 0!important}
+.ka-veh-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
 .ka-veh-mini-box{background:#fff;border:1.5px solid #1e293b;border-radius:10px;padding:6px 5px;font-size:10.5px;font-weight:800;color:#0f172a;line-height:1.25;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;min-width:0;text-align:center}
 .ka-veh-mini-box span{white-space:normal;word-break:break-word}
-.ka-status-row{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:8px;background:#fff;border:1px solid #475569;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:800;color:#0f172a;max-width:100%}
+.ka-status-row{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:5px;background:#fff;border:1px solid #475569;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;color:#0f172a;max-width:100%}
 .ka-bill-badge{background:#dcfce7;color:#0f172a;border:1.5px solid #0f172a;border-radius:10px;min-width:36px;height:34px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;align-self:flex-end;margin-top:8px}
 .mini-ok-btn{background:#dc2626;color:#fff;border:none;border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;cursor:pointer;margin-left:3px;vertical-align:middle;flex-shrink:0}
 
@@ -563,21 +563,31 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 <main>
  
 
- <!-- MOBILE OTP LOGIN -->
+ <!-- EMAIL / GMAIL LOGIN (NO REDIRECT) -->
  <section id="customerLoginSection" class="card">
-  <h2 class="page-title">Customer Login (Mobile OTP)</h2>
-  <p class="muted">App open karne ke liye apna mobile number OTP se verify karein.</p>
-  <label>Mobile Number (+91)</label>
-  <input id="otpPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
-  <div id="recaptcha-container" style="margin:6px 0"></div>
-  <button type="button" id="sendOtpBtn" class="green" style="width:100%">SEND OTP</button>
-
-  <div id="otpVerifyBox" class="hidden" style="margin-top:12px">
-   <label>Enter 6-Digit OTP</label>
-   <input id="otpCode" type="text" maxlength="6" inputmode="numeric" placeholder="6-digit OTP">
-   <button type="button" id="verifyOtpBtn" class="green" style="width:100%">VERIFY OTP &amp; LOGIN</button>
-   <button type="button" id="resetOtpBtn" class="dark" style="width:100%;margin-top:6px">CHANGE MOBILE NUMBER</button>
+  <div id="loginMethodBox">
+   <h2 class="page-title">Customer Login</h2>
+   <p class="muted" style="margin-bottom:10px">Apna Gmail ID aur Password daal kar Login ya New Account banayein. (Ek baar link karne ke baad Mobile Number se bhi Login ho jayega)</p>
+   <label>Gmail ID (ya Linked Mobile Number)</label>
+   <input id="loginEmailInput" type="text" inputmode="email" placeholder="example@gmail.com ya 10-digit mobile">
+   <label>Password</label>
+   <input id="loginPassInput" type="password" placeholder="Kam se kam 6 characters">
+   <div style="display:flex;gap:8px">
+    <button type="button" id="emailSignInBtn" class="green" style="flex:1">LOGIN</button>
+    <button type="button" id="emailSignUpBtn" class="dark" style="flex:1">NEW ACCOUNT</button>
+   </div>
   </div>
+
+  <div id="linkPhoneBox" class="hidden">
+   <h2 class="page-title">Mobile Number Link Karein</h2>
+   <p id="linkGmailText" class="muted" style="margin-bottom:8px;font-weight:700;color:#0f172a"></p>
+   <p class="muted" style="margin-bottom:10px">Apne garage records, gaadi aur bills dekhne ke liye sirf ek baar apna 10-digit mobile number darj karein.</p>
+   <label>Mobile Number (+91)</label>
+   <input id="linkPhoneInput" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
+   <button type="button" id="linkPhoneSaveBtn" class="green" style="width:100%">SAVE &amp; OPEN APP</button>
+   <button type="button" id="linkPhoneLogoutBtn" class="dark" style="width:100%;margin-top:6px">SWITCH GMAIL ACCOUNT</button>
+  </div>
+
   <p id="otpMessage" class="muted" aria-live="polite"></p>
  </section>
 
@@ -591,7 +601,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <div id="serviceReminder30Banner" class="item hidden" style="border-color:#ea580c;background:#fff1e6;color:#9a3412;padding:11px 12px;font-size:13px" aria-live="polite"></div>
    <div id="homeRequestStatusMsg" class="item hidden" style="border-color:#16a34a;background:#f0fdf4;padding:11px 12px;font-size:13px" aria-live="polite"></div>
 
-   <div id="homeVehiclePills" style="display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:2px 0 8px;-webkit-overflow-scrolling:touch"></div>
+   <div id="homeVehiclePills" style="display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 5px;-webkit-overflow-scrolling:touch"></div>
 
    <div class="ath-hero-card" id="homeVehicleSummaryCard" style="align-items:center">
     <div style="flex:1;min-width:0">
@@ -630,18 +640,18 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    </div>
 
    <div class="ath-grid-2">
-    <button type="button" class="ath-mini-card" style="justify-content:space-between;min-height:94px;padding:14px" onclick="openBreakdownPage()">
+    <button type="button" class="ath-mini-card" style="justify-content:space-between;min-height:78px;padding:11px 12px" onclick="openBreakdownPage()">
      <div style="font-size:15.5px;font-weight:900;color:#0f172a;line-height:1.25">Roadside<br>Assistance</div>
      <div style="font-size:12px;color:#e11d48;font-weight:800;margin-top:8px">24×7 Help →</div>
     </button>
 
-    <button type="button" class="ath-mini-card" style="justify-content:space-between;min-height:94px;padding:14px" onclick="openCustomerPage('customerBillsPage')">
+    <button type="button" class="ath-mini-card" style="justify-content:space-between;min-height:78px;padding:11px 12px" onclick="openCustomerPage('customerBillsPage')">
      <div style="font-size:15.5px;font-weight:900;color:#0f172a;line-height:1.25">Your Bill</div>
      <span id="customerBillCount" class="ka-bill-badge">0</span>
     </button>
    </div>
 
-   <div id="upcomingHolidayBanner" class="item hidden" style="border:1px solid #fde047;background:#fef9c3;color:#713f12;border-radius:16px;padding:12px 14px;margin-top:10px"></div>
+   <div id="upcomingHolidayBanner" class="item hidden" style="border:1px solid #fde047;background:#fef9c3;color:#713f12;border-radius:14px;padding:10px 12px;margin-top:6px"></div>
 
    <div class="ath-card hidden" id="homeGarageCard" style="margin-top:10px;padding:14px">
     <img id="homeGarageLogo" alt="Kuldevi Auto" style="max-height:48px;max-width:150px;object-fit:contain;margin-bottom:6px;display:none">
@@ -817,7 +827,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
- getAuth,RecaptchaVerifier,signInWithPhoneNumber,onAuthStateChanged,signOut
+ getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
  getFirestore,collection,doc,getDoc,getDocs,query,where,onSnapshot,
@@ -909,52 +919,81 @@ window.openCustomerPage=function(id){
  input.addEventListener("input",()=>{input.value=formatVehicleNumber(input.value)});
 });
 
-// MOBILE OTP AUTH
-let confirmationResult=null,recaptchaVerifier=null,currentCustomerId=null,currentVehicleId=null,loggedPhone="";
-function setupRecaptcha(){
- if(recaptchaVerifier)return;
- recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
-}
-$("sendOtpBtn").addEventListener("click",async()=>{
- const phone=$("otpPhone").value.trim();
- if(!validPhone(phone))return message("otpMessage","Valid 10-digit mobile number enter karein.");
- $("sendOtpBtn").disabled=true;
- $("otpMessage").textContent="OTP bheja ja raha hai...";
+// EMAIL (GMAIL) & LINKED-MOBILE AUTH (NO POPUP/REDIRECT)
+let currentCustomerId=null,currentVehicleId=null,loggedPhone="";
+
+$("emailSignInBtn").addEventListener("click",async()=>{
+ const raw=$("loginEmailInput").value.trim();
+ const pw=$("loginPassInput").value;
+ if(!raw||!pw)return message("otpMessage","Gmail ID (ya Mobile) aur Password dono darj karein.");
+ let em=raw;
+ const digits=raw.replace(/\D/g,"");
+ if(!raw.includes("@")&&validPhone(digits.slice(-10))){
+  const p=digits.slice(-10);
+  const savedEmail=localStorage.getItem("kuldeviEmailForPhone_"+p);
+  if(!savedEmail)return message("otpMessage","Is device par pehli baar apna Gmail ID aur Password daal kar Login karein.");
+  em=savedEmail;
+ }
+ $("emailSignInBtn").disabled=true;
+ $("otpMessage").textContent="Login ho raha hai...";
  $("otpMessage").className="muted";
  try{
-  setupRecaptcha();
-  confirmationResult=await signInWithPhoneNumber(auth,"+91"+phone,recaptchaVerifier);
-  $("otpVerifyBox").classList.remove("hidden");
-  message("otpMessage","OTP bhej diya gaya hai! 6-digit OTP enter karein.",true);
+  await signInWithEmailAndPassword(auth,em,pw);
  }catch(err){
-  message("otpMessage","OTP error: "+err.message);
-  if(recaptchaVerifier){recaptchaVerifier.clear();recaptchaVerifier=null;}
+  message("otpMessage","Login error: "+err.message);
  }finally{
-  $("sendOtpBtn").disabled=false;
+  $("emailSignInBtn").disabled=false;
  }
 });
-$("verifyOtpBtn").addEventListener("click",async()=>{
- const code=$("otpCode").value.trim();
- if(!confirmationResult)return message("otpMessage","Pehle SEND OTP dabayein.");
- if(!/^\d{6}$/.test(code))return message("otpMessage","6-digit OTP enter karein.");
- $("verifyOtpBtn").disabled=true;
- $("otpMessage").textContent="OTP verify ho raha hai...";
+
+$("emailSignUpBtn").addEventListener("click",async()=>{
+ const em=$("loginEmailInput").value.trim();
+ const pw=$("loginPassInput").value;
+ if(!em||!em.includes("@")||pw.length<6)return message("otpMessage","New Account ke liye Valid Gmail ID aur kam se kam 6-character password darj karein.");
+ $("emailSignUpBtn").disabled=true;
+ $("otpMessage").textContent="Account banaya ja raha hai...";
  $("otpMessage").className="muted";
  try{
-  await confirmationResult.confirm(code);
+  await createUserWithEmailAndPassword(auth,em,pw);
  }catch(err){
-  message("otpMessage","Galat OTP: "+err.message);
+  message("otpMessage","Sign Up error: "+err.message);
  }finally{
-  $("verifyOtpBtn").disabled=false;
+  $("emailSignUpBtn").disabled=false;
  }
 });
-$("resetOtpBtn").addEventListener("click",()=>{
- confirmationResult=null;
- $("otpVerifyBox").classList.add("hidden");
- $("otpCode").value="";
- $("otpMessage").textContent="";
- if(recaptchaVerifier){recaptchaVerifier.clear();recaptchaVerifier=null;}
+
+$("linkPhoneSaveBtn").addEventListener("click",async()=>{
+ const user=auth.currentUser;
+ if(!user)return;
+ const phone=$("linkPhoneInput").value.replace(/\D/g,"").slice(-10);
+ if(!validPhone(phone))return message("otpMessage","Valid 10-digit mobile number darj karein.");
+ $("linkPhoneSaveBtn").disabled=true;
+ $("otpMessage").textContent="Account link ho raha hai...";
+ $("otpMessage").className="muted";
+ try{
+  localStorage.setItem("kuldeviLinkedPhone_"+user.uid,phone);
+  if(user.email)localStorage.setItem("kuldeviEmailForPhone_"+phone,user.email);
+  if(user.email){
+   const cSnap=await getDocs(query(collection(db,"customers"),where("email","==",user.email)));
+   if(cSnap.empty){
+    const pSnap=await getDocs(query(collection(db,"customers"),where("phone","==",phone)));
+    if(!pSnap.empty&&!pSnap.docs[0].data()?.email){
+     await updateDoc(doc(db,"customers",pSnap.docs[0].id),{email:user.email});
+    }
+   }
+  }
+  await enterLoggedInCustomer(phone,user);
+ }catch(err){
+  message("otpMessage","Error: "+err.message);
+ }finally{
+  $("linkPhoneSaveBtn").disabled=false;
+ }
 });
+
+$("linkPhoneLogoutBtn").addEventListener("click",async()=>{
+ await signOut(auth);
+});
+
 $("customerLogoutBtn").addEventListener("click",async()=>{
  if(confirm("Kya aap logout karna chahte hain?"))await signOut(auth);
 });
@@ -1096,7 +1135,7 @@ async function prefillLoggedCustomer(cleanPhone){
  loggedPhone=cleanPhone;
  $("profPhone").value=cleanPhone;
  $("trackingPhone").value=cleanPhone;
- $("loggedInPhoneText").textContent="Logged in Mobile: +91 "+cleanPhone;
+ $("loggedInPhoneText").textContent=(auth.currentUser?.email?"Gmail: "+auth.currentUser.email+" | ":"")+"Mobile: +91 "+cleanPhone;
  let hasSavedProfile=false;
  try{
   const cSnap=await getDocs(query(collection(db,"customers"),where("phone","==",cleanPhone)));
@@ -1144,20 +1183,50 @@ async function prefillLoggedCustomer(cleanPhone){
  return hasSavedProfile;
 }
 
+async function enterLoggedInCustomer(cleanPhone,user){
+ if(user?.email&&validPhone(cleanPhone))localStorage.setItem("kuldeviEmailForPhone_"+cleanPhone,user.email);
+ $("otpMessage").textContent="";
+ $("customerLoginSection").classList.add("hidden");
+ $("customerAppSection").classList.remove("hidden");
+ $("customerBottomNav").classList.remove("hidden");
+ $("customerWelcomeText").classList.remove("hidden");
+ const hasSavedProfile=await prefillLoggedCustomer(cleanPhone);
+ if(!$("profEmail").value&&user?.email)$("profEmail").value=user.email;
+ const cName=($("profName")?.value||"").trim();
+ $("customerWelcomeText").textContent="Welcome "+(cName||user?.displayName||cleanPhone||"Customer");
+ openCustomerPage(hasSavedProfile?"customerHomePage":"customerProfilePage");
+}
+
 onAuthStateChanged(auth,async user=>{
- if(user&&user.phoneNumber){
-  const cleanPhone=user.phoneNumber.replace(/^\+91/,"").replace(/\D/g,"").slice(-10);
-  $("customerLoginSection").classList.add("hidden");
-  $("customerAppSection").classList.remove("hidden");
-  $("customerBottomNav").classList.remove("hidden");
-  $("customerWelcomeText").classList.remove("hidden");
-  const hasSavedProfile=await prefillLoggedCustomer(cleanPhone);
-  const cName=($("profName")?.value||"").trim();
-  $("customerWelcomeText").textContent="Welcome "+(cName||cleanPhone||"Customer");
-  openCustomerPage(hasSavedProfile?"customerHomePage":"customerProfilePage");
+ if(user){
+  let cleanPhone=user.phoneNumber?user.phoneNumber.replace(/^\+91/,"").replace(/\D/g,"").slice(-10):"";
+  if(!cleanPhone)cleanPhone=localStorage.getItem("kuldeviLinkedPhone_"+user.uid)||"";
+  if(!cleanPhone&&user.email){
+   try{
+    const cSnap=await getDocs(query(collection(db,"customers"),where("email","==",user.email)));
+    if(!cSnap.empty){
+     cleanPhone=String(cSnap.docs[0].data()?.phone||"").replace(/\D/g,"").slice(-10);
+     if(cleanPhone)localStorage.setItem("kuldeviLinkedPhone_"+user.uid,cleanPhone);
+    }
+   }catch(e){console.error("Email lookup:",e)}
+  }
+  if(validPhone(cleanPhone)){
+   await enterLoggedInCustomer(cleanPhone,user);
+  }else{
+   $("customerLoginSection").classList.remove("hidden");
+   $("loginMethodBox").classList.add("hidden");
+   $("linkPhoneBox").classList.remove("hidden");
+   $("linkGmailText").textContent="Logged in Gmail: "+(user.email||user.displayName||"Verified");
+   $("customerAppSection").classList.add("hidden");
+   $("customerBottomNav").classList.add("hidden");
+   $("customerWelcomeText").classList.add("hidden");
+  }
  }else{
   currentCustomerId=null;currentVehicleId=null;loggedPhone="";
   $("customerLoginSection").classList.remove("hidden");
+  $("loginMethodBox").classList.remove("hidden");
+  $("linkPhoneBox").classList.add("hidden");
+  $("otpMessage").textContent="";
   $("customerAppSection").classList.add("hidden");
   $("customerBottomNav").classList.add("hidden");
   $("customerWelcomeText").classList.add("hidden");
@@ -2264,13 +2333,18 @@ window.launchDirectUpiApp=function(app,upiId,amt,billNo){
   else if(app==="phonepe")targetUrl=`phonepe://pay?${qs}`;
   else if(app==="paytm")targetUrl=`paytmmp://pay?${qs}`;
  }
- const a=document.createElement("a");
- a.href=targetUrl;
- a.target="_blank";
- a.rel="noopener noreferrer";
- document.body.appendChild(a);
- a.click();
- a.remove();
+ try{
+  const f=document.createElement("iframe");
+  f.style.cssText="display:none;width:0;height:0;border:0;";
+  f.src=targetUrl;
+  document.body.appendChild(f);
+  setTimeout(()=>{try{f.remove();}catch(_){}},2500);
+ }catch(_){}
+ setTimeout(()=>{
+  if(document.visibilityState==="visible"&&$("custUtrMsg")){
+   $("custUtrMsg").textContent="Agar UPI app open na ho to 'Show QR Code' par click karke QR scan karein (ya Chrome me kholkar pay karein).";
+  }
+ },1400);
 };
 
 </script>
