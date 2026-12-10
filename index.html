@@ -563,31 +563,18 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 <main>
  
 
- <!-- EMAIL / GMAIL LOGIN (NO REDIRECT) -->
+ <!-- EMAIL / GMAIL LOGIN (1. REGISTER, 2. LOGIN) -->
  <section id="customerLoginSection" class="card">
-  <div id="loginMethodBox">
-   <h2 class="page-title">Customer Login</h2>
-   <p class="muted" style="margin-bottom:10px">Apna Gmail ID aur Password daal kar Login ya New Account banayein. (Ek baar link karne ke baad Mobile Number se bhi Login ho jayega)</p>
-   <label>Gmail ID (ya Linked Mobile Number)</label>
-   <input id="loginEmailInput" type="text" inputmode="email" placeholder="example@gmail.com ya 10-digit mobile">
-   <label>Password</label>
-   <input id="loginPassInput" type="password" placeholder="Kam se kam 6 characters">
-   <div style="display:flex;gap:8px">
-    <button type="button" id="emailSignInBtn" class="green" style="flex:1">LOGIN</button>
-    <button type="button" id="emailSignUpBtn" class="dark" style="flex:1">NEW ACCOUNT</button>
-   </div>
+  <h2 class="page-title">Customer Login</h2>
+  <p class="muted" style="margin-bottom:10px">Naye customer <b>1. Register</b> karein aur purane customer <b>2. Login</b> karein.</p>
+  <label>Mail ID (Gmail)</label>
+  <input id="loginEmailInput" type="email" inputmode="email" placeholder="example@gmail.com">
+  <label>Password</label>
+  <input id="loginPassInput" type="password" placeholder="Kam se kam 6 characters">
+  <div style="display:flex;gap:8px">
+   <button type="button" id="emailSignUpBtn" class="dark" style="flex:1">1. REGISTER</button>
+   <button type="button" id="emailSignInBtn" class="green" style="flex:1">2. LOGIN</button>
   </div>
-
-  <div id="linkPhoneBox" class="hidden">
-   <h2 class="page-title">Mobile Number Link Karein</h2>
-   <p id="linkGmailText" class="muted" style="margin-bottom:8px;font-weight:700;color:#0f172a"></p>
-   <p class="muted" style="margin-bottom:10px">Apne garage records, gaadi aur bills dekhne ke liye sirf ek baar apna 10-digit mobile number darj karein.</p>
-   <label>Mobile Number (+91)</label>
-   <input id="linkPhoneInput" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
-   <button type="button" id="linkPhoneSaveBtn" class="green" style="width:100%">SAVE &amp; OPEN APP</button>
-   <button type="button" id="linkPhoneLogoutBtn" class="dark" style="width:100%;margin-top:6px">SWITCH GMAIL ACCOUNT</button>
-  </div>
-
   <p id="otpMessage" class="muted" aria-live="polite"></p>
  </section>
 
@@ -668,10 +655,34 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <div id="garageSentRequestsList"></div>
   </section>
 
+  <!-- FIRST-TIME CUSTOMER DETAILS SETUP PAGE -->
+  <section id="customerDetailsSetupPage" class="card page hidden">
+   <button type="button" class="dark" onclick="openCustomerPage('customerHomePage')">← HOME</button>
+   <h2 class="page-title">Customer Details</h2>
+   <p class="muted" style="margin-bottom:10px">Dashboard use karne ke liye apni details ek baar save karein.</p>
+   <form id="custSetupForm">
+    <label>1. Customer Name <span class="error">*</span></label>
+    <input id="setupCustName" required placeholder="Apna pura naam likhein">
+    <label>2. Mobile Number <span class="error">*</span></label>
+    <input id="setupCustPhone" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+    <label>3. Mail ID (Auto Fill) <span class="error">*</span></label>
+    <input id="setupCustEmail" type="email" required readonly placeholder="example@gmail.com">
+    <label>4. Address <span class="error">*</span></label>
+    <input id="setupCustAddress" required placeholder="Apna pura address likhein">
+    <label>5. Vehicle Number <span class="error">*</span></label>
+    <input id="setupVehNumber" required maxlength="13" placeholder="GJ-03-MS-3266">
+    <label>6. Vehicle Model <span class="error">*</span></label>
+    <input id="setupVehModel" required placeholder="e.g. Activa, Splendor, Ather">
+    <button type="submit" id="custSetupSaveBtn" class="green" style="width:100%;margin-top:8px">SAVE</button>
+   </form>
+   <p id="custSetupMessage" class="muted" aria-live="polite"></p>
+  </section>
+
   <!-- 1B. YOUR REQUESTS (SENT BY CUSTOMER) -->
   <section id="yourRequestsPage" class="card page hidden">
    <button type="button" class="dark" onclick="openCustomerPage('customerHomePage')">← HOME</button>
    <h2 class="page-title">Your Request</h2>
+
    <div id="newCustReqFields" class="item hidden" style="margin-bottom:12px">
     <strong style="color:#ea580c;font-size:13px;display:block;margin-bottom:6px">Naye Customer ki Details (Request bhejne ke liye)</strong>
     <label>Customer Name <span class="error">*</span></label>
@@ -827,7 +838,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
- getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut
+ getAuth,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
  getFirestore,collection,doc,getDoc,getDocs,query,where,onSnapshot,
@@ -891,6 +902,7 @@ function requestTypeName(request){
  if(kind.includes("home"))return "Home Service Request";
  if(kind.includes("repair"))return "Repair Token Request";
  if(kind.includes("payment"))return "Payment Request";
+ if(kind.includes("new_customer_registration"))return "New Customer Registration";
  if(kind.includes("visit")||kind.includes("customer"))return "Visit Request";
  return "Service Token Request";
 }
@@ -898,6 +910,12 @@ function requestTypeName(request){
 
 // NAVIGATION
 window.openCustomerPage=function(id){
+ if(!currentCustomerId&&id!=="customerHomePage"&&id!=="customerDetailsSetupPage"){
+  id="customerDetailsSetupPage";
+ }
+ if(id==="customerDetailsSetupPage"&&$("setupCustEmail")&&auth.currentUser?.email){
+  $("setupCustEmail").value=auth.currentUser.email;
+ }
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
  $(id).classList.remove("hidden");
  document.querySelectorAll(".nav-btn").forEach(b=>{
@@ -912,33 +930,34 @@ window.openCustomerPage=function(id){
 };
 
 // VEHICLE NUMBER FORMATTING
-["trackingRegistration","reqNewReg","bdNewReg"].forEach(id=>{
+["trackingRegistration","reqNewReg","bdNewReg","setupVehNumber"].forEach(id=>{
  const input=$(id);
  if(!input)return;
  input.maxLength=13;
  input.addEventListener("input",()=>{input.value=formatVehicleNumber(input.value)});
 });
 
-// EMAIL (GMAIL) & LINKED-MOBILE AUTH (NO POPUP/REDIRECT)
-let currentCustomerId=null,currentVehicleId=null,loggedPhone="";
+// EMAIL (GMAIL) & PASSWORD AUTH WITH AUTO-LOGIN PERSISTENCE
+let currentCustomerId=null,currentVehicleId=null,loggedPhone="",unsubEmailCustomer=null;
+
+setPersistence(auth,browserLocalPersistence).catch(()=>{});
+
+try{
+ const lastEm=localStorage.getItem("kuldeviLastEmail")||"";
+ if(lastEm&&$("loginEmailInput")&&!$("loginEmailInput").value)$("loginEmailInput").value=lastEm;
+}catch(_){}
 
 $("emailSignInBtn").addEventListener("click",async()=>{
- const raw=$("loginEmailInput").value.trim();
+ const em=$("loginEmailInput").value.trim().toLowerCase();
  const pw=$("loginPassInput").value;
- if(!raw||!pw)return message("otpMessage","Gmail ID (ya Mobile) aur Password dono darj karein.");
- let em=raw;
- const digits=raw.replace(/\D/g,"");
- if(!raw.includes("@")&&validPhone(digits.slice(-10))){
-  const p=digits.slice(-10);
-  const savedEmail=localStorage.getItem("kuldeviEmailForPhone_"+p);
-  if(!savedEmail)return message("otpMessage","Is device par pehli baar apna Gmail ID aur Password daal kar Login karein.");
-  em=savedEmail;
- }
+ if(!em||!em.includes("@")||!pw)return message("otpMessage","Valid Mail ID aur Password dono darj karein.");
  $("emailSignInBtn").disabled=true;
  $("otpMessage").textContent="Login ho raha hai...";
  $("otpMessage").className="muted";
  try{
+  await setPersistence(auth,browserLocalPersistence).catch(()=>{});
   await signInWithEmailAndPassword(auth,em,pw);
+  try{localStorage.setItem("kuldeviLastEmail",em);}catch(_){}
  }catch(err){
   message("otpMessage","Login error: "+err.message);
  }finally{
@@ -947,57 +966,84 @@ $("emailSignInBtn").addEventListener("click",async()=>{
 });
 
 $("emailSignUpBtn").addEventListener("click",async()=>{
- const em=$("loginEmailInput").value.trim();
+ const em=$("loginEmailInput").value.trim().toLowerCase();
  const pw=$("loginPassInput").value;
- if(!em||!em.includes("@")||pw.length<6)return message("otpMessage","New Account ke liye Valid Gmail ID aur kam se kam 6-character password darj karein.");
+ if(!em||!em.includes("@")||pw.length<6)return message("otpMessage","Register ke liye Valid Mail ID aur kam se kam 6-character password darj karein.");
  $("emailSignUpBtn").disabled=true;
- $("otpMessage").textContent="Account banaya ja raha hai...";
+ $("otpMessage").textContent="Account register ho raha hai...";
  $("otpMessage").className="muted";
  try{
+  await setPersistence(auth,browserLocalPersistence).catch(()=>{});
   await createUserWithEmailAndPassword(auth,em,pw);
+  try{localStorage.setItem("kuldeviLastEmail",em);}catch(_){}
  }catch(err){
-  message("otpMessage","Sign Up error: "+err.message);
+  message("otpMessage","Register error: "+err.message);
  }finally{
   $("emailSignUpBtn").disabled=false;
  }
-});
-
-$("linkPhoneSaveBtn").addEventListener("click",async()=>{
- const user=auth.currentUser;
- if(!user)return;
- const phone=$("linkPhoneInput").value.replace(/\D/g,"").slice(-10);
- if(!validPhone(phone))return message("otpMessage","Valid 10-digit mobile number darj karein.");
- $("linkPhoneSaveBtn").disabled=true;
- $("otpMessage").textContent="Account link ho raha hai...";
- $("otpMessage").className="muted";
- try{
-  localStorage.setItem("kuldeviLinkedPhone_"+user.uid,phone);
-  if(user.email)localStorage.setItem("kuldeviEmailForPhone_"+phone,user.email);
-  if(user.email){
-   const cSnap=await getDocs(query(collection(db,"customers"),where("email","==",user.email)));
-   if(cSnap.empty){
-    const pSnap=await getDocs(query(collection(db,"customers"),where("phone","==",phone)));
-    if(!pSnap.empty&&!pSnap.docs[0].data()?.email){
-     await updateDoc(doc(db,"customers",pSnap.docs[0].id),{email:user.email});
-    }
-   }
-  }
-  await enterLoggedInCustomer(phone,user);
- }catch(err){
-  message("otpMessage","Error: "+err.message);
- }finally{
-  $("linkPhoneSaveBtn").disabled=false;
- }
-});
-
-$("linkPhoneLogoutBtn").addEventListener("click",async()=>{
- await signOut(auth);
 });
 
 $("customerLogoutBtn").addEventListener("click",async()=>{
  if(confirm("Kya aap logout karna chahte hain?"))await signOut(auth);
 });
 
+$("custSetupForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const user=auth.currentUser;
+ if(!user)return;
+ const name=$("setupCustName").value.trim();
+ const phone=$("setupCustPhone").value.replace(/\D/g,"").slice(-10);
+ const email=(user.email||$("setupCustEmail").value||"").trim().toLowerCase();
+ const address=$("setupCustAddress").value.trim();
+ const reg=normalize($("setupVehNumber").value||"");
+ const model=$("setupVehModel").value.trim();
+ if(!name)return message("custSetupMessage","Customer Name darj karein.");
+ if(!validPhone(phone))return message("custSetupMessage","Valid 10-digit Mobile Number darj karein.");
+ if(!email)return message("custSetupMessage","Mail ID missing hai.");
+ if(!address)return message("custSetupMessage","Address darj karein.");
+ if(!reg)return message("custSetupMessage","Vehicle Number darj karein.");
+ if(!model)return message("custSetupMessage","Vehicle Model darj karein.");
+
+ const btn=$("custSetupSaveBtn");
+ btn.disabled=true;
+ message("custSetupMessage","Details save ho rahi hain...",true);
+ try{
+  let custId=null;
+  const eSnap=await getDocs(query(collection(db,"customers"),where("email","==",email)));
+  if(!eSnap.empty){
+   custId=eSnap.docs[0].id;
+   await updateDoc(doc(db,"customers",custId),{name,phone,email,address,updatedAt:serverTimestamp()});
+  }else{
+   const pSnap=await getDocs(query(collection(db,"customers"),where("phone","==",phone)));
+   if(!pSnap.empty){
+    custId=pSnap.docs[0].id;
+    await updateDoc(doc(db,"customers",custId),{name,phone,email,address,updatedAt:serverTimestamp()});
+   }else{
+    const cRef=await addDoc(collection(db,"customers"),{name,phone,email,address,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    custId=cRef.id;
+   }
+  }
+  const vSnap=await getDocs(query(collection(db,"vehicles"),where("customerId","==",custId)));
+  const hasVeh=vSnap.docs.some(d=>normalize(d.data()?.registration||"")===reg);
+  if(!hasVeh){
+   await addDoc(collection(db,"vehicles"),{
+    customerId:custId,
+    customerName:name,
+    customerPhone:phone,
+    registration:reg,
+    fuelType:"Petrol",
+    model,
+    createdAt:serverTimestamp()
+   });
+  }
+  currentCustomerId=custId;
+  await enterLoggedInCustomer(phone,user);
+ }catch(err){
+  message("custSetupMessage","Save error: "+err.message);
+ }finally{
+  btn.disabled=false;
+ }
+});
 
 let customerVehiclesList=[],editingVehicleId=null;
 function getActiveVehicleObj(){
@@ -1184,48 +1230,64 @@ async function prefillLoggedCustomer(cleanPhone){
 }
 
 async function enterLoggedInCustomer(cleanPhone,user){
- if(user?.email&&validPhone(cleanPhone))localStorage.setItem("kuldeviEmailForPhone_"+cleanPhone,user.email);
  $("otpMessage").textContent="";
  $("customerLoginSection").classList.add("hidden");
  $("customerAppSection").classList.remove("hidden");
  $("customerBottomNav").classList.remove("hidden");
  $("customerWelcomeText").classList.remove("hidden");
- const hasSavedProfile=await prefillLoggedCustomer(cleanPhone);
+ await prefillLoggedCustomer(cleanPhone);
  if(!$("profEmail").value&&user?.email)$("profEmail").value=user.email;
  const cName=($("profName")?.value||"").trim();
- $("customerWelcomeText").textContent="Welcome "+(cName||user?.displayName||cleanPhone||"Customer");
+ $("customerWelcomeText").textContent="Welcome "+(cName||user?.email||cleanPhone||"Customer");
  openCustomerPage("customerHomePage");
 }
 
 onAuthStateChanged(auth,async user=>{
+ if(unsubEmailCustomer){unsubEmailCustomer();unsubEmailCustomer=null;}
  if(user){
   let cleanPhone=user.phoneNumber?user.phoneNumber.replace(/^\+91/,"").replace(/\D/g,"").slice(-10):"";
-  if(!cleanPhone)cleanPhone=localStorage.getItem("kuldeviLinkedPhone_"+user.uid)||"";
+  let foundDoc=null;
   if(!cleanPhone&&user.email){
    try{
-    const cSnap=await getDocs(query(collection(db,"customers"),where("email","==",user.email)));
+    const cSnap=await getDocs(query(collection(db,"customers"),where("email","==",user.email.toLowerCase())));
     if(!cSnap.empty){
-     cleanPhone=String(cSnap.docs[0].data()?.phone||"").replace(/\D/g,"").slice(-10);
-     if(cleanPhone)localStorage.setItem("kuldeviLinkedPhone_"+user.uid,cleanPhone);
+     foundDoc=cSnap.docs[0];
+     cleanPhone=String(foundDoc.data()?.phone||"").replace(/\D/g,"").slice(-10);
     }
    }catch(e){console.error("Email lookup:",e)}
   }
-  if(validPhone(cleanPhone)){
+  if(foundDoc||validPhone(cleanPhone)){
    await enterLoggedInCustomer(cleanPhone,user);
   }else{
-   $("customerLoginSection").classList.remove("hidden");
-   $("loginMethodBox").classList.add("hidden");
-   $("linkPhoneBox").classList.remove("hidden");
-   $("linkGmailText").textContent="Logged in Gmail: "+(user.email||user.displayName||"Verified");
-   $("customerAppSection").classList.add("hidden");
-   $("customerBottomNav").classList.add("hidden");
-   $("customerWelcomeText").classList.add("hidden");
+   // First-time customer: open App Dashboard directly; clicking any button opens Customer Details Setup page
+   currentCustomerId=null;currentVehicleId=null;loggedPhone="";
+   $("otpMessage").textContent="";
+   $("customerLoginSection").classList.add("hidden");
+   $("customerAppSection").classList.remove("hidden");
+   $("customerBottomNav").classList.remove("hidden");
+   $("customerWelcomeText").classList.remove("hidden");
+   $("customerWelcomeText").textContent="Welcome "+(user.email||"Customer");
+   $("loggedInPhoneText").textContent=user.email?"Gmail: "+user.email:"";
+   if($("setupCustEmail"))$("setupCustEmail").value=user.email||"";
+   refreshHomeVehicleCard();
+   updateHomeTrackButtonState();
+   syncNewCustomerReqFieldsVisibility();
+   openCustomerPage("customerHomePage");
+
+   // Listen in real time so the moment Admin accepts, Customer Panel unlocks Dashboard automatically
+   if(user.email){
+    unsubEmailCustomer=onSnapshot(query(collection(db,"customers"),where("email","==",user.email.toLowerCase())),async snap=>{
+     if(!snap.empty&&!currentCustomerId){
+      const d=snap.docs[0];
+      const ph=String(d.data()?.phone||"").replace(/\D/g,"").slice(-10);
+      await enterLoggedInCustomer(ph,user);
+     }
+    });
+   }
   }
  }else{
   currentCustomerId=null;currentVehicleId=null;loggedPhone="";
   $("customerLoginSection").classList.remove("hidden");
-  $("loginMethodBox").classList.remove("hidden");
-  $("linkPhoneBox").classList.add("hidden");
   $("otpMessage").textContent="";
   $("customerAppSection").classList.add("hidden");
   $("customerBottomNav").classList.add("hidden");
@@ -1627,6 +1689,7 @@ window.sendInstantRequest=async function(reqType,title){
 
 // 6. BREAKDOWN / TOWING REQUEST (LIVE LOCATION / LINK)
 window.openBreakdownPage=function(){
+ if(!currentCustomerId){openCustomerPage("customerDetailsSetupPage");return;}
  const activeReg=normalize(getActiveVehicleObj()?.registration||"");
  if(isVehicleInGarage(activeReg)){
   alert(`Aapki gaadi (${formatVehicleNumber(activeReg)}) abhi garage me hai! Isliye Breakdown request nahi bheji ja sakti. Aap sirf Payment kar sakte hain.`);
@@ -2180,6 +2243,7 @@ window.handleBillRowClick=function(billId){
 };
 
 window.openBottomPaymentPage=function(){
+ if(!currentCustomerId){openCustomerPage("customerDetailsSetupPage");return;}
  const unpaid=customerBillsCache.find(b=>{
   const tot=num(b.total||b.grandTotal||0);
   const pays=b.payments||[];
