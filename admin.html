@@ -839,9 +839,11 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <div id="shivBillStatusWrap" class="hidden" style="margin-top:8px">
     <label>Repair Status</label>
     <select id="shivBillRepairStatus" style="margin:3px 0 0;padding:7px;font-size:12.5px;font-weight:800" onchange="onShivBillStatusChange(this.value)">
-     <option value="repair_started">2. Start Repairing</option>
+     <option value="waiting">1. Waiting</option>
+     <option value="repair_started">2. Repairing</option>
      <option value="complete_soon">3. Complete Soon</option>
-     <option value="repair_completed">4. Complete (Save &amp; Move to Bill Book)</option>
+     <option value="repair_completed">4. Complete (Save Final Bill)</option>
+     <option value="delivered">5. Delivery (Vehicle Delivered)</option>
     </select>
    </div>
   </div>
@@ -1048,9 +1050,11 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <div class="item">
     <label>Repair Status (Customer Live Status)</label>
     <div id="billRepairButtons" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
-     <button type="button" class="green bill-repair-btn" data-status="repair_started" onclick="setBillRepairStatus('repair_started')">1. Repair Start</button>
-     <button type="button" class="dark bill-repair-btn" data-status="half_repair" onclick="setBillRepairStatus('half_repair')">2. Complete Soon</button>
-     <button type="button" class="dark bill-repair-btn" data-status="repair_completed" onclick="setBillRepairStatus('repair_completed')">3. Complete</button>
+     <button type="button" class="dark bill-repair-btn" data-status="waiting" onclick="setBillRepairStatus('waiting')">1. Waiting</button>
+     <button type="button" class="green bill-repair-btn" data-status="repair_started" onclick="setBillRepairStatus('repair_started')">2. Repairing</button>
+     <button type="button" class="dark bill-repair-btn" data-status="complete_soon" onclick="setBillRepairStatus('complete_soon')">3. Complete Soon</button>
+     <button type="button" class="dark bill-repair-btn" data-status="repair_completed" onclick="setBillRepairStatus('repair_completed')">4. Complete</button>
+     <button type="button" class="dark bill-repair-btn" data-status="delivered" onclick="setBillRepairStatus('delivered')">5. Delivery</button>
     </div>
    </div>
    <button id="saveBillBtn" class="green" type="submit">SAVE BILL</button>
@@ -2183,8 +2187,29 @@ async function loadLiveEntries(){
  }catch(e){$("liveList").textContent="Loading error: "+e.message}
 }
 function repairStatusName(status){
- const labels={waiting:"1. Waiting",repair_started:"2. Start Repairing",half_repair:"3. Complete Soon",complete_soon:"3. Complete Soon",repair_completed:"4. Complete",complete:"4. Complete"};
+ const labels={waiting:"1. Waiting",repair_started:"2. Repairing",half_repair:"3. Complete Soon",complete_soon:"3. Complete Soon",repair_completed:"4. Complete",complete:"4. Complete",delivered:"5. Delivery"};
  return labels[status]||labels.waiting;
+}
+async function sendVehicleReadyNotification(entry,billId){
+ try{
+  const cleanPhone=String(entry?.customerPhone||"").replace(/\D/g,"").slice(-10);
+  const reg=normalize(entry?.registration||"");
+  if(!cleanPhone&&!reg)return;
+  await addDoc(collection(db,"customerRequests"),{
+   sentBy:"admin",
+   requestType:"vehicle_ready",
+   status:"pending",
+   customerId:entry?.customerId||null,
+   customerName:entry?.customerName||"Customer",
+   phone:cleanPhone,
+   customerPhone:cleanPhone,
+   registration:reg,
+   linkedBillId:billId||entry?.linkedBillId||null,
+   message:`✅ Aap apna vehicle (${formatVehicleNumber(reg)||reg}) 30 minutes me le ja sakte hain, aapka vehicle ready position me hai! Final bill create ho gaya hai.`,
+   createdAt:serverTimestamp(),
+   updatedAt:serverTimestamp()
+  });
+ }catch(e){console.warn("Ready notification error:",e);}
 }
 
 let trackingUnsubscribe=null;
@@ -2270,9 +2295,10 @@ function renderLiveEntries(){
     <td>
      <select class="bill-status-select" aria-label="Status" onclick="event.stopPropagation()" onchange="updateLiveEntryStatusDirect('${safe(entry.id)}',this.value)">
       <option value="waiting" ${st==="waiting"?"selected":""}>1. Waiting</option>
-      <option value="repair_started" ${st==="repair_started"?"selected":""}>2. Start Repairing</option>
+      <option value="repair_started" ${st==="repair_started"?"selected":""}>2. Repairing</option>
       <option value="complete_soon" ${st==="complete_soon"?"selected":""}>3. Complete Soon</option>
       <option value="repair_completed" ${st==="repair_completed"?"selected":""}>4. Complete</option>
+      <option value="delivered" ${st==="delivered"?"selected":""}>5. Delivery</option>
      </select>
     </td>
    </tr>`;
@@ -2361,10 +2387,9 @@ window.updateLiveEntryStatusDirect=async function(entryId,repairStatus){
    if(veh){updates.vehicleId=veh.id;entry.vehicleId=veh.id;}
   }
   if(repairStatus==="repair_completed"){
-   updates.status="completed";
-   updates.billStatus="delivered";
-   updates.deliveredAt=serverTimestamp();
-   if(!entry.linkedBillId&&cust){
+   updates.billStatus="complete";
+   let billId=entry.linkedBillId||null;
+   if(!billId&&cust){
     const billData={
      customerId:cust.id,
      customerName:cust.name||entry.customerName||"Customer",
@@ -2376,7 +2401,8 @@ window.updateLiveEntryStatusDirect=async function(entryId,repairStatus){
      payments:[],
      total:0,paid:0,balance:0,
      repairStatus:"repair_completed",
-     billStatus:"delivered",
+     billStatus:"complete",
+     hiddenByCustomer:false,
      liveEntryId:entry.id,
      date:new Date().toISOString().slice(0,10),
      hasService:/service/i.test(entry.work||""),
@@ -2385,17 +2411,35 @@ window.updateLiveEntryStatusDirect=async function(entryId,repairStatus){
      updatedAt:serverTimestamp()
     };
     const bRef=await addDoc(collection(db,"bills"),billData);
-    updates.linkedBillId=bRef.id;
-    entry.linkedBillId=bRef.id;
-    bills.unshift({id:bRef.id,...billData});
-   }else if(entry.linkedBillId){
-    await updateDoc(doc(db,"bills",entry.linkedBillId),{repairStatus:"repair_completed",billStatus:"delivered",updatedAt:serverTimestamp()});
+    billId=bRef.id;
+    updates.linkedBillId=billId;
+    entry.linkedBillId=billId;
+    bills.unshift({id:billId,...billData});
+   }else if(billId){
+    await updateDoc(doc(db,"bills",billId),{repairStatus:"repair_completed",billStatus:"complete",hiddenByCustomer:false,updatedAt:serverTimestamp()});
    }
    if(entry.customerRequestId){
     try{await updateDoc(doc(db,"customerRequests",entry.customerRequestId),{repairStatus:"repair_completed",updatedAt:serverTimestamp()});}catch(err){}
    }
-   entry.status="completed";
+   entry.billStatus="complete";
+   await sendVehicleReadyNotification(entry,billId);
+  }else if(repairStatus==="delivered"){
+   const nowIso=new Date().toISOString();
+   updates.status="delivered";
+   updates.billStatus="delivered";
+   updates.exitAt=nowIso;
+   updates.deliveredAt=serverTimestamp();
+   if(entry.linkedBillId){
+    await updateDoc(doc(db,"bills",entry.linkedBillId),{repairStatus:"delivered",billStatus:"delivered",status:"delivered",deliveryAt:nowIso,hiddenByCustomer:false,updatedAt:serverTimestamp()});
+    const bObj=bills.find(x=>x.id===entry.linkedBillId);
+    if(bObj){bObj.deliveryAt=nowIso;bObj.status="delivered";bObj.billStatus="delivered";bObj.repairStatus="delivered";}
+   }
+   if(entry.customerRequestId){
+    try{await updateDoc(doc(db,"customerRequests",entry.customerRequestId),{repairStatus:"delivered",updatedAt:serverTimestamp()});}catch(err){}
+   }
+   entry.status="delivered";
    entry.billStatus="delivered";
+   entry.exitAt=nowIso;
   }else{
    if(entry.linkedBillId){
     await updateDoc(doc(db,"bills",entry.linkedBillId),{repairStatus,updatedAt:serverTimestamp()});
@@ -2410,13 +2454,16 @@ window.updateLiveEntryStatusDirect=async function(entryId,repairStatus){
   if(typeof loadHomeCounts==="function")loadHomeCounts();
   if(typeof renderCustomers==="function")renderCustomers();
   if(repairStatus==="repair_started"){
-   message("liveStatusDirectMsg","Repair Start! Live me Bill khul raha hai...",true);
+   message("liveStatusDirectMsg","Repairing chalu! Live me Bill khul raha hai...",true);
    await openBillFromLiveEntry(entry.id);
    return;
   }
   if(repairStatus==="repair_completed"){
-   alert("✅ Repair Complete! Bill save ho gaya hai aur Bill Book section me chala gaya hai.");
-   message("liveStatusDirectMsg","Complete! Bill save hokar Bill Book section me chala gaya hai.",true);
+   alert("✅ 4. Complete! Final bill save ho gaya aur customer ko 30 min me vehicle lene ka notification bhej diya gaya hai.");
+   message("liveStatusDirectMsg","4. Complete! Customer ko ready notification bhej diya gaya.",true);
+  }else if(repairStatus==="delivered"){
+   alert("✅ 5. Delivery! Bill details me Delivery Date & Time auto-fill ho gaya hai.");
+   message("liveStatusDirectMsg","5. Delivery! Delivery time auto-fill ho gaya hai.",true);
   }else{
    message("liveStatusDirectMsg","Status updated: "+repairStatusName(repairStatus),true);
   }
@@ -2703,10 +2750,11 @@ function renderLiveBillHeader(entry,billDoc){
     </div>
     <label for="liveBillRepairStatus" style="display:block;font-size:12px;margin-bottom:3px;text-align:left">Status</label>
     <select id="liveBillRepairStatus" class="repair-status-select" style="width:100%;min-width:140px;margin:0" onchange="updateLiveBillStatus()">
-     <option value="waiting" ${statusVal==="waiting"?"selected":""}>0. Waiting</option>
-     <option value="repair_started" ${statusVal==="repair_started"?"selected":""}>1. Repair Start</option>
-     <option value="half_repair" ${statusVal==="half_repair"?"selected":""}>2. Complete Soon</option>
-     <option value="repair_completed" ${statusVal==="repair_completed"?"selected":""}>3. Complete</option>
+     <option value="waiting" ${statusVal==="waiting"?"selected":""}>1. Waiting</option>
+     <option value="repair_started" ${statusVal==="repair_started"?"selected":""}>2. Repairing</option>
+     <option value="complete_soon" ${statusVal==="complete_soon"?"selected":""}>3. Complete Soon</option>
+     <option value="repair_completed" ${statusVal==="repair_completed"?"selected":""}>4. Complete</option>
+     <option value="delivered" ${statusVal==="delivered"?"selected":""}>5. Delivery</option>
     </select>
    </div>
   </div>`;
@@ -3706,6 +3754,7 @@ function requestTypeName(request){
  if(kind.includes("home")||kind.includes("doorstep"))return "Home Service";
  if(kind.includes("repair"))return "Repairing";
  if(kind.includes("service"))return "Service Request";
+ if(kind.includes("live_payment"))return "Live Payment";
  if(kind.includes("payment"))return "Payment Request";
  if(kind.includes("puc"))return "PUC Request";
  if(kind.includes("new_customer_joined"))return "Naya Customer Juda Hai";
@@ -4529,7 +4578,7 @@ window.openShivBillEditor=async function({customerId,billId=null,liveEntry=null,
  if(stWrap&&stSel){
   if(liveEntry&&liveEntry.status==="in_garage"){
    stWrap.classList.remove("hidden");
-   stSel.value=liveEntry.repairStatus==="complete_soon"?"complete_soon":liveEntry.repairStatus==="repair_completed"?"repair_completed":"repair_started";
+   stSel.value=["waiting","repair_started","complete_soon","repair_completed","delivered"].includes(liveEntry.repairStatus)?liveEntry.repairStatus:"repair_started";
   }else{
    stWrap.classList.add("hidden");
   }
@@ -4733,16 +4782,32 @@ window.saveShivBill=async function(){
   if(typeof loadStock==="function")await loadStock();
   const le=activeShivBillState.liveEntry;
   const stSel=$("shivBillRepairStatus");
-  const isCompleteNow=le&&stSel&&!$("shivBillStatusWrap").classList.contains("hidden")&&stSel.value==="repair_completed";
-  if(isCompleteNow){
-   await updateDoc(doc(db,"liveEntries",le.id),{status:"completed",billStatus:"delivered",repairStatus:"repair_completed",linkedBillId:activeShivBillState.billId,deliveredAt:serverTimestamp(),updatedAt:serverTimestamp()});
-   await updateDoc(doc(db,"bills",activeShivBillState.billId),{repairStatus:"repair_completed",billStatus:"delivered",liveEntryId:le.id,updatedAt:serverTimestamp()});
+  const stVal=stSel&&!$("shivBillStatusWrap").classList.contains("hidden")?stSel.value:"";
+  if(le&&stVal==="repair_completed"){
+   await updateDoc(doc(db,"liveEntries",le.id),{billStatus:"complete",repairStatus:"repair_completed",linkedBillId:activeShivBillState.billId,updatedAt:serverTimestamp()});
+   await updateDoc(doc(db,"bills",activeShivBillState.billId),{repairStatus:"repair_completed",billStatus:"complete",liveEntryId:le.id,hiddenByCustomer:false,updatedAt:serverTimestamp()});
    if(le.customerRequestId){
     try{await updateDoc(doc(db,"customerRequests",le.customerRequestId),{repairStatus:"repair_completed",updatedAt:serverTimestamp()});}catch(err){}
    }
-   le.status="completed";le.billStatus="delivered";le.repairStatus="repair_completed";le.linkedBillId=activeShivBillState.billId;
+   le.billStatus="complete";le.repairStatus="repair_completed";le.linkedBillId=activeShivBillState.billId;
+   await sendVehicleReadyNotification(le,activeShivBillState.billId);
    if(typeof loadHomeCounts==="function")loadHomeCounts();
-   alert("✅ Repair Complete! Bill save ho gaya hai aur Bill Book section me chala gaya hai.");
+   alert("✅ 4. Complete! Final bill save ho gaya aur customer ko 30 min me vehicle lene ka notification bhej diya gaya hai.");
+   openPage("livePage");
+   return;
+  }
+  if(le&&stVal==="delivered"){
+   const nowIso=new Date().toISOString();
+   await updateDoc(doc(db,"liveEntries",le.id),{status:"delivered",billStatus:"delivered",repairStatus:"delivered",exitAt:nowIso,linkedBillId:activeShivBillState.billId,deliveredAt:serverTimestamp(),updatedAt:serverTimestamp()});
+   await updateDoc(doc(db,"bills",activeShivBillState.billId),{repairStatus:"delivered",billStatus:"delivered",status:"delivered",deliveryAt:nowIso,liveEntryId:le.id,hiddenByCustomer:false,updatedAt:serverTimestamp()});
+   const bObj=bills.find(x=>x.id===activeShivBillState.billId);
+   if(bObj){bObj.deliveryAt=nowIso;bObj.status="delivered";bObj.billStatus="delivered";bObj.repairStatus="delivered";}
+   if(le.customerRequestId){
+    try{await updateDoc(doc(db,"customerRequests",le.customerRequestId),{repairStatus:"delivered",updatedAt:serverTimestamp()});}catch(err){}
+   }
+   le.status="delivered";le.billStatus="delivered";le.repairStatus="delivered";le.exitAt=nowIso;le.linkedBillId=activeShivBillState.billId;
+   if(typeof loadHomeCounts==="function")loadHomeCounts();
+   alert("✅ 5. Delivery! Bill details me Delivery Date & Time auto-fill ho gaya hai.");
    openPage("livePage");
    return;
   }
@@ -4754,7 +4819,7 @@ window.saveShivBill=async function(){
 window.onShivBillStatusChange=async function(val){
  const le=activeShivBillState.liveEntry;
  if(!le)return;
- if(val==="repair_completed"){
+ if(val==="repair_completed"||val==="delivered"){
   await saveShivBill();
   return;
  }
