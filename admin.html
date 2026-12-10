@@ -3432,7 +3432,7 @@ window.openBill=async function(id){
  ${payments.length?`<div class="notebook-wrap"><table class="notebook-table"><thead><tr><th>No.</th><th>Amount</th><th>Method</th><th>Date</th></tr></thead><tbody>${payments.map((p,i)=>`<tr><td>${i+1}</td><td>${money(p.amount)}</td><td>${safe(p.method)}</td><td>${safe(formatDate(p.date))}</td></tr>`).join("")}</tbody></table></div>`:"<p>No payments.</p>"}
  <h3>Entry / Exit History</h3>
  ${visits.length?`<div class="notebook-wrap"><table class="notebook-table"><thead><tr><th>Visit</th><th>Entry</th><th>Exit</th><th>Reason</th></tr></thead><tbody>${visits.map((v,i)=>`<tr><td>${i+1}</td><td>${safe(formatDate(v.entryAt))}</td><td>${safe(formatDate(v.exitAt))}</td><td>${safe(v.reason)}</td></tr>`).join("")}</tbody></table></div>`:"<p>No visit history.</p>"}
- <button type="button" style="width:100%;background:#2563eb;color:#fff;padding:12px;font-size:14px" onclick="openShivBillEditor({customerId:'${safe(b.customerId||'')}',billId:'${safe(b.id)}'}).then(()=>downloadShivBillPDF())">📄 Save PDF</button>
+ <button type="button" style="width:100%;background:#2563eb;color:#fff;padding:12px;font-size:14px" onclick="openShivBillEditor({customerId:'${safe(b.customerId||'')}',billId:'${safe(b.id)}'}).then(ok=>{if(ok!==false)downloadShivBillPDF();})">📄 Save PDF</button>
  <button type="button" class="dark" onclick="shareBill('${safe(b.id)}')">SHARE BILL</button>
  <button class="green" onclick="startBillUpdate()">EDIT THIS BILL</button>`;
  openPage("billDetailsPage");
@@ -4538,7 +4538,7 @@ window.switchShivBillTab=function(tab){
 
 window.openShivBillEditor=async function({customerId,billId=null,liveEntry=null,vehicleReg=""}){
  const c=customers.find(x=>x.id===customerId);
- if(!c)return alert("Customer not found.");
+ if(!c){alert("Customer not found.");return false;}
  try{
   const [ss,ls,rs]=await Promise.all([getDocs(collection(db,"stock")),getDocs(collection(db,"labour")),getDocs(collection(db,"rates"))]);
   stockItems=ss.docs.map(d=>({id:d.id,...d.data()}));
