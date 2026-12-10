@@ -893,7 +893,15 @@ function formatDate(v){
  return isNaN(d.getTime())?"Not available":d.toLocaleString("en-IN");
 }
 function repairStatusName(status){
- const labels={waiting:"1. Waiting (Garage / Location par pahochne tak)",repair_started:"2. Start Repairing",half_repair:"3. Complete Soon",complete_soon:"3. Complete Soon",repair_completed:"4. Complete",complete:"4. Complete"};
+ const labels={
+  waiting:"1. Waiting (Abhi repairing chalu nahi hui hai)",
+  repair_started:"2. Repairing (Repairing chalu hai)",
+  half_repair:"3. Complete Soon (Kuch der me vehicle ready ho jayega)",
+  complete_soon:"3. Complete Soon (Kuch der me vehicle ready ho jayega)",
+  repair_completed:"4. Complete (Vehicle ready hai — 30 min me le ja sakte hain)",
+  complete:"4. Complete (Vehicle ready hai — 30 min me le ja sakte hain)",
+  delivered:"5. Delivery (Vehicle garage se deliver ho chuka hai)"
+ };
  return labels[status]||labels.waiting;
 }
 function requestTypeName(request){
@@ -1457,10 +1465,11 @@ function updateHomeTrackButtonState(){
  let labelHtml="Not in<br>Garage";
  if(activeEntry){
   const rs=String(activeEntry.repairStatus||"waiting").toLowerCase();
-  if(rs==="repair_started"){bg="#dc2626";labelHtml="Start<br>Repairing";}
-  else if(rs==="half_repair"||rs==="complete_soon"){bg="#1d4ed8";labelHtml="Complete<br>Soon";}
-  else if(rs==="repair_completed"||rs==="complete"){bg="#16a34a";labelHtml="Complete";}
-  else{bg="#0f172a";labelHtml="Waiting";}
+  if(rs==="repair_started"){bg="#dc2626";labelHtml="2. Repairing";}
+  else if(rs==="half_repair"||rs==="complete_soon"){bg="#1d4ed8";labelHtml="3. Complete<br>Soon";}
+  else if(rs==="repair_completed"||rs==="complete"){bg="#16a34a";labelHtml="4. Complete";}
+  else if(rs==="delivered"){bg="#0f766e";labelHtml="5. Delivery";}
+  else{bg="#0f172a";labelHtml="1. Waiting";}
  }
  btn.innerHTML=labelHtml;
  btn.style.setProperty("background",bg,"important");
@@ -1850,6 +1859,10 @@ function checkLiveRepairStatus(){
  const phone=$("trackingPhone").value.trim();
  if(reg&&validPhone(phone))runLiveTrackQuery(reg,phone);
 }
+let activeTrackingLiveBill=null,activeTrackingLiveEntry=null;
+window.openLiveBillPayment=function(){
+ openCustPayModal(activeTrackingLiveBill?.id||null,{isLive:true,bill:activeTrackingLiveBill,entry:activeTrackingLiveEntry});
+};
 function runLiveTrackQuery(registration,phone){
  if(trackingUnsub){trackingUnsub();trackingUnsub=null}
  $("trackingMessage").textContent="Live status check ho raha hai...";
@@ -1871,6 +1884,9 @@ function runLiveTrackQuery(registration,phone){
    (String(b.status||"").toLowerCase()==="in_garage"&&normalize(b.registration)===normalize(entry.registration))
   );
   let billHtml="";
+  activeTrackingLiveEntry=entry;
+  activeTrackingLiveBill=liveBill||null;
+  const livePayBtnHtml=inGarage?`<button type="button" class="green" style="width:100%;margin-top:8px;padding:12px;font-size:14px" onclick="openLiveBillPayment()">💳 Live Payment</button>`:"";
   if(liveBill){
    const bTot=num(liveBill.total||liveBill.grandTotal||0);
    const bPaid=Array.isArray(liveBill.payments)?liveBill.payments.reduce((s,p)=>s+num(p.amount),0):num(liveBill.paid||0);
@@ -1882,16 +1898,19 @@ function runLiveTrackQuery(registration,phone){
     ${bItems.length?`<div style="font-size:12px;margin-bottom:8px">${bItems.map((it,idx)=>{const q=num(it.quantity??1);const r=num(it.rate??0);const amt=num(it.amount??it.total??(r*q));return `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #fed7aa"><span>${idx+1}. ${safe(it.description||"Item")} <span class="muted">(×${q}${r>0?" @ "+money(r):""})</span></span><b style="white-space:nowrap">${money(amt)}</b></div>`;}).join("")}</div>`:`<div class="muted" style="font-size:12px;margin-bottom:6px">Abhi tak koi part/item add nahi hua hai.</div>`}
     <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-top:4px"><span>Total: ${money(bTot)}</span><span style="color:#16a34a">Paid: ${money(bPaid)}</span><span style="color:#ea580c">Baki: ${money(bBal)}</span></div>
     <div class="muted" style="font-size:11.5px;margin-top:6px">${isDone?"✅ Bill complete ho gaya hai — ab aap ise <b>Your Bill</b> section me dekh sakte hain.":"⏳ Bill abhi chal raha hai — complete hone par yeh <b>Your Bill</b> section me chala jayega."}</div>
-   </div>`;
+   </div>${livePayBtnHtml}`;
   }else{
    billHtml=`<div class="item" style="margin-top:12px;background:#f8fafc">
     <div style="font-size:13.5px;font-weight:800;color:#0f172a">🧾 Live Bill Status</div>
     <div class="muted" style="font-size:12px;margin-top:4px">Abhi tak koi bill item add nahi hua hai (₹0). Bill complete hone par <b>Your Bill</b> section me dikhega.</div>
-   </div>`;
+   </div>${livePayBtnHtml}`;
   }
+  const isReady4=String(entry.repairStatus||"").toLowerCase()==="repair_completed"||String(entry.repairStatus||"").toLowerCase()==="complete";
+  const isDeliv5=String(entry.repairStatus||"").toLowerCase()==="delivered"||!inGarage;
   $("trackingResult").innerHTML=`
    <h3>${safe(formatVehicleNumber(entry.registration)||registration)}${entry.model?" — "+safe(entry.model):""}</h3>
-   <div><b>Garage Status:</b> <span class="repair-status">${!inGarage?"Delivered":entry.repairStatus==="waiting"?"In Customer Hand":"In Garage"}</span></div>
+   ${isReady4?`<div style="background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:10px;padding:9px 10px;margin:8px 0;font-size:12.5px;font-weight:800">✅ Aap apna vehicle 30 minutes me le ja sakte hain! Aapka vehicle ready position me hai aur final bill create ho gaya hai.</div>`:""}
+   <div><b>Garage Status:</b> <span class="repair-status">${isDeliv5?"5. Delivery (Delivered)":entry.repairStatus==="waiting"?"In Garage (Waiting)":"In Garage"}</span></div>
    <div><b>Repair Progress:</b> <span class="repair-status">${safe(repairStatusName(entry.repairStatus))}</span></div>
    <div><b>Work:</b> ${safe(entry.work||"Not specified")}</div>
    <div><b>Admit Date &amp; Time:</b> ${safe(formatDate(entry.entryAt))}</div>
@@ -2270,21 +2289,30 @@ window.openBottomPaymentPage=function(){
  openCustPayModal(target?target.id:null);
 };
 
-window.openCustPayModal=function(billId){
- const b=billId?customerBillsCache.find(x=>x.id===billId):null;
+let activePayIsLive=false;
+window.openCustPayModal=function(billId,liveOpt=null){
+ activePayIsLive=Boolean(liveOpt&&liveOpt.isLive);
+ const b=(billId?customerBillsCache.find(x=>x.id===billId):null)||(liveOpt&&liveOpt.bill?liveOpt.bill:null);
  activePayBillId=b?b.id:null;
  const payments=b?(b.payments||[]):[];
  const tot=b?num(b.total||b.grandTotal||0):0;
  const paid=b?(payments.length?payments.reduce((s,p)=>s+num(p.amount),0):num(b.paid||0)):0;
  const bal=Math.max(0,tot-paid);
  activePayBillBalance=bal;
+ const liveReg=liveOpt?.entry?.registration||b?.registration||"";
 
  // 1. Chota Bill Summary Label
- $("custPayBillSummary").innerHTML=b
-  ?`<div class="row"><b>Bill No: ${safe(b.billNumber||"—")}</b><span class="muted">${safe(formatVehicleNumber(b.registration)||b.registration||"")}</span></div>
-    <div class="row" style="margin-top:4px;font-size:12px"><span>Total: <b>${money(tot)}</b></span><span style="color:#16a34a">Paid: <b>${money(paid)}</b></span><span style="color:#ea580c">Baki: <b>${money(bal)}</b></span></div>`
-  :`<div class="row"><b>Advance Payment</b><span class="muted">Kuldevi Auto</span></div>
-    <div class="muted" style="font-size:11.5px;margin-top:3px">Niche diye QR par scan karke payment karein aur UTR submit karein.</div>`;
+ $("custPayBillSummary").innerHTML=activePayIsLive
+  ?(b&&tot>0
+   ?`<div class="row"><b>Live Payment</b><span class="muted">${safe(formatVehicleNumber(liveReg)||"Kuldevi Auto")}</span></div>
+     <div class="row" style="margin-top:4px;font-size:12px"><span>Total: <b>${money(tot)}</b></span><span style="color:#16a34a">Paid: <b>${money(paid)}</b></span><span style="color:#ea580c">Baki: <b>${money(bal)}</b></span></div>`
+   :`<div class="row"><b>Live Payment</b><span class="muted">${safe(formatVehicleNumber(liveReg)||"Kuldevi Auto")}</span></div>
+     <div class="muted" style="font-size:11.5px;margin-top:3px">Chalu bill ka beech ka payment karne ke liye apna payment mode chunein aur UTR submit karein.</div>`)
+  :(b
+   ?`<div class="row"><b>Bill No: ${safe(b.billNumber||"—")}</b><span class="muted">${safe(formatVehicleNumber(b.registration)||b.registration||"")}</span></div>
+     <div class="row" style="margin-top:4px;font-size:12px"><span>Total: <b>${money(tot)}</b></span><span style="color:#16a34a">Paid: <b>${money(paid)}</b></span><span style="color:#ea580c">Baki: <b>${money(bal)}</b></span></div>`
+   :`<div class="row"><b>Advance Payment</b><span class="muted">Kuldevi Auto</span></div>
+     <div class="muted" style="font-size:11.5px;margin-top:3px">Niche diye QR par scan karke payment karein aur UTR submit karein.</div>`);
 
  // 2. Bada QR Code Label (Only View, No Upload Button)
  const g=garageSettings||{};
@@ -2305,11 +2333,11 @@ window.openCustPayModal=function(billId){
  // 3. Pay Direct + GPay/PhonePe/Paytm + Combined Mobile Number & UPI ID Card
  $("custPayUpiRow").innerHTML=`
   <div style="margin-bottom:4px">
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#1a73e8;color:#fff" onclick="launchDirectUpiApp('upi','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">📲 Pay Direct</button>
-    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#334155;color:#fff" onclick="launchDirectUpiApp('gpay','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">GPay</button>
-    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#5f259f;color:#fff" onclick="launchDirectUpiApp('phonepe','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">PhonePe</button>
-    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#00baf2;color:#0f172a" onclick="launchDirectUpiApp('paytm','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">Paytm</button>
+   <button type="button" style="width:100%;background:#1a73e8;color:#fff;padding:10px;border-radius:10px;font-size:13px;font-weight:800;margin:0 0 6px" onclick="launchDirectUpiApp('upi','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">📲 Pay Direct (GPay / PhonePe / Paytm)</button>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+    <button type="button" class="dark" style="padding:7px 4px;font-size:11.5px;margin:0" onclick="launchDirectUpiApp('gpay','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">GPay</button>
+    <button type="button" style="background:#5f259f;color:#fff;padding:7px 4px;font-size:11.5px;margin:0" onclick="launchDirectUpiApp('phonepe','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">PhonePe</button>
+    <button type="button" style="background:#00baf2;color:#0f172a;padding:7px 4px;font-size:11.5px;margin:0" onclick="launchDirectUpiApp('paytm','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">Paytm</button>
    </div>
   </div>`;
 
@@ -2342,7 +2370,7 @@ window.submitCustomerUtrPayment=async function(){
    submittedAt:new Date().toISOString()
   };
   if(activePayBillId){
-   const b=customerBillsCache.find(x=>x.id===activePayBillId);
+   const b=customerBillsCache.find(x=>x.id===activePayBillId)||(activeTrackingLiveBill?.id===activePayBillId?activeTrackingLiveBill:null);
    const nextPending=[...(b?.pendingPayments||[]),entry];
    await updateDoc(doc(db,"bills",activePayBillId),{pendingPayments:nextPending,updatedAt:serverTimestamp()});
    if(b){
@@ -2352,8 +2380,9 @@ window.submitCustomerUtrPayment=async function(){
     }
    }
   }else{
+   const reqKind=activePayIsLive?"live_payment":"advance_payment";
    await addDoc(collection(db,"customerRequests"),{
-    type:"advance_payment",requestType:"advance_payment",serviceType:"advance_payment",purpose:"advance_payment",
+    type:reqKind,requestType:reqKind,serviceType:reqKind,purpose:reqKind,
     sentBy:"customer",
     customerId:currentCustomerId||null,
     customerName:($("profName")?.value||"").trim()||"Customer",
@@ -2391,7 +2420,7 @@ window.closeQrZoomModal=function(){
  if($("qrZoomModal"))$("qrZoomModal").classList.add("hidden");
 };
 window.launchDirectUpiApp=function(app,upiId,amt,billNo){
- const pa=(upiId||"").replace(/\s+/g,"").toLowerCase();
+ const pa=(upiId||"").trim();
  if(!pa||!pa.includes("@")){
   alert("Direct GPay/PhonePe/Paytm ke liye Admin Panel → Garage Details me valid UPI ID (jaise name@ybl) save hona zaroori hai. Abhi aap QR code scan karke payment karein.");
   return;
@@ -2413,7 +2442,13 @@ window.launchDirectUpiApp=function(app,upiId,amt,billNo){
   else if(app==="phonepe")targetUrl=`phonepe://pay?${qs}`;
   else if(app==="paytm")targetUrl=`paytmmp://pay?${qs}`;
  }
- try{(window.top||window).location.href=targetUrl;}catch(_){window.location.href=targetUrl;}
+ try{
+  const f=document.createElement("iframe");
+  f.style.cssText="display:none;width:0;height:0;border:0;";
+  f.src=targetUrl;
+  document.body.appendChild(f);
+  setTimeout(()=>{try{f.remove();}catch(_){}},2500);
+ }catch(_){}
  setTimeout(()=>{
   if(document.visibilityState==="visible"&&$("custUtrMsg")){
    $("custUtrMsg").textContent="Agar UPI app open na ho to 'Show QR Code' par click karke QR scan karein (ya Chrome me kholkar pay karein).";
