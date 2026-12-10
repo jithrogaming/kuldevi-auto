@@ -2182,12 +2182,40 @@ window.downloadCustomerBillPDF=async function(id){
  if(typeof html2pdf==="undefined")return alert("PDF library load ho rahi hai, thodi der baad try karein.");
  const reg=(formatVehicleNumber(b.registration||"")||"Bill").replace(/[^A-Za-z0-9_-]/g,"_");
  const dt=String(b.date||new Date().toISOString().slice(0,10)).replace(/[^0-9-]/g,"");
+ const fname=`Kuldevi_Auto_${reg}_${dt}.pdf`;
  const wrap=document.createElement("div");
- wrap.style.background="#fff";
- wrap.innerHTML=buildCustomerBillPrintHTML(b);
+ wrap.style.cssText="position:fixed;inset:0;background:#ffffff;color:#111827;padding:14px;z-index:9999;overflow:auto;";
+ const root=document.createElement("div");
+ root.id="custPdfBillRoot";
+ root.style.cssText="max-width:740px;margin:0 auto;background:#ffffff;color:#111827;";
+ root.innerHTML=`<style>#custPdfBillRoot,#custPdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#custPdfBillRoot table{background:#ffffff!important;width:100%!important}#custPdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style>${buildCustomerBillPrintHTML(b)}`;
+ wrap.appendChild(root);
  document.body.appendChild(wrap);
+ await new Promise(r=>setTimeout(r,120));
  try{
-  await html2pdf().set({margin:6,filename:`Kuldevi_Auto_${reg}_${dt}.pdf`,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(wrap).save();
+  const worker=html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(root);
+  const blob=await worker.outputPdf("blob");
+  let handled=false;
+  try{
+   const file=new File([blob],fname,{type:"application/pdf"});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:fname});
+    handled=true;
+   }
+  }catch(_){}
+  if(!handled){
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement("a");
+   a.href=url;
+   a.download=fname;
+   a.rel="noopener";
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),120000);
+  }
+ }catch(e){
+  if(e?.name!=="AbortError")alert("PDF save error: "+(e?.message||"Phone Settings → Apps → Kuldevi Auto → Permissions → Files & Media Allow karein."));
  }finally{wrap.remove();}
 };
 window.shareCustomerBillWA=function(id){
@@ -2443,12 +2471,15 @@ window.launchDirectUpiApp=function(app,upiId,amt,billNo){
   else if(app==="paytm")targetUrl=`paytmmp://pay?${qs}`;
  }
  try{
-  const f=document.createElement("iframe");
-  f.style.cssText="display:none;width:0;height:0;border:0;";
-  f.src=targetUrl;
-  document.body.appendChild(f);
-  setTimeout(()=>{try{f.remove();}catch(_){}},2500);
- }catch(_){}
+  const a=document.createElement("a");
+  a.href=targetUrl;
+  a.style.display="none";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{try{a.remove();}catch(_){}},1000);
+ }catch(_){
+  window.location.href=targetUrl;
+ }
  setTimeout(()=>{
   if(document.visibilityState==="visible"&&$("custUtrMsg")){
    $("custUtrMsg").textContent="Agar UPI app open na ho to 'Show QR Code' par click karke QR scan karein (ya Chrome me kholkar pay karein).";
