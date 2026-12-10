@@ -902,6 +902,7 @@ function requestTypeName(request){
  if(kind.includes("home"))return "Home Service Request";
  if(kind.includes("repair"))return "Repair Token Request";
  if(kind.includes("payment"))return "Payment Request";
+ if(kind.includes("new_customer_joined"))return "Naya Customer Juda Hai";
  if(kind.includes("new_customer_registration"))return "New Customer Registration";
  if(kind.includes("visit")||kind.includes("customer"))return "Visit Request";
  return "Service Token Request";
@@ -1036,6 +1037,21 @@ $("custSetupForm").addEventListener("submit",async e=>{
     createdAt:serverTimestamp()
    });
   }
+  await addDoc(collection(db,"customerRequests"),{
+   sentBy:"customer",
+   requestType:"new_customer_joined",
+   status:"pending",
+   customerId:custId,
+   customerName:name,
+   phone,
+   email,
+   address,
+   registration:reg,
+   model,
+   message:`Naya Customer Juda Hai: ${name} (${phone}) — ${formatVehicleNumber(reg)} ${model}`,
+   createdAt:serverTimestamp(),
+   updatedAt:serverTimestamp()
+  });
   currentCustomerId=custId;
   await enterLoggedInCustomer(phone,user);
  }catch(err){
