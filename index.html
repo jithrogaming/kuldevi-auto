@@ -316,7 +316,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .ka-btn-view{background:#0f172a!important;color:#fff!important;border:1.5px solid #0f172a!important}
 #homeVehicleSummaryCard,.ath-hero-card{padding:11px 13px!important;border-radius:16px!important;border:1px solid #e2e8f0!important;box-shadow:0 2px 8px rgba(15,23,42,0.05)!important;margin:5px 0!important}
 .ka-veh-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
-.ka-veh-mini-box{background:#fff;border:1.5px solid #1e293b;border-radius:10px;padding:6px 5px;font-size:10.5px;font-weight:800;color:#0f172a;line-height:1.25;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;min-width:0;text-align:center}
+.ka-veh-mini-box{background:#fff;border:1.5px solid #1e293b;border-radius:10px;padding:6px 5px;min-height:44px;font-size:10.5px;font-weight:800;color:#0f172a;line-height:1.25;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;min-width:0;text-align:center}
 .ka-veh-mini-box span{white-space:normal;word-break:break-word}
 .ka-status-row{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:5px;background:#fff;border:1px solid #475569;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;color:#0f172a;max-width:100%}
 .ka-bill-badge{background:#dcfce7;color:#0f172a;border:1.5px solid #0f172a;border-radius:10px;min-width:36px;height:34px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;align-self:flex-end;margin-top:8px}
@@ -642,7 +642,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <div class="ath-grid-2">
     <button type="button" class="ath-mini-card" style="justify-content:space-between;min-height:78px;padding:11px 12px" onclick="openBreakdownPage()">
      <div style="font-size:15.5px;font-weight:900;color:#0f172a;line-height:1.25">Roadside<br>Assistance</div>
-     <div style="font-size:12px;color:#e11d48;font-weight:800;margin-top:8px">24×7 Help →</div>
+     <div style="font-size:12px;color:#e11d48;font-weight:800;margin-top:8px">8am to 9pm →</div>
     </button>
 
     <button type="button" class="ath-mini-card" style="justify-content:space-between;min-height:78px;padding:11px 12px" onclick="openCustomerPage('customerBillsPage')">
@@ -1194,7 +1194,7 @@ async function enterLoggedInCustomer(cleanPhone,user){
  if(!$("profEmail").value&&user?.email)$("profEmail").value=user.email;
  const cName=($("profName")?.value||"").trim();
  $("customerWelcomeText").textContent="Welcome "+(cName||user?.displayName||cleanPhone||"Customer");
- openCustomerPage(hasSavedProfile?"customerHomePage":"customerProfilePage");
+ openCustomerPage("customerHomePage");
 }
 
 onAuthStateChanged(auth,async user=>{
