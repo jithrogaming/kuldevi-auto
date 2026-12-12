@@ -4894,7 +4894,7 @@ window.downloadShivBillPDF=async function(){
  const dt=$("shivBillDateInput").value||new Date().toISOString().slice(0,10);
  const fname=`Kuldevi_Auto_${reg}_${dt}.pdf`;
  const msg=document.createElement("div");
- msg.textContent="⏳ PDF ban raha hai...";
+ msg.textContent="⏳ PDF ban rahi hai...";
  msg.style.cssText="position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;z-index:10001;font:14px Arial,sans-serif";
  const wrap=document.createElement("div");
  wrap.style.cssText="position:fixed;left:-10000px;top:0;width:760px;background:#ffffff;z-index:-1;";
@@ -4905,7 +4905,7 @@ window.downloadShivBillPDF=async function(){
  wrap.appendChild(root);
  document.body.appendChild(wrap);
  document.body.appendChild(msg);
- let saveHandlePromise=null;
+ let saveHandlePromise=null,renderTimeout=null,toastTimeout=null;
  try{
   // File pickers are blocked inside cross-origin preview frames; download there instead.
   if(typeof window.showSaveFilePicker==="function"&&window.self===window.top){
@@ -4918,17 +4918,25 @@ window.downloadShivBillPDF=async function(){
     console.warn("Save picker unavailable; using download fallback:",error);
    }
   }
-  await Promise.all([...root.querySelectorAll("img")].map(img=>img.complete?0:new Promise(r=>{img.onload=img.onerror=r;})));
-  await new Promise(r=>setTimeout(r,150));
-  const h=root.scrollHeight;
-  const scale=h>6000?1:(h>3000?1.5:2);
-  const blob=await html2pdf().set({
+  // Don't let a missing logo/image block PDF creation indefinitely.
+  await Promise.race([
+   Promise.all([...root.querySelectorAll("img")].map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=img.onerror=r;}))),
+   new Promise(r=>setTimeout(r,2500))
+  ]);
+  await new Promise(r=>setTimeout(r,50));
+  msg.textContent="⏳ PDF tayyar ho rahi hai, kripya intezar karein...";
+  const renderPromise=html2pdf().set({
    margin:6,filename:fname,
-   image:{type:"jpeg",quality:0.95},
-   html2canvas:{scale,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0,windowWidth:760},
+   image:{type:"jpeg",quality:0.82},
+   html2canvas:{scale:1,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0,windowWidth:760},
    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
    pagebreak:{mode:["css","legacy"],avoid:["tr"]}
   }).from(root).outputPdf("blob");
+  const timeoutPromise=new Promise((_,reject)=>{
+   renderTimeout=setTimeout(()=>reject(new Error("PDF banane me bahut der lag rahi hai. Dobara try karein; agar phir bhi issue ho to bill ko browser ke Print option se save karein.")),30000);
+  });
+  const blob=await Promise.race([renderPromise,timeoutPromise]);
+  clearTimeout(renderTimeout);
   const pdfBlob=new Blob([blob],{type:"application/pdf"});
   let savedWithPicker=false;
   if(saveHandlePromise){
@@ -4952,14 +4960,19 @@ window.downloadShivBillPDF=async function(){
    a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),120000);
   }
-  msg.textContent="✅ PDF save ho gaya: "+fname;
-  setTimeout(()=>msg.remove(),2500);
+  msg.textContent="✅ PDF save ho gayi: "+fname;
+  toastTimeout=setTimeout(()=>msg.remove(),2500);
  }catch(e){
   console.error("PDF error",e);
-  msg.remove();
+  msg.textContent=e?.message||"PDF save nahi ho payi.";
+  toastTimeout=setTimeout(()=>msg.remove(),6000);
   if(e?.name==="AbortError")return;
-  alert("PDF save error: "+(e?.message||e));
- }finally{wrap.remove();window.__pdfBusy=false;}
+  if(e?.name!=="AbortError")alert("PDF save error: "+(e?.message||e));
+ }finally{
+  clearTimeout(renderTimeout);
+  wrap.remove();
+  window.__pdfBusy=false;
+ }
 };
 window.shareShivBillWA=function(){
  const c=customers.find(x=>x.id===activeShivBillState.customerId);
