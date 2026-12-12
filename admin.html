@@ -4903,11 +4903,12 @@ async function renderAndDownloadPdfHtml(billHtml,fname){
  root.id="pdfBillRoot";
  root.style.cssText="max-width:740px;margin:0 auto;background:#ffffff;color:#111827;";
  root.innerHTML=`<style>#pdfBillRoot,#pdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#pdfBillRoot table{background:#ffffff!important;width:100%!important}#pdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style>${billHtml}`;
+ root.querySelectorAll("img").forEach(img=>{if(img.src&&!img.src.startsWith("data:"))img.crossOrigin="anonymous";});
  wrap.appendChild(root);
  document.body.appendChild(wrap);
  await new Promise(r=>setTimeout(r,150));
  try{
-  const worker=html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(root);
+  const worker=html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,allowTaint:true,imageTimeout:4000,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(root);
   const blob=await worker.outputPdf("blob");
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
@@ -5007,16 +5008,6 @@ window.downloadShivBillPDF=async function(){
  const ua=navigator.userAgent||"";
  const isWebView=/;\s*wv\)|AppsGeyser/i.test(ua)||(typeof window.Android!=="undefined");
  if(isWebView){
-  if(location.protocol==="https:"||location.protocol==="http:"){
-   try{
-    const payload=buildAutoPdfPayloadFromAdmin(fname);
-    const b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-    const scheme=location.protocol.replace(":","");
-    const chromeIntent=`intent://${location.host}${location.pathname}${location.search}#autoPdf=${encodeURIComponent(b64)}#Intent;scheme=${scheme};package=com.android.chrome;end`;
-    window.location.href=chromeIntent;
-    return;
-   }catch(_){}
-  }
   if(typeof html2pdf!=="undefined"&&navigator.share&&navigator.canShare){
    const wrap=document.createElement("div");
    wrap.style.cssText="position:fixed;inset:0;background:#ffffff;color:#111827;padding:14px;z-index:9999;overflow:auto;";
@@ -5024,11 +5015,12 @@ window.downloadShivBillPDF=async function(){
    root.id="pdfBillRoot";
    root.style.cssText="max-width:740px;margin:0 auto;background:#ffffff;color:#111827;";
    root.innerHTML=`<style>#pdfBillRoot,#pdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#pdfBillRoot table{background:#ffffff!important;width:100%!important}#pdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style>${buildShivBillPrintHTML()}`;
+   root.querySelectorAll("img").forEach(img=>{if(img.src&&!img.src.startsWith("data:"))img.crossOrigin="anonymous";});
    wrap.appendChild(root);
    document.body.appendChild(wrap);
    await new Promise(r=>setTimeout(r,120));
    try{
-    const blob=await html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(root).outputPdf("blob");
+    const blob=await html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,allowTaint:true,imageTimeout:4000,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(root).outputPdf("blob");
     const file=new File([blob],fname,{type:"application/pdf"});
     if(navigator.canShare({files:[file]})){
      await navigator.share({files:[file],title:fname});
@@ -5037,7 +5029,23 @@ window.downloadShivBillPDF=async function(){
    }catch(e){if(e?.name==="AbortError")return;}
    finally{try{wrap.remove();}catch(_){}}
   }
-  printShivBill();
+  const ov=$("printBillOverlay"),cnt=$("printBillContent");
+  let chromeBtnHtml="";
+  if(location.protocol==="https:"||location.protocol==="http:"){
+   try{
+    const payload=buildAutoPdfPayloadFromAdmin(fname);
+    const b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const extUrl=`${location.origin}${location.pathname}${location.search}#autoPdf=${encodeURIComponent(b64)}`;
+    chromeBtnHtml=`<div class="no-print" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:10px 12px;margin-bottom:10px;text-align:center"><a href="${safe(extUrl)}" target="_blank" rel="noopener" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:9px;font-size:13px">📄 Direct PDF Download (Chrome me kholein)</a></div>`;
+   }catch(_){}
+  }
+  if(ov&&cnt){
+   cnt.innerHTML=chromeBtnHtml+buildShivBillPrintHTML();
+   ov.classList.remove("hidden");
+   setTimeout(()=>{try{window.print();}catch(_){}},250);
+  }else{
+   printShivBill();
+  }
   return;
  }
  try{
