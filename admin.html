@@ -4886,7 +4886,7 @@ window.printShivBill=function(){
  }
 };
 window.downloadShivBillPDF=async function(){
- // One-click direct PDF download (no share sheet, no print popup)
+ // Use the native save picker where supported; otherwise download without navigating away.
  if(window.__pdfBusy)return;
  if(typeof html2pdf==="undefined")return alert("PDF library load ho rahi hai, thodi der baad try karein.");
  window.__pdfBusy=true;
@@ -4905,10 +4905,21 @@ window.downloadShivBillPDF=async function(){
  wrap.appendChild(root);
  document.body.appendChild(wrap);
  document.body.appendChild(msg);
+ let saveHandlePromise=null;
  try{
+  // File pickers are blocked inside cross-origin preview frames; download there instead.
+  if(typeof window.showSaveFilePicker==="function"&&window.self===window.top){
+   try{
+    saveHandlePromise=window.showSaveFilePicker({
+     suggestedName:fname,
+     types:[{description:"PDF document",accept:{"application/pdf":[".pdf"]}}]
+    });
+   }catch(error){
+    console.warn("Save picker unavailable; using download fallback:",error);
+   }
+  }
   await Promise.all([...root.querySelectorAll("img")].map(img=>img.complete?0:new Promise(r=>{img.onload=img.onerror=r;})));
   await new Promise(r=>setTimeout(r,150));
-  // Lower scale for long bills so mobile Chrome does not hit canvas size limits
   const h=root.scrollHeight;
   const scale=h>6000?1:(h>3000?1.5:2);
   const blob=await html2pdf().set({
@@ -4919,18 +4930,34 @@ window.downloadShivBillPDF=async function(){
    pagebreak:{mode:["css","legacy"],avoid:["tr"]}
   }).from(root).outputPdf("blob");
   const pdfBlob=new Blob([blob],{type:"application/pdf"});
-  const url=URL.createObjectURL(pdfBlob);
-  const a=document.createElement("a");
-  a.href=url;a.download=fname;a.style.display="none";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),120000);
-  msg.textContent="✅ PDF download ho gaya: "+fname;
+  let savedWithPicker=false;
+  if(saveHandlePromise){
+   try{
+    const fileHandle=await saveHandlePromise;
+    const writable=await fileHandle.createWritable();
+    await writable.write(pdfBlob);
+    await writable.close();
+    savedWithPicker=true;
+   }catch(error){
+    if(error?.name==="AbortError")return;
+    console.warn("Save picker failed; using download fallback:",error);
+   }
+  }
+  if(!savedWithPicker){
+   const url=URL.createObjectURL(pdfBlob);
+   const a=document.createElement("a");
+   a.href=url;a.download=fname;a.style.display="none";
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),120000);
+  }
+  msg.textContent="✅ PDF save ho gaya: "+fname;
   setTimeout(()=>msg.remove(),2500);
  }catch(e){
   console.error("PDF error",e);
   msg.remove();
+  if(e?.name==="AbortError")return;
   alert("PDF save error: "+(e?.message||e));
  }finally{wrap.remove();window.__pdfBusy=false;}
 };
