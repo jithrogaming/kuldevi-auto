@@ -1212,6 +1212,16 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 </nav>
 </div>
 
+<div id="printBillOverlay" class="hidden" style="position:fixed;inset:0;z-index:3000;background:#ffffff;color:#111827;overflow-y:auto;padding:12px">
+ <div class="no-print" style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #cbd5e1">
+  <button type="button" class="dark" style="margin:0;padding:9px 14px" onclick="closePrintBillOverlay()">← Back</button>
+  <div style="display:flex;gap:6px">
+   <button type="button" class="green" style="margin:0;padding:9px 14px" onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+ </div>
+ <div id="printBillContent" style="background:#ffffff;color:#111827"></div>
+</div>
+
 <script type="module">
 
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -4885,93 +4895,156 @@ window.printShivBill=function(){
   window.print();
  }
 };
+async function renderAndDownloadPdfHtml(billHtml,fname){
+ if(typeof html2pdf==="undefined")return false;
+ const wrap=document.createElement("div");
+ wrap.style.cssText="position:fixed;inset:0;background:#ffffff;color:#111827;padding:14px;z-index:9999;overflow:auto;";
+ const root=document.createElement("div");
+ root.id="pdfBillRoot";
+ root.style.cssText="max-width:740px;margin:0 auto;background:#ffffff;color:#111827;";
+ root.innerHTML=`<style>#pdfBillRoot,#pdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#pdfBillRoot table{background:#ffffff!important;width:100%!important}#pdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style>${billHtml}`;
+ wrap.appendChild(root);
+ document.body.appendChild(wrap);
+ await new Promise(r=>setTimeout(r,150));
+ try{
+  const worker=html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(root);
+  const blob=await worker.outputPdf("blob");
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=fname;
+  a.rel="noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),120000);
+  return true;
+ }finally{try{wrap.remove();}catch(_){}}
+}
+function buildAutoPdfPayloadFromAdmin(fname){
+ const c=customers.find(x=>x.id===activeShivBillState.customerId)||{};
+ const g=garageSettings||{};
+ const reg=formatVehicleNumber($("shivBillVehicleSelect").value||"")||"";
+ const dt=$("shivBillDateInput").value||new Date().toISOString().slice(0,10);
+ const {total,paid,balance}=updateShivBillTotals();
+ const items=[...$("shivBillItemsBody").querySelectorAll("tr")].map((tr,i)=>{
+  const d=tr.querySelector(".sb-desc")?.value?.trim()||"";
+  const rt=num(tr.querySelector(".sb-rate")?.value);
+  const q=Math.max(1,num(tr.querySelector(".sb-qty")?.value||1));
+  return d?{i:i+1,d,rt,q,amt:rt*q}:null;
+ }).filter(Boolean);
+ const pays=activeShivBillState.payments||[];
+ return {
+  fname,
+  billNo:activeShivBillState.billNumber||makeVehicleBillNumber(reg,dt),
+  dt,reg,
+  cName:c.name||"",cPhone:c.phone||"",
+  gName:g.name||"KULDEVI AUTO",gPhone:g.phone||"",gAddr:g.address||"",gPan:g.pan||"",gLic:g.shopLicence||"",gAssoc:g.associationNumber||"",
+  items,pays,total,paid,balance
+ };
+}
+function buildBillHtmlFromAutoPdfPayload(p){
+ const gLines=[];
+ if(p.gPhone)gLines.push("Mo: "+safe(p.gPhone));
+ if(p.gAddr)gLines.push(safe(p.gAddr));
+ if(p.gPan)gLines.push("PAN: "+safe(p.gPan));
+ if(p.gLic)gLines.push("Licence: "+safe(p.gLic));
+ if(p.gAssoc)gLines.push("Assoc No: "+safe(p.gAssoc));
+ const items=p.items||[];
+ const pays=p.pays||[];
+ return `<div style="font-family:Arial,sans-serif;color:#111;padding:14px;max-width:740px;margin:0 auto">
+  <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #ea580c;padding-bottom:8px;margin-bottom:10px">
+   <div>
+    <div style="font-size:20px;font-weight:900;color:#ea580c">${safe(p.gName||"KULDEVI AUTO")}</div>
+    <div style="font-size:11px;color:#475569">${gLines.join(" | ")}</div>
+   </div>
+   <div style="text-align:right;font-size:12px"><b>BILL BOOK</b><br>Bill No: <b>${safe(p.billNo||"—")}</b><br>Date: ${safe(p.dt||"")}</div>
+  </div>
+  <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:10px">
+   <b>Customer:</b> ${safe(p.cName||"")} &nbsp;|&nbsp; <b>Mobile:</b> ${safe(p.cPhone||"—")} &nbsp;|&nbsp; <b>Vehicle:</b> ${safe(p.reg||"—")}
+  </div>
+  <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px">
+   <thead><tr style="background:#f1f5f9"><th style="border:1px solid #cbd5e1;padding:6px">No</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left">Items (Parts / Charges)</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right">Rate</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right">Qty</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right">Total</th></tr></thead>
+   <tbody>${items.length?items.map(it=>`<tr><td style="border:1px solid #cbd5e1;padding:6px;text-align:center">${it.i}</td><td style="border:1px solid #cbd5e1;padding:6px">${safe(it.d)}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right">${money(it.rt)}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right">${it.q}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right"><b>${money(it.amt)}</b></td></tr>`).join(""):'<tr><td colspan="5" style="border:1px solid #cbd5e1;padding:8px;text-align:center">No items</td></tr>'}</tbody>
+  </table>
+  ${pays.length?`<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px">
+   <thead><tr style="background:#f1f5f9"><th style="border:1px solid #cbd5e1;padding:5px">No</th><th style="border:1px solid #cbd5e1;padding:5px">Date</th><th style="border:1px solid #cbd5e1;padding:5px">Type</th><th style="border:1px solid #cbd5e1;padding:5px">Mode</th><th style="border:1px solid #cbd5e1;padding:5px;text-align:right">Paid ₹</th></tr></thead>
+   <tbody>${pays.map((x,i)=>`<tr><td style="border:1px solid #cbd5e1;padding:5px;text-align:center">${i+1}</td><td style="border:1px solid #cbd5e1;padding:5px">${safe(x.date||"—")}</td><td style="border:1px solid #cbd5e1;padding:5px">${safe(x.stage||"Advance")}</td><td style="border:1px solid #cbd5e1;padding:5px">${safe(x.mode||"Offline")}</td><td style="border:1px solid #cbd5e1;padding:5px;text-align:right;color:#16a34a"><b>${money(x.amount)}</b></td></tr>`).join("")}</tbody>
+  </table>`:""}
+  <div style="border:1.5px solid #ea580c;border-radius:8px;padding:10px;background:#fff7ed;font-size:13px;line-height:1.7">
+   <div style="display:flex;justify-content:space-between"><span>Total Bill:</span><b>${money(p.total)}</b></div>
+   <div style="display:flex;justify-content:space-between;color:#16a34a"><span>Total Paid:</span><b>${money(p.paid)}</b></div>
+   <div style="display:flex;justify-content:space-between;border-top:1px solid #fdba74;padding-top:4px;margin-top:4px;color:#ea580c;font-size:15px"><b>Balance (Baki):</b><b>${money(p.balance)}</b></div>
+  </div>
+ </div>`;
+}
+(function handleAutoPdfHashOnLoad(){
+ if(!location.hash||!location.hash.startsWith("#autoPdf="))return;
+ try{
+  const raw=decodeURIComponent(location.hash.slice(9));
+  const json=decodeURIComponent(escape(atob(raw)));
+  const payload=JSON.parse(json);
+  const run=async()=>{
+   try{
+    const html=buildBillHtmlFromAutoPdfPayload(payload);
+    await renderAndDownloadPdfHtml(html,payload.fname||"Kuldevi_Auto_Bill.pdf");
+    try{history.replaceState(null,"",location.pathname+location.search);}catch(_){}
+    const ov=$("printBillOverlay"),cnt=$("printBillContent");
+    if(ov&&cnt){
+     cnt.innerHTML=`<div style="background:#dcfce7;border:1px solid #86efac;color:#166534;padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:13px;font-weight:700">✅ PDF Download ho gaya! (Downloads folder me save ho chuka hai)</div>${html}`;
+     ov.classList.remove("hidden");
+    }
+   }catch(_){}
+  };
+  if(document.readyState==="complete")setTimeout(run,350);
+  else window.addEventListener("load",()=>setTimeout(run,350),{once:true});
+ }catch(_){}
+})();
 window.downloadShivBillPDF=async function(){
- // Use the native save picker where supported; otherwise download without navigating away.
- if(window.__pdfBusy)return;
- if(typeof html2pdf==="undefined")return alert("PDF library load ho rahi hai, thodi der baad try karein.");
- window.__pdfBusy=true;
  const reg=(formatVehicleNumber($("shivBillVehicleSelect").value||"")||"Bill").replace(/[^A-Za-z0-9_-]/g,"_");
  const dt=$("shivBillDateInput").value||new Date().toISOString().slice(0,10);
  const fname=`Kuldevi_Auto_${reg}_${dt}.pdf`;
- const msg=document.createElement("div");
- msg.textContent="⏳ PDF ban rahi hai...";
- msg.style.cssText="position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;z-index:10001;font:14px Arial,sans-serif";
- const wrap=document.createElement("div");
- wrap.style.cssText="position:fixed;left:-10000px;top:0;width:760px;background:#ffffff;z-index:-1;";
- const root=document.createElement("div");
- root.id="pdfBillRoot";
- root.style.cssText="width:740px;padding:10px;background:#ffffff;color:#111827;font-family:Arial,sans-serif;";
- root.innerHTML=`<style>#pdfBillRoot,#pdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important;box-shadow:none!important}#pdfBillRoot table{background:#ffffff!important;width:100%!important;border-collapse:collapse}#pdfBillRoot tr{page-break-inside:avoid}#pdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}#pdfBillRoot button{display:none!important}</style>${buildShivBillPrintHTML()}`;
- wrap.appendChild(root);
- document.body.appendChild(wrap);
- document.body.appendChild(msg);
- let saveHandlePromise=null,renderTimeout=null,toastTimeout=null;
+ const ua=navigator.userAgent||"";
+ const isWebView=/;\s*wv\)|AppsGeyser/i.test(ua)||(typeof window.Android!=="undefined");
+ if(isWebView){
+  if(location.protocol==="https:"||location.protocol==="http:"){
+   try{
+    const payload=buildAutoPdfPayloadFromAdmin(fname);
+    const b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const scheme=location.protocol.replace(":","");
+    const chromeIntent=`intent://${location.host}${location.pathname}${location.search}#autoPdf=${encodeURIComponent(b64)}#Intent;scheme=${scheme};package=com.android.chrome;end`;
+    window.location.href=chromeIntent;
+    return;
+   }catch(_){}
+  }
+  if(typeof html2pdf!=="undefined"&&navigator.share&&navigator.canShare){
+   const wrap=document.createElement("div");
+   wrap.style.cssText="position:fixed;inset:0;background:#ffffff;color:#111827;padding:14px;z-index:9999;overflow:auto;";
+   const root=document.createElement("div");
+   root.id="pdfBillRoot";
+   root.style.cssText="max-width:740px;margin:0 auto;background:#ffffff;color:#111827;";
+   root.innerHTML=`<style>#pdfBillRoot,#pdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#pdfBillRoot table{background:#ffffff!important;width:100%!important}#pdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style>${buildShivBillPrintHTML()}`;
+   wrap.appendChild(root);
+   document.body.appendChild(wrap);
+   await new Promise(r=>setTimeout(r,120));
+   try{
+    const blob=await html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(root).outputPdf("blob");
+    const file=new File([blob],fname,{type:"application/pdf"});
+    if(navigator.canShare({files:[file]})){
+     await navigator.share({files:[file],title:fname});
+     return;
+    }
+   }catch(e){if(e?.name==="AbortError")return;}
+   finally{try{wrap.remove();}catch(_){}}
+  }
+  printShivBill();
+  return;
+ }
  try{
-  // File pickers are blocked inside cross-origin preview frames; download there instead.
-  if(typeof window.showSaveFilePicker==="function"&&window.self===window.top){
-   try{
-    saveHandlePromise=window.showSaveFilePicker({
-     suggestedName:fname,
-     types:[{description:"PDF document",accept:{"application/pdf":[".pdf"]}}]
-    });
-   }catch(error){
-    console.warn("Save picker unavailable; using download fallback:",error);
-   }
-  }
-  // Don't let a missing logo/image block PDF creation indefinitely.
-  await Promise.race([
-   Promise.all([...root.querySelectorAll("img")].map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=img.onerror=r;}))),
-   new Promise(r=>setTimeout(r,2500))
-  ]);
-  await new Promise(r=>setTimeout(r,50));
-  msg.textContent="⏳ PDF tayyar ho rahi hai, kripya intezar karein...";
-  const renderPromise=html2pdf().set({
-   margin:6,filename:fname,
-   image:{type:"jpeg",quality:0.82},
-   html2canvas:{scale:1,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0,windowWidth:760},
-   jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
-   pagebreak:{mode:["css","legacy"],avoid:["tr"]}
-  }).from(root).outputPdf("blob");
-  const timeoutPromise=new Promise((_,reject)=>{
-   renderTimeout=setTimeout(()=>reject(new Error("PDF banane me bahut der lag rahi hai. Dobara try karein; agar phir bhi issue ho to bill ko browser ke Print option se save karein.")),30000);
-  });
-  const blob=await Promise.race([renderPromise,timeoutPromise]);
-  clearTimeout(renderTimeout);
-  const pdfBlob=new Blob([blob],{type:"application/pdf"});
-  let savedWithPicker=false;
-  if(saveHandlePromise){
-   try{
-    const fileHandle=await saveHandlePromise;
-    const writable=await fileHandle.createWritable();
-    await writable.write(pdfBlob);
-    await writable.close();
-    savedWithPicker=true;
-   }catch(error){
-    if(error?.name==="AbortError")return;
-    console.warn("Save picker failed; using download fallback:",error);
-   }
-  }
-  if(!savedWithPicker){
-   const url=URL.createObjectURL(pdfBlob);
-   const a=document.createElement("a");
-   a.href=url;a.download=fname;a.style.display="none";
-   document.body.appendChild(a);
-   a.click();
-   a.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),120000);
-  }
-  msg.textContent="✅ PDF save ho gayi: "+fname;
-  toastTimeout=setTimeout(()=>msg.remove(),2500);
+  const ok=await renderAndDownloadPdfHtml(buildShivBillPrintHTML(),fname);
+  if(!ok)printShivBill();
  }catch(e){
-  console.error("PDF error",e);
-  msg.textContent=e?.message||"PDF save nahi ho payi.";
-  toastTimeout=setTimeout(()=>msg.remove(),6000);
-  if(e?.name==="AbortError")return;
-  if(e?.name!=="AbortError")alert("PDF save error: "+(e?.message||e));
- }finally{
-  clearTimeout(renderTimeout);
-  wrap.remove();
-  window.__pdfBusy=false;
+  if(e?.name!=="AbortError")alert("PDF save error: "+(e?.message||"Please try again."));
  }
 };
 window.shareShivBillWA=function(){
@@ -5074,14 +5147,5 @@ window.deleteHolidayItem=async function(id){
 };
 
 </script>
-<div id="printBillOverlay" class="hidden" style="position:fixed;inset:0;z-index:3000;background:#ffffff;color:#111827;overflow-y:auto;padding:12px">
- <div class="no-print" style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #cbd5e1">
-  <button type="button" class="dark" style="margin:0;padding:9px 14px" onclick="closePrintBillOverlay()">← Back</button>
-  <div style="display:flex;gap:6px">
-   <button type="button" class="green" style="margin:0;padding:9px 14px" onclick="downloadShivBillPDF()">📄 Download PDF</button>
-  </div>
- </div>
- <div id="printBillContent" style="background:#ffffff;color:#111827"></div>
-</div>
 </body>
 </html>
