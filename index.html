@@ -322,6 +322,11 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .ka-bill-badge{background:#dcfce7;color:#0f172a;border:1.5px solid #0f172a;border-radius:10px;min-width:36px;height:34px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;align-self:flex-end;margin-top:8px}
 .mini-ok-btn{background:#dc2626;color:#fff;border:none;border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;cursor:pointer;margin-left:3px;vertical-align:middle;flex-shrink:0}
 
+@media print{
+ body>*:not(#printBillOverlay){display:none!important}
+ #printBillOverlay{position:static!important;inset:auto!important;background:#fff!important;padding:0!important;display:block!important}
+ #printBillOverlay .no-print{display:none!important}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
@@ -833,6 +838,16 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
  <button class="nav-btn" id="navPaymentBtn" onclick="openBottomPaymentPage()"><span>💳</span>Payment</button>
  <button class="nav-btn" data-page="customerProfilePage" onclick="openCustomerPage('customerProfilePage')"><span>👤</span>Account</button>
 </nav>
+</div>
+
+<div id="printBillOverlay" class="hidden" style="position:fixed;inset:0;z-index:3000;background:#ffffff;color:#111827;overflow-y:auto;padding:12px">
+ <div class="no-print" style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #cbd5e1">
+  <button type="button" class="dark" style="margin:0;padding:9px 14px" onclick="closePrintBillOverlay()">← Back</button>
+  <div style="display:flex;gap:6px">
+   <button type="button" class="green" style="margin:0;padding:9px 14px" onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+ </div>
+ <div id="printBillContent" style="background:#ffffff;color:#111827"></div>
 </div>
 
 <script type="module">
@@ -2167,31 +2182,33 @@ function buildCustomerBillPrintHTML(b){
   </div>
  </div>`;
 }
+window.closePrintBillOverlay=function(){
+ const ov=$("printBillOverlay");
+ if(ov)ov.classList.add("hidden");
+};
 window.printCustomerBill=function(id){
  const b=customerBillsCache.find(x=>x.id===id);
  if(!b)return;
- const w=window.open("","_blank");
- if(!w){window.print();return;}
- w.document.write(`<!DOCTYPE html><html><head><title>Kuldevi Auto Bill</title></head><body>${buildCustomerBillPrintHTML(b)}</body></html>`);
- w.document.close();w.focus();
- setTimeout(()=>{w.print();},250);
+ const ov=$("printBillOverlay"),cnt=$("printBillContent");
+ if(ov&&cnt){
+  cnt.innerHTML=buildCustomerBillPrintHTML(b);
+  ov.classList.remove("hidden");
+  setTimeout(()=>{try{window.print();}catch(_){}},250);
+ }else{
+  window.print();
+ }
 };
-window.downloadCustomerBillPDF=async function(id){
- const b=customerBillsCache.find(x=>x.id===id);
- if(!b)return;
- if(typeof html2pdf==="undefined")return alert("PDF library load ho rahi hai, thodi der baad try karein.");
- const reg=(formatVehicleNumber(b.registration||"")||"Bill").replace(/[^A-Za-z0-9_-]/g,"_");
- const dt=String(b.date||new Date().toISOString().slice(0,10)).replace(/[^0-9-]/g,"");
- const fname=`Kuldevi_Auto_${reg}_${dt}.pdf`;
+async function renderAndDownloadCustPdfHtml(billHtml,fname){
+ if(typeof html2pdf==="undefined")return false;
  const wrap=document.createElement("div");
  wrap.style.cssText="position:fixed;inset:0;background:#ffffff;color:#111827;padding:14px;z-index:9999;overflow:auto;";
  const root=document.createElement("div");
  root.id="custPdfBillRoot";
  root.style.cssText="max-width:740px;margin:0 auto;background:#ffffff;color:#111827;";
- root.innerHTML=`<style>#custPdfBillRoot,#custPdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#custPdfBillRoot table{background:#ffffff!important;width:100%!important}#custPdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style>${buildCustomerBillPrintHTML(b)}`;
+ root.innerHTML=`<style>#custPdfBillRoot,#custPdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#custPdfBillRoot table{background:#ffffff!important;width:100%!important}#custPdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style>${billHtml}`;
  wrap.appendChild(root);
  document.body.appendChild(wrap);
- await new Promise(r=>setTimeout(r,120));
+ await new Promise(r=>setTimeout(r,150));
  try{
   const worker=html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(root);
   const blob=await worker.outputPdf("blob");
@@ -2204,9 +2221,129 @@ window.downloadCustomerBillPDF=async function(id){
   a.click();
   a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),120000);
+  return true;
+ }finally{try{wrap.remove();}catch(_){}}
+}
+function buildCustAutoPdfPayload(b,fname){
+ const g=garageSettings||{};
+ const payments=b.payments||[];
+ const tot=num(b.total||b.grandTotal||0);
+ const paid=payments.length?payments.reduce((s,p)=>s+num(p.amount),0):num(b.paid||0);
+ const bal=Math.max(0,tot-paid);
+ const items=(b.items||[]).map((it,i)=>({
+  i:i+1,d:it.description||"",rt:num(it.rate),q:num(it.quantity??1),
+  amt:num(it.amount??it.total??(num(it.rate)*num(it.quantity??1)))
+ }));
+ return {
+  fname,billNo:b.billNumber||"—",dt:b.date||"",
+  reg:formatVehicleNumber(b.registration)||b.registration||"",
+  cName:b.customerName||"",cPhone:b.customerPhone||"",
+  gName:g.name||"KULDEVI AUTO",gPhone:g.phone||"",gAddr:g.address||"",
+  items,pays:payments,total:tot,paid,balance:bal
+ };
+}
+function buildCustBillHtmlFromAutoPdf(p){
+ const gLines=[];
+ if(p.gPhone)gLines.push("Mo: "+safe(p.gPhone));
+ if(p.gAddr)gLines.push(safe(p.gAddr));
+ const items=p.items||[];
+ const pays=p.pays||[];
+ return `<div style="font-family:Arial,sans-serif;color:#111;padding:14px;max-width:740px;margin:0 auto">
+  <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #ea580c;padding-bottom:8px;margin-bottom:10px">
+   <div>
+    <div style="font-size:20px;font-weight:900;color:#ea580c">${safe(p.gName||"KULDEVI AUTO")}</div>
+    <div style="font-size:11px;color:#475569">${gLines.join(" | ")}</div>
+   </div>
+   <div style="text-align:right;font-size:12px"><b>BILL BOOK</b><br>Bill No: <b>${safe(p.billNo||"—")}</b><br>Date: ${safe(p.dt||"")}</div>
+  </div>
+  <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:10px">
+   <b>Customer:</b> ${safe(p.cName||"")} &nbsp;|&nbsp; <b>Mobile:</b> ${safe(p.cPhone||"—")} &nbsp;|&nbsp; <b>Vehicle:</b> ${safe(p.reg||"—")}
+  </div>
+  <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px">
+   <thead><tr style="background:#f1f5f9"><th style="border:1px solid #cbd5e1;padding:6px">No</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left">Items</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right">Rate</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right">Qty</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right">Total</th></tr></thead>
+   <tbody>${items.length?items.map(it=>`<tr><td style="border:1px solid #cbd5e1;padding:6px;text-align:center">${it.i}</td><td style="border:1px solid #cbd5e1;padding:6px">${safe(it.d)}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right">${money(it.rt)}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right">${it.q}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right"><b>${money(it.amt)}</b></td></tr>`).join(""):'<tr><td colspan="5" style="border:1px solid #cbd5e1;padding:8px;text-align:center">No items</td></tr>'}</tbody>
+  </table>
+  ${pays.length?`<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px">
+   <thead><tr style="background:#f1f5f9"><th style="border:1px solid #cbd5e1;padding:5px">No</th><th style="border:1px solid #cbd5e1;padding:5px">Date</th><th style="border:1px solid #cbd5e1;padding:5px">Type</th><th style="border:1px solid #cbd5e1;padding:5px">Mode</th><th style="border:1px solid #cbd5e1;padding:5px;text-align:right">Paid ₹</th></tr></thead>
+   <tbody>${pays.map((x,i)=>`<tr><td style="border:1px solid #cbd5e1;padding:5px;text-align:center">${i+1}</td><td style="border:1px solid #cbd5e1;padding:5px">${safe(x.date||"—")}</td><td style="border:1px solid #cbd5e1;padding:5px">${safe(x.stage||"Advance")}</td><td style="border:1px solid #cbd5e1;padding:5px">${safe(x.mode||x.method||"Offline")}</td><td style="border:1px solid #cbd5e1;padding:5px;text-align:right;color:#16a34a"><b>${money(x.amount)}</b></td></tr>`).join("")}</tbody>
+  </table>`:""}
+  <div style="border:1.5px solid #ea580c;border-radius:8px;padding:10px;background:#fff7ed;font-size:13px;line-height:1.7">
+   <div style="display:flex;justify-content:space-between"><span>Total Bill:</span><b>${money(p.total)}</b></div>
+   <div style="display:flex;justify-content:space-between;color:#16a34a"><span>Total Paid:</span><b>${money(p.paid)}</b></div>
+   <div style="display:flex;justify-content:space-between;border-top:1px solid #fdba74;padding-top:4px;margin-top:4px;color:#ea580c;font-size:15px"><b>Balance (Baki):</b><b>${money(p.balance)}</b></div>
+  </div>
+ </div>`;
+}
+(function handleCustAutoPdfHashOnLoad(){
+ if(!location.hash||!location.hash.startsWith("#autoPdf="))return;
+ try{
+  const raw=decodeURIComponent(location.hash.slice(9));
+  const json=decodeURIComponent(escape(atob(raw)));
+  const payload=JSON.parse(json);
+  const run=async()=>{
+   try{
+    const html=buildCustBillHtmlFromAutoPdf(payload);
+    await renderAndDownloadCustPdfHtml(html,payload.fname||"Kuldevi_Auto_Bill.pdf");
+    try{history.replaceState(null,"",location.pathname+location.search);}catch(_){}
+    const ov=$("printBillOverlay"),cnt=$("printBillContent");
+    if(ov&&cnt){
+     cnt.innerHTML=`<div style="background:#dcfce7;border:1px solid #86efac;color:#166534;padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:13px;font-weight:700">✅ PDF Download ho gaya! (Downloads folder me save ho chuka hai)</div>${html}`;
+     ov.classList.remove("hidden");
+    }
+   }catch(_){}
+  };
+  if(document.readyState==="complete")setTimeout(run,350);
+  else window.addEventListener("load",()=>setTimeout(run,350),{once:true});
+ }catch(_){}
+})();
+window.downloadCustomerBillPDF=async function(id){
+ const b=customerBillsCache.find(x=>x.id===id);
+ if(!b)return;
+ const reg=(formatVehicleNumber(b.registration||"")||"Bill").replace(/[^A-Za-z0-9_-]/g,"_");
+ const dt=String(b.date||new Date().toISOString().slice(0,10)).replace(/[^0-9-]/g,"");
+ const fname=`Kuldevi_Auto_${reg}_${dt}.pdf`;
+ const ua=navigator.userAgent||"";
+ const isWebView=/;\s*wv\)|AppsGeyser/i.test(ua)||(typeof window.Android!=="undefined");
+ if(isWebView){
+  if(location.protocol==="https:"||location.protocol==="http:"){
+   try{
+    const payload=buildCustAutoPdfPayload(b,fname);
+    const b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const scheme=location.protocol.replace(":","");
+    const chromeIntent=`intent://${location.host}${location.pathname}${location.search}#autoPdf=${encodeURIComponent(b64)}#Intent;scheme=${scheme};package=com.android.chrome;end`;
+    window.location.href=chromeIntent;
+    return;
+   }catch(_){}
+  }
+  if(typeof html2pdf!=="undefined"&&navigator.share&&navigator.canShare){
+   const wrap=document.createElement("div");
+   wrap.style.cssText="position:fixed;inset:0;background:#ffffff;color:#111827;padding:14px;z-index:9999;overflow:auto;";
+   const root=document.createElement("div");
+   root.id="custPdfBillRoot";
+   root.style.cssText="max-width:740px;margin:0 auto;background:#ffffff;color:#111827;";
+   root.innerHTML=`<style>#custPdfBillRoot,#custPdfBillRoot *{color:#111827!important;border-color:#cbd5e1!important}#custPdfBillRoot table{background:#ffffff!important;width:100%!important}#custPdfBillRoot th{background:#f1f5f9!important;color:#0f172a!important}</style>${buildCustomerBillPrintHTML(b)}`;
+   wrap.appendChild(root);
+   document.body.appendChild(wrap);
+   await new Promise(r=>setTimeout(r,120));
+   try{
+    const blob=await html2pdf().set({margin:6,filename:fname,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(root).outputPdf("blob");
+    const file=new File([blob],fname,{type:"application/pdf"});
+    if(navigator.canShare({files:[file]})){
+     await navigator.share({files:[file],title:fname});
+     return;
+    }
+   }catch(e){if(e?.name==="AbortError")return;}
+   finally{try{wrap.remove();}catch(_){}}
+  }
+  printCustomerBill(id);
+  return;
+ }
+ try{
+  const ok=await renderAndDownloadCustPdfHtml(buildCustomerBillPrintHTML(b),fname);
+  if(!ok)printCustomerBill(id);
  }catch(e){
-  if(e?.name!=="AbortError")alert("PDF save error: "+(e?.message||"Phone Settings → Apps → Kuldevi Auto → Permissions → Files & Media Allow karein."));
- }finally{wrap.remove();}
+  if(e?.name!=="AbortError")alert("PDF save error: "+(e?.message||"Please try again."));
+ }
 };
 window.shareCustomerBillWA=function(id){
  const b=customerBillsCache.find(x=>x.id===id);
@@ -2348,14 +2485,19 @@ window.openCustPayModal=function(billId,liveOpt=null){
  }
  $("custPayQrCard").innerHTML=`${qrImgHtml}<div class="muted" style="font-size:11.5px;margin-top:8px">🔍 QR par tap karke full-screen zoom karein</div>`;
 
- // 3. Pay Direct + GPay/PhonePe/Paytm + Combined Mobile Number & UPI ID Card
+ // 3. Pay Direct + GPay/PhonePe/Paytm (Direct custom-scheme links for Android WebView & Browsers)
+ const billNoStr=b?.billNumber||"";
+ const upiUrl=buildDirectUpiUrl("upi",upiId,bal,billNoStr);
+ const gpayUrl=buildDirectUpiUrl("gpay",upiId,bal,billNoStr);
+ const phonepeUrl=buildDirectUpiUrl("phonepe",upiId,bal,billNoStr);
+ const paytmUrl=buildDirectUpiUrl("paytm",upiId,bal,billNoStr);
  $("custPayUpiRow").innerHTML=`
   <div style="margin-bottom:4px">
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#1a73e8;color:#fff" onclick="launchDirectUpiApp('upi','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">📲 Pay Direct</button>
-    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#334155;color:#fff" onclick="launchDirectUpiApp('gpay','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">GPay</button>
-    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#5f259f;color:#fff" onclick="launchDirectUpiApp('phonepe','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">PhonePe</button>
-    <button type="button" style="height:48px;padding:6px 4px;font-size:13px;font-weight:800;margin:0;width:100%;border-radius:10px;background:#00baf2;color:#0f172a" onclick="launchDirectUpiApp('paytm','${safe(upiId)}',${bal},'${safe(b?.billNumber||"")}')">Paytm</button>
+   <a href="${safe(upiUrl||"#")}" style="display:block;text-align:center;text-decoration:none;width:100%;background:#1a73e8;color:#fff;padding:10px;border-radius:10px;font-size:13px;font-weight:800;margin:0 0 6px" onclick="return launchDirectUpiApp(event,'upi','${safe(upiId)}',${bal},'${safe(billNoStr)}')">📲 Pay Direct (GPay / PhonePe / Paytm)</a>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+    <a href="${safe(gpayUrl||"#")}" style="display:block;text-align:center;text-decoration:none;background:#334155;color:#fff;padding:8px 4px;border-radius:10px;font-size:11.5px;font-weight:700;margin:0" onclick="return launchDirectUpiApp(event,'gpay','${safe(upiId)}',${bal},'${safe(billNoStr)}')">GPay</a>
+    <a href="${safe(phonepeUrl||"#")}" style="display:block;text-align:center;text-decoration:none;background:#5f259f;color:#fff;padding:8px 4px;border-radius:10px;font-size:11.5px;font-weight:700;margin:0" onclick="return launchDirectUpiApp(event,'phonepe','${safe(upiId)}',${bal},'${safe(billNoStr)}')">PhonePe</a>
+    <a href="${safe(paytmUrl||"#")}" style="display:block;text-align:center;text-decoration:none;background:#00baf2;color:#0f172a;padding:8px 4px;border-radius:10px;font-size:11.5px;font-weight:700;margin:0" onclick="return launchDirectUpiApp(event,'paytm','${safe(upiId)}',${bal},'${safe(billNoStr)}')">Paytm</a>
    </div>
   </div>`;
 
@@ -2437,43 +2579,52 @@ window.openQrZoomModal=function(src){
 window.closeQrZoomModal=function(){
  if($("qrZoomModal"))$("qrZoomModal").classList.add("hidden");
 };
-window.buildUpiPaymentUrl=function(app,upiId,amt,billNo){
- const pa=String(upiId||"").replace(/\s+/g,"").toLowerCase();
- if(!pa||!pa.includes("@"))return "";
- const pn=encodeURIComponent(String(garageSettings?.name||"Kuldevi Auto").trim()||"Kuldevi Auto");
- const tn=encodeURIComponent(billNo?("Kuldevi Auto Bill "+billNo):"Kuldevi Auto Payment");
- const numericAmt=Number(amt);
- const am=Number.isFinite(numericAmt)&&numericAmt>0?`&am=${numericAmt.toFixed(2)}`:"";
- const qs=`pa=${encodeURIComponent(pa)}&pn=${pn}${am}&cu=INR&tn=${tn}`;
- const isAndroid=/android/i.test(navigator.userAgent||"");
- if(isAndroid){
-  let pkg="";
-  if(app==="gpay")pkg=";package=com.google.android.apps.nbu.paisa.user";
-  else if(app==="phonepe")pkg=";package=com.phonepe.app";
-  else if(app==="paytm")pkg=";package=net.one97.paytm";
-  return `intent://pay?${qs}#Intent;scheme=upi${pkg};end`;
+window.buildDirectUpiUrl=function(app,upiId,amt,billNo){
+ const pa=(upiId||"").trim();
+ if(!pa||!pa.includes("@")){
+  const payLink=(garageSettings?.paymentLink||"").trim();
+  return payLink||"";
  }
+ const pn=encodeURIComponent((garageSettings?.name||"Kuldevi Auto").trim());
+ const tn=encodeURIComponent(billNo?("Kuldevi Auto Bill "+billNo):"Kuldevi Auto Payment");
+ const am=amt>0?`&am=${encodeURIComponent(String(amt))}`:"";
+ const qs=`pa=${encodeURIComponent(pa)}&pn=${pn}${am}&cu=INR&tn=${tn}`;
  if(app==="gpay")return `tez://upi/pay?${qs}`;
  if(app==="phonepe")return `phonepe://pay?${qs}`;
  if(app==="paytm")return `paytmmp://pay?${qs}`;
  return `upi://pay?${qs}`;
 };
-window.launchDirectUpiApp=function(app,upiId,amt,billNo){
- const targetUrl=buildUpiPaymentUrl(app,upiId,amt,billNo);
- if(!targetUrl){
-  alert("Direct GPay/PhonePe/Paytm ke liye Admin Panel → Garage Details me valid UPI ID (jaise name@ybl) save hona zaroori hai. Abhi aap QR code scan karke payment karein.");
-  if($("custPayQrCard"))$("custPayQrCard").classList.remove("hidden");
-  if($("custPayQrToggleBtn"))$("custPayQrToggleBtn").textContent="📷 Hide QR Code";
-  return;
+window.copyAdminUpiId=function(pa){
+ if(!pa)return;
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(pa);
+  }else{
+   const ta=document.createElement("textarea");
+   ta.value=pa;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();
+  }
+  if($("custUtrMsg"))$("custUtrMsg").textContent="✅ UPI ID copy ho gaya: "+pa;
+ }catch(_){
+  if($("custUtrMsg"))$("custUtrMsg").textContent="UPI ID: "+pa;
  }
- if($("custUtrMsg"))$("custUtrMsg").textContent="";
- // Button ke direct click me hi UPI app kholna mobile Chrome ke liye sabse reliable hai.
- try{(window.top||window).location.href=targetUrl;}catch(_){window.location.href=targetUrl;}
+};
+window.launchDirectUpiApp=function(ev,app,upiId,amt,billNo){
+ const targetUrl=buildDirectUpiUrl(app,upiId,amt,billNo);
+ if(!targetUrl){
+  if(ev&&ev.preventDefault)ev.preventDefault();
+  alert("Direct GPay/PhonePe/Paytm ke liye Admin Panel → Payment Details me valid UPI ID (jaise name@ybl) save hona zaroori hai. Abhi aap QR code scan karke payment karein.");
+  return false;
+ }
+ if(!ev||!ev.currentTarget||ev.currentTarget.tagName!=="A"){
+  window.location.href=targetUrl;
+ }
+ const pa=(upiId||"").trim();
  setTimeout(()=>{
   if(document.visibilityState==="visible"&&$("custUtrMsg")){
-   $("custUtrMsg").textContent="Agar UPI app open na ho to 'Show QR Code' par click karke QR scan karein (ya Chrome me kholkar pay karein).";
+   $("custUtrMsg").innerHTML=`Agar UPI app open na ho to <b>Show QR Code</b> scan karein${pa?` ya <a href="javascript:void(0)" onclick="copyAdminUpiId('${safe(pa)}')" style="color:#ea580c;font-weight:800;text-decoration:underline">UPI ID (${safe(pa)}) Copy karein</a>`:""}.`;
   }
- },1400);
+ },1500);
+ return true;
 };
 
 </script>
