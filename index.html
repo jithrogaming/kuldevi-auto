@@ -2892,38 +2892,8 @@
             return;
           }
 
-          const upiUrl = `upi://pay?pa=${encodeURIComponent((state.settings && state.settings.upiId) || DEFAULT_UPI_ID)}&pn=${encodeURIComponent(
-            GARAGE_NAME
-          )}&am=${encodeURIComponent(raw.toFixed(2))}&cu=INR&tn=${encodeURIComponent(
-            `Kuldevi Auto ${selectedPayMode.toUpperCase()}`
-          )}`;
-
-          if (stats.activeBill && stats.balance > 0) {
-            const apply = Math.min(raw, stats.balance);
-            stats.activeBill.paid = Number(stats.activeBill.paid || 0) + apply;
-          }
-          cust.payments = cust.payments || [];
-          cust.payments.push({
-            id: "P-" + (cust.payments.length + 1),
-            date: getNowStrings().dateStr,
-            mode: selectedPayMode === "advance" ? "Advance" : selectedPayMode === "part" ? "Part Pay" : "Baki Pay",
-            app: selectedUpiApp,
-            amount: raw,
-            vehicleNumber: getSelectedVehicle(cust)?.number || ""
-          });
-          saveState(state);
-
-          try {
-            const a = document.createElement("a");
-            a.href = upiUrl;
-            a.style.display = "none";
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-          } catch (e) {}
-
-          showToast(`₹${raw} (${selectedUpiApp}) payment updated!`);
-          renderCustPayment();
+          launchDirectUpiPayment(raw, `Kuldevi Auto ${selectedPayMode.toUpperCase()}`);
+          showToast(`₹${raw} ke liye ${selectedUpiApp} open ho raha hai. Payment ke baad Admin bill update karega.`);
         });
       }
 
