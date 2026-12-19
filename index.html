@@ -2098,7 +2098,23 @@
         `;
       }
 
-      /* --- Direct PDF Download (Admin ONLY — no Share, no Print dialog) --- */
+      function numberToIndianWords(num) {
+        num = Math.round(Number(num) || 0);
+        if (num === 0) return "Zero";
+        const a = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+          "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+        const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+        const twoDigits = (n) => (n < 20 ? a[n] : b[Math.floor(n / 10)] + (n % 10 ? " " + a[n % 10] : ""));
+        const threeDigits = (n) => (n >= 100 ? a[Math.floor(n / 100)] + " Hundred" + (n % 100 ? " " + twoDigits(n % 100) : "") : twoDigits(n));
+        let str = "";
+        if (num >= 10000000) { str += threeDigits(Math.floor(num / 10000000)) + " Crore "; num %= 10000000; }
+        if (num >= 100000) { str += twoDigits(Math.floor(num / 100000)) + " Lakh "; num %= 100000; }
+        if (num >= 1000) { str += twoDigits(Math.floor(num / 1000)) + " Thousand "; num %= 1000; }
+        if (num > 0) { str += threeDigits(num); }
+        return str.trim();
+      }
+
+      /* --- Professional A4 Garage Invoice / Cash Memo PDF (Admin ONLY — Direct Save) --- */
       function downloadBillPdfDirect(cust, b) {
         if (!window.jspdf || !window.jspdf.jsPDF) {
           showToast("PDF library load nahi hui — internet check karein.");
@@ -2113,108 +2129,254 @@
         const paid = Number(b.paid || 0);
         const bal = Math.max(0, total - paid);
         const v = (cust.vehicles || []).find((x) => x.id === b.vehicleId || x.number === b.vehicleNumber);
-        const gstin = (state.settings && state.settings.gstin) || "";
-        const gAddr = (state.settings && state.settings.garageAddress) || "Rajkot, Gujarat";
-        const gPhone = (state.settings && state.settings.garagePhone) || "";
+        const s = state.settings || {};
+        const gName = String(s.garageName || "KULDEVI AUTO").toUpperCase();
+        const gAddr = s.garageAddress || "Rajkot, Gujarat";
+        const gPhone = s.garagePhone || "";
+        const gstin = s.gstin || "";
+        const licence = s.shopLicence || "";
+        const logoData = s.logoData || "";
 
-        let y = 16;
-        doc.setLineWidth(0.5);
-        doc.rect(10, 10, 190, 277);
+        const L = 10, R = 200, W = R - L;
+        const NAVY = [15, 23, 42];
+        const SKY = [2, 132, 199];
+        const SLATE = [71, 85, 105];
+        const LIGHT = [241, 245, 249];
+        const BORDER = [51, 65, 85];
 
-        // Header
+        // Outer Frame Border + Top Accent Bar
+        doc.setDrawColor(...BORDER);
+        doc.setLineWidth(0.6);
+        doc.rect(L, 10, W, 277);
+        doc.setFillColor(...NAVY);
+        doc.rect(L, 10, W, 26, "F");
+        doc.setFillColor(...SKY);
+        doc.rect(L, 36, W, 2.2, "F");
+
+        // Optional Logo inside Header
+        let textStartX = L + 6;
+        if (logoData && String(logoData).startsWith("data:image/")) {
+          try {
+            const imgFmt = logoData.includes("image/png") ? "PNG" : "JPEG";
+            doc.setFillColor(255, 255, 255);
+            doc.roundedRect(L + 5, 13.5, 19, 19, 2, 2, "F");
+            doc.addImage(logoData, imgFmt, L + 6, 14.5, 17, 17);
+            textStartX = L + 28;
+          } catch (e) {}
+        }
+
+        // Garage Name & Contact (Header)
+        doc.setTextColor(255, 255, 255);
         doc.setFont("helvetica", "bold");
         doc.setFontSize(20);
-        doc.text("KULDEVI AUTO", 105, y + 3, { align: "center" });
-        y += 9;
-        doc.setFontSize(10);
-        doc.text(gstPct > 0 ? "TAX INVOICE (GST)" : "SERVICE BILL / INVOICE", 105, y, { align: "center" });
-        y += 5;
+        doc.text(gName, textStartX, 22);
         doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.2);
+        doc.setTextColor(226, 232, 240);
+        doc.text(String(gAddr).slice(0, 72), textStartX, 27.5);
+        const contactParts = [];
+        if (gPhone) contactParts.push(`Mo: ${gPhone}`);
+        if (gstin) contactParts.push(`GSTIN: ${gstin}`);
+        if (licence) contactParts.push(`Lic: ${licence}`);
+        if (contactParts.length) doc.text(contactParts.join("  |  "), textStartX, 32);
+
+        // Right Badge inside Header
+        doc.setFillColor(...SKY);
+        doc.roundedRect(R - 49, 15.5, 44, 15, 2, 2, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.text(gstPct > 0 ? "TAX INVOICE" : "SERVICE BILL", R - 27, 22, { align: "center" });
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7.5);
+        doc.text(gstPct > 0 ? "(GST INVOICE)" : "(CASH / CREDIT MEMO)", R - 27, 27, { align: "center" });
+
+        // 2-Column Customer & Invoice Info Grid
+        let y = 38.2;
+        const infoH = 26;
+        const midX = 114;
+        doc.setDrawColor(...BORDER);
+        doc.setLineWidth(0.4);
+        doc.line(L, y + infoH, R, y + infoH);
+        doc.line(midX, y, midX, y + infoH);
+
+        // Left: Bill To
+        doc.setTextColor(...SKY);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.text("BILL TO / CUSTOMER", L + 4, y + 5.5);
+        doc.setTextColor(...NAVY);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10.5);
+        doc.text(String(cust.name || "-").slice(0, 42), L + 4, y + 11.5);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.8);
+        doc.setTextColor(...SLATE);
+        doc.text(`Mobile: ${cust.mobile || "-"}`, L + 4, y + 17);
+        doc.text(`Address: ${String(cust.address || "-").slice(0, 46)}`, L + 4, y + 22);
+
+        // Right: Invoice & Vehicle
+        doc.setTextColor(...SKY);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.text("INVOICE & VEHICLE DETAILS", midX + 4, y + 5.5);
+        doc.setTextColor(...NAVY);
+        doc.setFontSize(8.8);
+        const rRow = (lbl, val, yy) => {
+          doc.setFont("helvetica", "bold");
+          doc.text(lbl, midX + 4, yy);
+          doc.setFont("helvetica", "normal");
+          doc.text(String(val || "-").slice(0, 30), R - 4, yy, { align: "right" });
+        };
+        rRow("Bill No:", `#${b.id}`, y + 11);
+        rRow("Date:", b.date || "-", y + 15.8);
+        rRow("Vehicle No:", formatVehicleNo(b.vehicleNumber || "-"), y + 20.6);
+        rRow("Model:", v ? `${v.model || "-"} (${isEVVehicle(v) ? "EV" : "Petrol"})` : "-", y + 24.4);
+
+        // Full-Height Grid Table (Images 4-8 Style)
+        const tableTop = y + infoH;
+        const headerH = 9.5;
+        const tableBottom = 216;
+        const c1 = L + 14;   // S.No. end
+        const c2 = 132;      // Particulars end
+        const c3 = 148;      // Qty end
+        const c4 = 172;      // Rate end
+
+        // Header fill
+        doc.setFillColor(...NAVY);
+        doc.rect(L, tableTop, W, headerH, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
         doc.setFontSize(9);
-        doc.text(`${gAddr}${gPhone ? "  |  Mo: " + gPhone : ""}${gstin ? "  |  GSTIN: " + gstin : ""}`, 105, y, { align: "center" });
-        y += 5;
-        doc.line(10, y, 200, y);
+        doc.text("S.No.", L + 7, tableTop + 6.2, { align: "center" });
+        doc.text("Particulars / Description", c1 + 3, tableTop + 6.2);
+        doc.text("Qty", (c2 + c3) / 2, tableTop + 6.2, { align: "center" });
+        doc.text("Rate (Rs.)", c4 - 2.5, tableTop + 6.2, { align: "right" });
+        doc.text("Amount (Rs.)", R - 3, tableTop + 6.2, { align: "right" });
 
-        // Meta box
-        y += 7;
-        doc.setFontSize(10);
-        doc.setFont("helvetica", "bold");
-        doc.text(`Bill No: #${b.id}`, 14, y);
-        doc.text(`Date: ${b.date}`, 196, y, { align: "right" });
-        y += 6;
+        // Rows
+        const items = Array.isArray(b.items) ? b.items : [];
+        let rowY = tableTop + headerH;
+        const rowH = 9;
         doc.setFont("helvetica", "normal");
-        doc.text(`Customer: ${cust.name}`, 14, y);
-        doc.text(`Mobile: ${cust.mobile}`, 196, y, { align: "right" });
-        y += 6;
-        doc.text(`Vehicle No: ${b.vehicleNumber}`, 14, y);
-        doc.text(`Model: ${v ? v.model : "-"}`, 196, y, { align: "right" });
-        y += 5;
-        doc.line(10, y, 200, y);
+        doc.setFontSize(9.2);
 
-        // Table Header
-        y += 7;
-        doc.setFont("helvetica", "bold");
-        doc.text("Sr", 14, y);
-        doc.text("Particulars", 26, y);
-        doc.text("Qty", 132, y, { align: "right" });
-        doc.text("Rate", 162, y, { align: "right" });
-        doc.text("Amount", 196, y, { align: "right" });
-        y += 3;
-        doc.line(10, y, 200, y);
-
-        // Table Rows
-        doc.setFont("helvetica", "normal");
-        (b.items || []).forEach((it, idx) => {
-          y += 7;
-          if (y > 250) {
-            doc.addPage();
-            y = 20;
+        items.forEach((it, idx) => {
+          if (rowY + rowH > tableBottom - 2) return;
+          if (idx % 2 === 1) {
+            doc.setFillColor(...LIGHT);
+            doc.rect(L, rowY, W, rowH, "F");
           }
           const qty = Number(it.qty || 1);
           const amt = Number(it.amt || 0);
           const rate = qty > 0 ? amt / qty : amt;
-          doc.text(String(idx + 1), 14, y);
-          doc.text(String(it.name || "").slice(0, 48), 26, y);
-          doc.text(String(qty), 132, y, { align: "right" });
-          doc.text(`Rs.${rate.toFixed(rate % 1 ? 2 : 0)}`, 162, y, { align: "right" });
-          doc.text(`Rs.${amt.toFixed(amt % 1 ? 2 : 0)}`, 196, y, { align: "right" });
+          doc.setTextColor(...NAVY);
+          doc.text(String(idx + 1), L + 7, rowY + 6, { align: "center" });
+          doc.text(String(it.name || "").slice(0, 52), c1 + 3, rowY + 6);
+          doc.text(String(qty), (c2 + c3) / 2, rowY + 6, { align: "center" });
+          doc.text(rate.toFixed(rate % 1 ? 2 : 0), c4 - 2.5, rowY + 6, { align: "right" });
+          doc.setFont("helvetica", "bold");
+          doc.text(amt.toFixed(amt % 1 ? 2 : 0), R - 3, rowY + 6, { align: "right" });
+          doc.setFont("helvetica", "normal");
+          doc.setDrawColor(203, 213, 225);
+          doc.setLineWidth(0.2);
+          doc.line(L, rowY + rowH, R, rowY + rowH);
+          rowY += rowH;
         });
 
-        y += 5;
-        doc.line(10, y, 200, y);
-
-        // Totals
-        y += 8;
-        doc.setFont("helvetica", "normal");
-        doc.text("Sub Total:", 150, y, { align: "right" });
-        doc.text(`Rs.${sub}`, 196, y, { align: "right" });
-        if (gstPct > 0) {
-          y += 6;
-          doc.text(`CGST (${gstPct / 2}%):`, 150, y, { align: "right" });
-          doc.text(`Rs.${(gstAmt / 2).toFixed(2)}`, 196, y, { align: "right" });
-          y += 6;
-          doc.text(`SGST (${gstPct / 2}%):`, 150, y, { align: "right" });
-          doc.text(`Rs.${(gstAmt / 2).toFixed(2)}`, 196, y, { align: "right" });
+        // Subtle empty notebook lines down to tableBottom
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.18);
+        while (rowY + rowH <= tableBottom) {
+          rowY += rowH;
+          doc.line(L, rowY, R, rowY);
         }
-        y += 7;
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(12);
-        doc.text("Grand Total:", 150, y, { align: "right" });
-        doc.text(`Rs.${total}`, 196, y, { align: "right" });
-        y += 6;
-        doc.setFontSize(10);
-        doc.setFont("helvetica", "normal");
-        doc.text("Paid:", 150, y, { align: "right" });
-        doc.text(`Rs.${paid}`, 196, y, { align: "right" });
-        y += 6;
-        doc.setFont("helvetica", "bold");
-        doc.text("Balance Due:", 150, y, { align: "right" });
-        doc.text(`Rs.${bal}`, 196, y, { align: "right" });
 
-        y += 14;
-        doc.setFont("helvetica", "italic");
+        // Continuous vertical column borders full height
+        doc.setDrawColor(...BORDER);
+        doc.setLineWidth(0.35);
+        [c1, c2, c3, c4].forEach((cx) => doc.line(cx, tableTop, cx, tableBottom));
+        doc.line(L, tableBottom, R, tableBottom);
+
+        // Totals Box + Amount in Words
+        const sumTop = tableBottom;
+        const sumMidX = 132;
+        const sumRowH = 6.6;
+        let sy = sumTop;
+
+        const drawSumRow = (lbl, val, isBold, bg) => {
+          if (bg) {
+            doc.setFillColor(...bg);
+            doc.rect(sumMidX, sy, R - sumMidX, sumRowH, "F");
+          }
+          doc.setDrawColor(203, 213, 225);
+          doc.setLineWidth(0.25);
+          doc.line(sumMidX, sy + sumRowH, R, sy + sumRowH);
+          doc.setFont("helvetica", isBold ? "bold" : "normal");
+          doc.setFontSize(isBold ? 9.8 : 8.9);
+          doc.setTextColor(...NAVY);
+          doc.text(lbl, sumMidX + 4, sy + 4.7);
+          doc.text(val, R - 3, sy + 4.7, { align: "right" });
+          sy += sumRowH;
+        };
+
+        drawSumRow("Sub Total", `Rs. ${sub.toFixed(sub % 1 ? 2 : 0)}`, false, null);
+        if (gstPct > 0) {
+          drawSumRow(`CGST (${gstPct / 2}%)`, `Rs. ${(gstAmt / 2).toFixed(2)}`, false, null);
+          drawSumRow(`SGST (${gstPct / 2}%)`, `Rs. ${(gstAmt / 2).toFixed(2)}`, false, null);
+        }
+        drawSumRow("Grand Total", `Rs. ${total.toFixed(total % 1 ? 2 : 0)}`, true, [224, 242, 254]);
+        drawSumRow("Paid Amount", `Rs. ${paid.toFixed(paid % 1 ? 2 : 0)}`, false, null);
+        drawSumRow("Balance Due", `Rs. ${bal.toFixed(bal % 1 ? 2 : 0)}`, true, bal > 0 ? [254, 226, 226] : [220, 252, 231]);
+
+        const sumBottom = sy;
+        doc.setDrawColor(...BORDER);
+        doc.setLineWidth(0.35);
+        doc.line(sumMidX, sumTop, sumMidX, sumBottom);
+        doc.line(L, sumBottom, R, sumBottom);
+
+        // Left side of Totals Box: Amount in Words
+        doc.setTextColor(...SKY);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.text("AMOUNT IN WORDS", L + 4, sumTop + 6);
+        doc.setTextColor(...NAVY);
+        doc.setFont("helvetica", "bolditalic");
         doc.setFontSize(9);
-        doc.text("Thank you for visiting Kuldevi Auto", 105, y, { align: "center" });
+        const wordsLines = doc.splitTextToSize(`Rupees ${numberToIndianWords(total)} Only`, sumMidX - L - 8);
+        doc.text(wordsLines, L + 4, sumTop + 12);
+
+        // Footer: Terms & Conditions (left) + Authorised Signatory (right)
+        const footTop = sumBottom;
+        const footBottom = 278;
+        doc.line(sumMidX, footTop, sumMidX, footBottom);
+        doc.setTextColor(...NAVY);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.2);
+        doc.text("Terms & Conditions:", L + 4, footTop + 6.5);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7.6);
+        doc.setTextColor(...SLATE);
+        doc.text("1. Vehicle driven & parked at owner's risk.", L + 4, footTop + 12);
+        doc.text("2. Goods/parts once fitted cannot be returned.", L + 4, footTop + 16.5);
+        doc.text("3. All disputes subject to Rajkot Jurisdiction only.", L + 4, footTop + 21);
+
+        doc.setTextColor(...NAVY);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.text(`For ${gName}`, R - 5, footTop + 7, { align: "right" });
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(...SLATE);
+        doc.text("Authorised Signatory", R - 5, footBottom - 4, { align: "right" });
+
+        // Bottom Colored Bar
+        doc.setFillColor(...NAVY);
+        doc.rect(L, 278, W, 9, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.8);
+        doc.text("Thank You For Visiting Kuldevi Auto!  •  Drive Safe", 105, 283.8, { align: "center" });
 
         const fname = `Kuldevi_Auto_Bill_${String(b.id).replace(/[^a-zA-Z0-9_-]/g, "")}.pdf`;
         doc.save(fname);
@@ -2784,6 +2946,17 @@
       }
 
       /* --- RENDER GARAGE REQUESTS --- */
+      function isPaymentRequest(r) {
+        return r && (r.type === "payment" || /payment/i.test(String(r.title || "")));
+      }
+
+      function getPaymentReqAmount(cust, r) {
+        if (r && Number(r.amount) > 0) return Number(r.amount);
+        const m = String((r && r.message) || "").match(/₹\s*([0-9]+(?:\.[0-9]+)?)/);
+        if (m && Number(m[1]) > 0) return Number(m[1]);
+        return getCustomerBillStats(cust).balance || 0;
+      }
+
       function renderCustRequests() {
         const cust = getCustomer();
         const body = document.getElementById("custRequestsBody");
@@ -2793,9 +2966,11 @@
           return;
         }
         body.innerHTML = incoming
-          .map(
-            (r) => `
-            <div class="card">
+          .map((r) => {
+            const payReq = isPaymentRequest(r);
+            const payAmt = payReq ? getPaymentReqAmount(cust, r) : 0;
+            return `
+            <div class="card" data-req-card="${escapeHtml(r.id)}">
               <div class="live-top-row">
                 <span style="font-size:15px;font-weight:900;">${escapeHtml(r.title)}</span>
                 <span class="badge badge-garage">${escapeHtml(r.date)}</span>
@@ -2803,18 +2978,33 @@
               <div style="font-size:12.5px;font-weight:800;color:var(--muted);">Vehicle: ${escapeHtml(r.vehicleNumber)}</div>
               <p style="font-size:13.5px;line-height:1.45;font-weight:600;color:var(--ink);">${escapeHtml(r.message)}</p>
               <div class="form-row-2" style="margin-top:4px;">
-                <button type="button" class="btn btn-success btn-block" style="padding:9px;font-size:13px;" data-req-accept="${escapeHtml(r.id)}">✓ Yes (Accept)</button>
+                <button type="button" class="btn btn-success btn-block" style="padding:9px;font-size:13px;" data-req-accept="${escapeHtml(r.id)}">${payReq ? "✓ Yes (Pay)" : "✓ Yes (Accept)"}</button>
                 <button type="button" class="btn btn-danger btn-block" style="padding:9px;font-size:13px;" data-req-reject="${escapeHtml(r.id)}">✕ Reject</button>
               </div>
+              ${
+                payReq
+                  ? `<div data-pay-reveal="${escapeHtml(r.id)}" style="display:none;margin-top:6px;">
+                      <button type="button" class="btn btn-success btn-block" data-req-pay-now="${escapeHtml(r.id)}" data-req-pay-amt="${payAmt}">💳 Open Payment App${payAmt > 0 ? ` (₹${payAmt})` : ""}</button>
+                    </div>`
+                  : ""
+              }
             </div>
-          `
-          )
+          `;
+          })
           .join("");
 
         body.querySelectorAll("[data-req-accept]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const rid = btn.getAttribute("data-req-accept");
             const req = (cust.requests || []).find((r) => r.id === rid);
+            if (isPaymentRequest(req)) {
+              const reveal = body.querySelector(`[data-pay-reveal="${CSS.escape(rid)}"]`);
+              if (reveal) {
+                reveal.style.display = "block";
+                reveal.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              }
+              return;
+            }
             const mv = req && (cust.vehicles || []).find((x) => x.number === req.vehicleNumber || x.id === req.vehicleId);
             if (mv && !mv.inGarage) {
               openBookServiceModal(mv.id, rid);
@@ -2823,6 +3013,19 @@
               renderCustRequests();
               showToast(v ? `${v.number} accepted! Status & live bill shuru.` : "Request accepted!");
             }
+          });
+        });
+
+        body.querySelectorAll("[data-req-pay-now]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const rid = btn.getAttribute("data-req-pay-now");
+            const amt = Number(btn.getAttribute("data-req-pay-amt") || 0);
+            if (amt <= 0) {
+              setCustView("payment");
+              return;
+            }
+            launchDirectUpiPayment(amt, `Kuldevi Auto Payment ${rid}`);
+            showToast(`₹${amt} ke liye payment app open ho raha hai...`);
           });
         });
 
