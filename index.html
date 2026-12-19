@@ -5289,12 +5289,26 @@
               `
                   : `
                 <div style="font-size:13px;font-weight:700;color:var(--muted);">
-                  Abhi logout hai — Google account select karke Admin Login karein.
+                  Abhi logout hai — Login button dabakar Google ya Manual ID se login karein.
                 </div>
-                <button type="button" class="google-btn" id="accGoogleLoginBtn" style="padding:12px 14px;font-size:15px;">
-                  <span style="font-size:19px;font-weight:900;color:#4285F4;">G</span>
-                  <span>Continue with Google</span>
-                </button>
+                <button type="button" class="btn btn-primary btn-block" id="accOpenLoginBtn">🔐 Login</button>
+                <div id="accLoginOptionsBox" style="display:none;flex-direction:column;gap:10px;border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface);">
+                  <button type="button" class="google-btn" id="accGoogleLoginBtn" style="padding:12px 14px;font-size:15px;">
+                    <span style="font-size:19px;font-weight:900;color:#4285F4;">G</span>
+                    <span>Continue with Google</span>
+                  </button>
+                  <div id="accAuthErrorBox" style="display:none;font-size:12px;font-weight:700;color:#dc2626;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.35);border-radius:8px;padding:8px 10px;line-height:1.4;word-break:break-word;"></div>
+                  <div style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:800;">
+                    <span style="flex:1;height:1px;background:var(--border-soft);"></span>
+                    <span>OR</span>
+                    <span style="flex:1;height:1px;background:var(--border-soft);"></span>
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Manual ID / Email</label>
+                    <input type="email" class="form-input" id="accManualEmailInput" value="${escapeHtml(s.adminEmail || "")}" placeholder="jithrogaming@gmail.com" />
+                  </div>
+                  <button type="button" class="btn btn-success btn-block" id="accManualLoginBtn">✓ Login with ID</button>
+                </div>
               `
               }
               <button type="button" class="btn btn-primary btn-block" id="accBackBtn">← Back Setting</button>
@@ -5315,11 +5329,24 @@
             });
           }
 
+          const openLoginBtn = body.querySelector("#accOpenLoginBtn");
+          const loginOptionsBox = body.querySelector("#accLoginOptionsBox");
+          const errBox = body.querySelector("#accAuthErrorBox");
+          if (openLoginBtn && loginOptionsBox) {
+            openLoginBtn.addEventListener("click", () => {
+              const show = loginOptionsBox.style.display === "none";
+              loginOptionsBox.style.display = show ? "flex" : "none";
+            });
+          }
+
           const gLoginBtn = body.querySelector("#accGoogleLoginBtn");
           if (gLoginBtn) {
             gLoginBtn.addEventListener("click", async () => {
+              if (errBox) { errBox.style.display = "none"; errBox.textContent = ""; }
               if (!fbAuth || !googleProvider) {
-                showToast("Google Login available nahi hai — internet check karein.");
+                const msg = "Google Login available nahi hai — internet ya Firebase check karein.";
+                if (errBox) { errBox.textContent = msg; errBox.style.display = "block"; }
+                showToast(msg);
                 return;
               }
               try {
@@ -5327,6 +5354,7 @@
                 const email = String(res.user.email || "").trim().toLowerCase();
                 s.adminEmail = email;
                 s.adminLoggedIn = true;
+                state.currentEmail = email;
                 saveState(state);
                 showToast(`Logged in: ${email}`);
                 renderAdminProfile();
@@ -5335,9 +5363,32 @@
                 if (code === "auth/popup-blocked") {
                   try { await signInWithRedirect(fbAuth, googleProvider); } catch (e2) {}
                 } else if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
-                  showToast("Google Login error: " + (err?.message || code));
+                  let hint = "";
+                  if (code === "auth/unauthorized-domain") {
+                    hint = ` (Firebase Console → Auth → Settings → Authorized domains mein "${location.hostname}" add karein.)`;
+                  }
+                  const fullMsg = `Firebase error: ${code || err?.message || "unknown"}${hint}`;
+                  if (errBox) { errBox.textContent = fullMsg; errBox.style.display = "block"; }
+                  showToast(fullMsg);
                 }
               }
+            });
+          }
+
+          const manualLoginBtn = body.querySelector("#accManualLoginBtn");
+          if (manualLoginBtn) {
+            manualLoginBtn.addEventListener("click", () => {
+              const email = String(body.querySelector("#accManualEmailInput")?.value || "").trim().toLowerCase();
+              if (!email || !email.includes("@")) {
+                showToast("Sahi Email / ID daalein.");
+                return;
+              }
+              s.adminEmail = email;
+              s.adminLoggedIn = true;
+              state.currentEmail = email;
+              saveState(state);
+              showToast(`Logged in: ${email}`);
+              renderAdminProfile();
             });
           }
 
