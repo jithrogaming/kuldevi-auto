@@ -5591,23 +5591,17 @@
         document.title = targetTitle;
       }
 
-      /* --- Role-based Route Boot + Live #admin hashchange --- */
+      /* --- Strict URL Hash Routing (Base/#customer = KULDEVI AUTO, #admin = KARajkot) --- */
       function applyRouteFromHash() {
-        const bootAdminEmail = String((state.settings && state.settings.adminEmail) || "jithrogaming@gmail.com").trim().toLowerCase();
         const hash = String(window.location.hash || "").toLowerCase();
         if (hash === "#admin") {
           setAppIdentity(true);
           showPanel("admin");
           return;
         }
-        if (state.currentEmail && state.currentEmail.toLowerCase() === bootAdminEmail && state.settings && state.settings.adminLoggedIn !== false) {
-          setAppIdentity(true);
-          showPanel("admin");
-        } else {
-          setAppIdentity(false);
-          showPanel("customer");
-          setCustView(getCustomer() ? "home" : "login");
-        }
+        setAppIdentity(false);
+        showPanel("customer");
+        setCustView(getCustomer() ? "home" : "login");
       }
       window.addEventListener("hashchange", applyRouteFromHash);
       applyRouteFromHash();
