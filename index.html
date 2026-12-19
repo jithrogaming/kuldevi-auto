@@ -1947,8 +1947,10 @@
       function acceptRequest(cust, reqId) {
         const req = (cust.requests || []).find((r) => r.id === reqId);
         if (!req) return null;
+        const cEmail = String(cust.email || "").trim().toLowerCase();
         const v = (cust.vehicles || []).find((x) => x.number === req.vehicleNumber || x.id === req.vehicleId);
         cust.requests = (cust.requests || []).filter((r) => r.id !== reqId);
+        fsDeleteDoc("requests", `${cEmail}__${reqId}`);
         if (v) {
           v.inGarage = true;
           v.status = "Waiting";
@@ -1963,7 +1965,9 @@
       }
 
       function rejectRequest(cust, reqId) {
+        const cEmail = String(cust.email || "").trim().toLowerCase();
         cust.requests = (cust.requests || []).filter((r) => r.id !== reqId);
+        fsDeleteDoc("requests", `${cEmail}__${reqId}`);
         saveState(state);
         updateAdminCounts();
       }
@@ -2741,9 +2745,16 @@
               });
             });
             body.querySelector("#confirmBookBtn").addEventListener("click", () => {
+              if (v.inGarage) {
+                showToast("Ye vehicle pehle se garage mein hai — nayi request nahi bhej sakte.");
+                closeModal();
+                return;
+              }
               cust.requests = cust.requests || [];
+              const cEmail = String(cust.email || "").trim().toLowerCase();
               if (existingAdminReqId) {
                 cust.requests = cust.requests.filter((r) => r.id !== existingAdminReqId);
+                fsDeleteDoc("requests", `${cEmail}__${existingAdminReqId}`);
               }
               const vn = formatVehicleNo(v.number);
               cust.requests.unshift({
@@ -2903,7 +2914,7 @@
                     ? "Advance Amount (₹) — jitna chaho utna"
                     : selectedPayMode === "part"
                     ? `Part Payment Amount (₹) — Max ₹${stats.balance}`
-                    : "Baki Amount (₹) — Auto Exact Bill Amount"
+                    : "Baki Amount (₹)"
                 }
               </label>
               <input
@@ -2913,7 +2924,7 @@
                 id="payAmountInput"
                 value="${defaultAmt}"
                 placeholder="${selectedPayMode === "advance" ? "Enter amount (e.g. 500)" : ""}"
-                ${isDueAuto ? "readonly" : ""}
+                
               />
             </div>
 
@@ -2931,9 +2942,7 @@
             <button type="button" class="btn btn-success btn-block" id="payNowSubmitBtn">
               Pay Now via ${selectedUpiApp}
             </button>
-            <div style="font-size:11px;color:var(--muted);font-weight:600;text-align:center;">
-              ${hasBill ? "Bill banne ke baad exact remaining amount automatically show hota hai." : "Abhi koi bill nahi bana hai, aap Advance payment kar sakte ho."}
-            </div>
+            ${hasBill ? "" : `<div style="font-size:11px;color:var(--muted);font-weight:600;text-align:center;">Abhi koi bill nahi bana hai, aap Advance payment kar sakte ho.</div>`}
           </div>
 
           ${
@@ -3601,7 +3610,11 @@
       /* --- ADMIN LIVE PANEL --- */
       function renderAdminLive() {
         const body = document.getElementById("adminLiveBody");
-        const incomingReqs = getAllRequestsFlat().filter((x) => x.r.sender === "customer");
+        const incomingReqs = getAllRequestsFlat().filter((x) => {
+          if (x.r.sender !== "customer") return false;
+          const veh = (x.cust.vehicles || []).find((v) => v.id === x.r.vehicleId || formatVehicleNo(v.number) === formatVehicleNo(x.r.vehicleNumber));
+          return !(veh && veh.inGarage);
+        });
 
         // Auto-mark Customer-sent requests as Seen when Admin opens Live Panel
         let markedSeen = false;
@@ -3960,7 +3973,7 @@
       /* --- UNIFIED CUSTOMER & BILL BOOK HUB --- */
       function renderAdminCustomers() {
         const body = document.getElementById("adminCustomersBody");
-        const allCustomers = getAllCustomerEntries();
+        const allCustomers = getAllCustomerEntries().filter((c) => c && String(c.mobile || "").trim().length >= 10 && Array.isArray(c.vehicles) && c.vehicles.length > 0);
         if (adminHubSelectedEmail && !state.customers[adminHubSelectedEmail]) {
           adminHubSelectedEmail = "";
         }
@@ -3971,15 +3984,51 @@
         if (adminHubTab === "customers") {
           if (selectedCust) {
             const stats = getCustomerBillStats(selectedCust);
+            const firstV = (selectedCust.vehicles && selectedCust.vehicles[0]) || null;
+            const firstEv = firstV ? isEVVehicle(firstV) : false;
             tabContentHtml = `
-              <div class="card">
+              <div class="card" style="gap:10px;">
                 <div class="live-top-row">
-                  <span style="font-size:16px;font-weight:900;">${escapeHtml(selectedCust.name)}</span>
+                  <span style="font-size:16px;font-weight:900;">Customer Details</span>
                   <span class="badge ${stats.balance > 0 ? "badge-due" : "badge-ready"}">Baki ₹${stats.balance}</span>
                 </div>
-                <div class="live-kv"><span class="k">Mobile</span><span class="v">${escapeHtml(selectedCust.mobile)}</span></div>
-                <div class="live-kv"><span class="k">Mail ID</span><span class="v">${escapeHtml(selectedCust.email)}</span></div>
-                <div class="live-kv"><span class="k">Address</span><span class="v">${escapeHtml(selectedCust.address || "—")}</span></div>
+                <div class="form-group">
+                  <label class="form-label">1. Customer Name <span class="req">*</span></label>
+                  <input type="text" class="form-input" value="${escapeHtml(selectedCust.name || "")}" readonly />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">2. Mobile Number <span class="req">*</span></label>
+                  <input type="tel" class="form-input" value="${escapeHtml(selectedCust.mobile || "")}" readonly />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">3. Address / Location <span class="req">*</span></label>
+                  <input type="text" class="form-input" value="${escapeHtml(selectedCust.address || "")}" readonly />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">4. Mail ID (Not Editable) <span class="req">*</span></label>
+                  <input type="email" class="form-input" value="${escapeHtml(selectedCust.email || "")}" readonly style="opacity:0.85;" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">5. Vehicle Number <span class="req">*</span></label>
+                  <input type="text" class="form-input" value="${escapeHtml(firstV ? formatVehicleNo(firstV.number) : "")}" readonly />
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label">Vehicle Model <span class="req">*</span></label>
+                    <input type="text" class="form-input" value="${escapeHtml(firstV ? (firstV.model || "") : "")}" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Vehicle Type <span class="req">*</span></label>
+                    <input type="text" class="form-input" value="${escapeHtml(firstV ? (firstEv ? "EV" : "Petrol") : "")}" readonly />
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  ${firstEv ? "" : `<div class="form-group"><label class="form-label">6. PUC Expiry Date</label><input type="text" class="form-input" value="${escapeHtml(firstV ? fmtDateShort(firstV.pucExpiry) : "")}" readonly /></div>`}
+                  <div class="form-group">
+                    <label class="form-label">7. Insurance Expiry Date</label>
+                    <input type="text" class="form-input" value="${escapeHtml(firstV ? fmtDateShort(firstV.insExpiry) : "")}" readonly />
+                  </div>
+                </div>
 
                 <div style="border-top:1px solid var(--border-soft);padding-top:8px;margin-top:2px;display:flex;flex-direction:column;gap:6px;">
                   <div class="live-top-row">
@@ -4044,7 +4093,7 @@
                     </tbody>
                   </table>
                 </div>
-                <div class="v1-hint">💡 Kisi bhi customer row par tap karke uski full details ya Bill Book dekhein.</div>
+                
               `
               : `<div class="card"><span style="color:var(--muted);font-weight:700;text-align:center;">Koi customer nahi hai.</span></div>`;
           }
@@ -4194,6 +4243,11 @@
             const c = state.customers[email];
             if (!c) return;
             if (!confirm(`${c.name} ko delete karna hai?`)) return;
+            (c.vehicles || []).forEach((v) => fsDeleteDoc("vehicles", `${email}__${v.id}`));
+            (c.requests || []).forEach((r) => fsDeleteDoc("requests", `${email}__${r.id}`));
+            (c.bills || []).forEach((b) => fsDeleteDoc("bills", `${email}__${b.id}`));
+            (c.payments || []).forEach((p) => fsDeleteDoc("payments", `${email}__${p.id}`));
+            fsDeleteDoc("customers", email);
             delete state.customers[email];
             if (state.currentEmail === email) state.currentEmail = "";
             if (adminHubSelectedEmail === email) adminHubSelectedEmail = "";
@@ -4208,36 +4262,89 @@
       function openAdminEditCustomerModal(email) {
         const cust = state.customers[email];
         if (!cust) return;
+        const v0 = (cust.vehicles && cust.vehicles[0]) || { id: "v-" + Date.now(), number: "", model: "", type: "Petrol", pucExpiry: "", insExpiry: "", inGarage: false, status: "Not in Garage", note: "" };
+        const isEv0 = isEVVehicle(v0);
         openModal(
           `Edit Customer — ${cust.name}`,
           `
             <div class="form-group">
-              <label class="form-label">Customer Name <span class="req">*</span></label>
-              <input type="text" class="form-input" id="ecName" value="${escapeHtml(cust.name)}" />
+              <label class="form-label">1. Customer Name <span class="req">*</span></label>
+              <input type="text" class="form-input" id="ecName" value="${escapeHtml(cust.name || "")}" />
             </div>
             <div class="form-group">
-              <label class="form-label">Mobile Number <span class="req">*</span></label>
-              <input type="tel" class="form-input" id="ecMobile" maxlength="10" value="${escapeHtml(cust.mobile)}" />
+              <label class="form-label">2. Mobile Number <span class="req">*</span></label>
+              <input type="tel" class="form-input" id="ecMobile" maxlength="10" value="${escapeHtml(cust.mobile || "")}" />
             </div>
             <div class="form-group">
-              <label class="form-label">Address</label>
+              <label class="form-label">3. Address / Location <span class="req">*</span></label>
               <input type="text" class="form-input" id="ecAddress" value="${escapeHtml(cust.address || "")}" />
             </div>
+            <div class="form-group">
+              <label class="form-label">4. Mail ID (Not Editable) <span class="req">*</span></label>
+              <input type="email" class="form-input" value="${escapeHtml(cust.email || "")}" readonly style="opacity:0.8;" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">5. Vehicle Number <span class="req">*</span></label>
+              <input type="text" class="form-input" id="ecVehNum" value="${escapeHtml(formatVehicleNo(v0.number || ""))}" placeholder="GJ-03-AA-1234" />
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Vehicle Model <span class="req">*</span></label>
+                <input type="text" class="form-input" id="ecVehModel" value="${escapeHtml(v0.model || "")}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Vehicle Type <span class="req">*</span></label>
+                <select class="form-select" id="ecVehType">
+                  <option value="Petrol" ${!isEv0 ? "selected" : ""}>Petrol</option>
+                  <option value="EV" ${isEv0 ? "selected" : ""}>EV</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group ${isEv0 ? "hidden" : ""}" id="ecPucWrap">
+                <label class="form-label">6. PUC Expiry Date</label>
+                <input type="date" class="form-input" id="ecPuc" value="${escapeHtml(v0.pucExpiry || "")}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">7. Insurance Expiry Date</label>
+                <input type="date" class="form-input" id="ecIns" value="${escapeHtml(v0.insExpiry || "")}" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-block" id="ecAddVehBtn">+ Add Vehicle</button>
             <button type="button" class="btn btn-primary btn-block" id="ecSaveBtn">Save Details</button>
           `,
           (mBody) => {
+            const typeEl = mBody.querySelector("#ecVehType");
+            const pucWrap = mBody.querySelector("#ecPucWrap");
+            typeEl.addEventListener("change", () => pucWrap.classList.toggle("hidden", typeEl.value === "EV"));
+            mBody.querySelector("#ecVehNum").addEventListener("input", (e) => (e.target.value = formatVehicleNo(e.target.value)));
+            mBody.querySelector("#ecAddVehBtn").addEventListener("click", () => {
+              closeModal();
+              openAdminAddVehicleModal(email);
+            });
             mBody.querySelector("#ecSaveBtn").addEventListener("click", () => {
               const name = mBody.querySelector("#ecName").value.trim();
               const mobile = mBody.querySelector("#ecMobile").value.trim();
               const address = mBody.querySelector("#ecAddress").value.trim();
-              if (!name || !/^\d{10}$/.test(mobile)) {
-                showToast("Valid Name aur 10 digit Mobile daalein.");
+              const vehNum = formatVehicleNo(mBody.querySelector("#ecVehNum").value);
+              const vehModel = mBody.querySelector("#ecVehModel").value.trim().toUpperCase();
+              const vehType = typeEl.value;
+              const puc = vehType === "EV" ? "" : mBody.querySelector("#ecPuc").value;
+              const ins = mBody.querySelector("#ecIns").value;
+              if (!name || !/^\d{10}$/.test(mobile) || !address || !vehNum || !vehModel || !vehType) {
+                showToast("Sabhi * required fields bharein (adhuri details save nahi hogi).");
                 return;
               }
               cust.name = name;
               cust.shortName = name.split(" ").pop();
               cust.mobile = mobile;
               cust.address = address;
+              v0.number = vehNum;
+              v0.model = vehModel;
+              v0.type = vehType;
+              v0.pucExpiry = puc;
+              v0.insExpiry = ins;
+              cust.vehicles = cust.vehicles && cust.vehicles.length ? cust.vehicles : [v0];
               saveState(state);
               closeModal();
               renderAdminCustomers();
@@ -4307,14 +4414,14 @@
               const name = mBody.querySelector("#acName").value.trim();
               const mobile = mBody.querySelector("#acMobile").value.trim();
               const email = mBody.querySelector("#acEmail").value.trim().toLowerCase();
-              const address = mBody.querySelector("#acAddress").value.trim() || "Rajkot";
+              const address = mBody.querySelector("#acAddress").value.trim();
               const vehNum = formatVehicleNo(mBody.querySelector("#acVehNum").value);
               const vehModel = mBody.querySelector("#acVehModel").value.trim().toUpperCase();
               const vehType = typeEl.value;
               const puc = vehType === "EV" ? "" : mBody.querySelector("#acPuc").value;
               const ins = mBody.querySelector("#acIns").value;
-              if (!name || !/^\d{10}$/.test(mobile) || !email.includes("@") || !vehNum || !vehModel) {
-                showToast("Sabhi * fields sahi bharein.");
+              if (!name || !/^\d{10}$/.test(mobile) || !email.includes("@") || !address || !vehNum || !vehModel || !vehType) {
+                showToast("Sabhi * required fields bharein (adhuri details accept nahi hogi).");
                 return;
               }
               state.customers[email] = {
@@ -4879,7 +4986,7 @@
                 </tbody>
               </table>
             </div>
-            <div class="v1-hint">💡 Kisi bhi part par tap karke Edit ya Delete karein.</div>
+            
           `
               : `<div class="card"><span style="color:var(--muted);font-weight:700;text-align:center;">No stock.</span></div>`
           }
@@ -5016,7 +5123,7 @@
                 </tbody>
               </table>
             </div>
-            <div class="v1-hint">💡 Kisi bhi charge par tap karke Edit ya Delete karein.</div>
+            
           `
               : `<div class="card"><span style="color:var(--muted);font-weight:700;text-align:center;">No charges saved.</span></div>`
           }
@@ -5330,9 +5437,12 @@
           });
           body.querySelectorAll("[data-del-hol]").forEach((btn) => {
             btn.addEventListener("click", () => {
-              state.holidays = (state.holidays || []).filter((h) => h.id !== btn.getAttribute("data-del-hol"));
+              const delId = btn.getAttribute("data-del-hol");
+              state.holidays = (state.holidays || []).filter((h) => h.id !== delId);
+              fsDeleteDoc("holidays", delId);
               saveState(state);
               renderAdminProfile();
+              showToast("Holiday delete ho gayi!");
             });
           });
           body.querySelector("#hlBackBtn").addEventListener("click", () => { adminSettingSub = "menu"; renderAdminProfile(); });
@@ -5609,6 +5719,11 @@
         fsUnsubs.forEach((fn) => { try { fn(); } catch (e) {} });
         fsUnsubs = [];
         if (syncPushTimer) { clearTimeout(syncPushTimer); syncPushTimer = null; }
+      }
+
+      function fsDeleteDoc(colName, docId) {
+        if (!fbDb || !verifiedFbUser || !docId) return;
+        deleteDoc(doc(fbDb, colName, safeDocId(docId))).catch(() => {});
       }
 
       function safeDocId(str) {
