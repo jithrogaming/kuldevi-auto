@@ -1437,6 +1437,38 @@
          KEPT BLANK AS REQUESTED — WILL BUILD AFTER CUSTOMER PANEL
          ========================================================== -->
     <section id="adminPanel" class="panel" aria-label="Admin Panel">
+      <!-- STRICT ADMIN AUTH GATE (blocks Admin Panel until verified Admin Firebase login) -->
+      <div id="adminAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:var(--bg);padding:24px 18px;align-items:center;justify-content:center;overflow-y:auto;">
+        <div class="card" style="width:100%;max-width:380px;gap:12px;">
+          <div style="text-align:center;">
+            <div style="font-size:22px;font-weight:900;letter-spacing:0.5px;">KARajkot</div>
+            <div style="font-size:13px;font-weight:700;color:var(--muted);margin-top:2px;">Admin Login Required</div>
+          </div>
+          <div id="adminGateStatus" style="font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;">
+            Sirf verified Admin Google / Email account se hi Admin Panel khulega.
+          </div>
+          <button type="button" class="google-btn" id="adminGateGoogleBtn" style="padding:12px 14px;font-size:15px;">
+            <span style="font-size:19px;font-weight:900;color:#4285F4;">G</span>
+            <span>Continue with Google</span>
+          </button>
+          <div style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:800;">
+            <span style="flex:1;height:1px;background:var(--border-soft);"></span>
+            <span>OR</span>
+            <span style="flex:1;height:1px;background:var(--border-soft);"></span>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Admin Email</label>
+            <input type="email" class="form-input" id="adminGateEmail" placeholder="jithrogaming@gmail.com" autocomplete="username" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="adminGatePass" placeholder="Password" autocomplete="current-password" />
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="adminGateEmailBtn">🔐 Sign In</button>
+          <button type="button" class="btn btn-danger btn-block" id="adminGateLogoutBtn" style="display:none;background:#dc2626;color:#fff;border-color:#dc2626;">🚪 Logout</button>
+          <div id="adminGateError" style="display:none;font-size:12px;font-weight:700;color:#dc2626;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.35);border-radius:8px;padding:8px 10px;line-height:1.4;word-break:break-word;"></div>
+        </div>
+      </div>
       <header class="app-header">
         <div class="header-meta-row">
           <span class="meta-pill live-date">DD/MM/YY</span>
@@ -1594,6 +1626,17 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      collection,
+      onSnapshot,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyD7JFenIYvZXsfwgrdwcbznKpi21qDTFT4",
@@ -1606,14 +1649,16 @@
     };
 
     let fbAuth = null;
+    let fbDb = null;
     let googleProvider = null;
     try {
       const fbApp = initializeApp(FIREBASE_CONFIG);
       fbAuth = getAuth(fbApp);
+      fbDb = getFirestore(fbApp);
       googleProvider = new GoogleAuthProvider();
       googleProvider.setCustomParameters({ prompt: "select_account" });
     } catch (e) {
-      console.warn("Firebase Auth init failed:", e);
+      console.warn("Firebase init failed:", e);
     }
 
     (function () {
@@ -1722,10 +1767,20 @@
         return fresh;
       }
 
+      let applyingRemoteSnapshot = false;
+      let syncPushTimer = null;
+      let fsUnsubs = [];
+      let verifiedFbUser = null;
+      let verifiedIsAdmin = false;
+      let authCheckDone = false;
+
       function saveState(next) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         } catch (e) {}
+        if (!applyingRemoteSnapshot && typeof scheduleFirestorePush === "function") {
+          scheduleFirestorePush();
+        }
       }
 
       function ensureSharedDefaults(s) {
@@ -2232,14 +2287,49 @@
       setInterval(updateClock, 1000);
 
       /* --- Panel Switcher (Customer <-> Admin) --- */
+      function updateAdminAuthGateUI(customError) {
+        const gate = document.getElementById("adminAuthGate");
+        if (!gate) return;
+        const showGate = activePanel === "admin" && !verifiedIsAdmin;
+        gate.style.display = showGate ? "flex" : "none";
+        if (!showGate) return;
+
+        const statusEl = document.getElementById("adminGateStatus");
+        const logoutBtn = document.getElementById("adminGateLogoutBtn");
+        const errEl = document.getElementById("adminGateError");
+        if (errEl) {
+          if (customError) {
+            errEl.textContent = customError;
+            errEl.style.display = "block";
+          } else {
+            errEl.style.display = "none";
+            errEl.textContent = "";
+          }
+        }
+        if (verifiedFbUser && !verifiedIsAdmin) {
+          if (statusEl) statusEl.textContent = `Access denied (${verifiedFbUser.email}): Sirf Admin account se hi KARajkot khul sakta hai.`;
+          if (logoutBtn) logoutBtn.style.display = "block";
+        } else {
+          if (statusEl) statusEl.textContent = authCheckDone
+            ? "Sirf verified Admin Google / Email account se hi Admin Panel khulega."
+            : "Checking admin login...";
+          if (logoutBtn) logoutBtn.style.display = "none";
+        }
+      }
+
       function showPanel(name) {
         activePanel = name === "admin" ? "admin" : "customer";
         document.getElementById("customerPanel").classList.toggle("active", activePanel === "customer");
         document.getElementById("adminPanel").classList.toggle("active", activePanel === "admin");
         document.getElementById("liveZoomOverlay").classList.remove("open");
         if (activePanel === "admin") {
-          setAdminView(adminView || "home");
+          updateAdminAuthGateUI();
+          if (verifiedIsAdmin) {
+            setAdminView(adminView || "home");
+          }
         } else {
+          const gate = document.getElementById("adminAuthGate");
+          if (gate) gate.style.display = "none";
           setCustView(getCustomer() ? custView : "login");
         }
         window.scrollTo(0, 0);
@@ -3386,9 +3476,38 @@
           })
           .catch(() => {});
 
-        onAuthStateChanged(fbAuth, (user) => {
-          if (user && user.email && !state.currentEmail) {
-            routeAfterAuth(user.email, user.displayName || "", "google", "");
+        onAuthStateChanged(fbAuth, async (user) => {
+          verifiedFbUser = user || null;
+          verifiedIsAdmin = false;
+          authCheckDone = true;
+
+          if (user && user.email) {
+            const emailLower = String(user.email).trim().toLowerCase();
+            // Verify Admin role securely from Firestore /admins/{uid}
+            if (fbDb) {
+              try {
+                const adminSnap = await getDoc(doc(fbDb, "admins", user.uid));
+                if (adminSnap.exists() && adminSnap.data().role === "admin") {
+                  verifiedIsAdmin = true;
+                }
+              } catch (e) {}
+            }
+            state.settings.adminLoggedIn = verifiedIsAdmin;
+            if (verifiedIsAdmin) {
+              state.settings.adminEmail = emailLower;
+            }
+            if (activePanel === "customer" && !state.currentEmail) {
+              routeAfterAuth(emailLower, user.displayName || "", "google", "");
+            }
+            startFirestoreSync(user, verifiedIsAdmin);
+          } else {
+            state.settings.adminLoggedIn = false;
+            stopFirestoreSync();
+          }
+
+          updateAdminAuthGateUI();
+          if (activePanel === "admin" && verifiedIsAdmin) {
+            setAdminView(adminView || "home");
           }
         });
       }
@@ -5275,123 +5394,28 @@
         }
 
         if (adminSettingSub === "account") {
-          const isLoggedIn = s.adminLoggedIn !== false && Boolean(s.adminEmail);
+          const activeEmail = (verifiedFbUser && verifiedFbUser.email) || "";
           body.innerHTML = `
             <div class="card" style="gap:12px;">
               <div style="font-size:18px;font-weight:900;">Account / Login</div>
-              ${
-                isLoggedIn
-                  ? `
-                <div class="badge badge-ready" style="padding:10px 12px;font-size:12.5px;border-radius:10px;white-space:normal;word-break:break-all;line-height:1.4;">
-                  ✅ Logged in: ${escapeHtml(s.adminEmail)}
-                </div>
-                <button type="button" class="btn btn-danger btn-block" id="accLogoutBtn" style="background:#dc2626;color:#fff;border-color:#dc2626;">🚪 Logout</button>
-              `
-                  : `
-                <div style="font-size:13px;font-weight:700;color:var(--muted);">
-                  Abhi logout hai — Login button dabakar Google ya Manual ID se login karein.
-                </div>
-                <button type="button" class="btn btn-primary btn-block" id="accOpenLoginBtn">🔐 Login</button>
-                <div id="accLoginOptionsBox" style="display:none;flex-direction:column;gap:10px;border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface);">
-                  <button type="button" class="google-btn" id="accGoogleLoginBtn" style="padding:12px 14px;font-size:15px;">
-                    <span style="font-size:19px;font-weight:900;color:#4285F4;">G</span>
-                    <span>Continue with Google</span>
-                  </button>
-                  <div id="accAuthErrorBox" style="display:none;font-size:12px;font-weight:700;color:#dc2626;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.35);border-radius:8px;padding:8px 10px;line-height:1.4;word-break:break-word;"></div>
-                  <div style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:800;">
-                    <span style="flex:1;height:1px;background:var(--border-soft);"></span>
-                    <span>OR</span>
-                    <span style="flex:1;height:1px;background:var(--border-soft);"></span>
-                  </div>
-                  <div class="form-group" style="margin:0;">
-                    <label class="form-label">Manual ID / Email</label>
-                    <input type="email" class="form-input" id="accManualEmailInput" value="${escapeHtml(s.adminEmail || "")}" placeholder="jithrogaming@gmail.com" />
-                  </div>
-                  <button type="button" class="btn btn-success btn-block" id="accManualLoginBtn">✓ Login with ID</button>
-                </div>
-              `
-              }
+              <div class="badge badge-ready" style="padding:10px 12px;font-size:12.5px;border-radius:10px;white-space:normal;word-break:break-all;line-height:1.4;">
+                ✅ Logged in: ${escapeHtml(activeEmail || s.adminEmail || "jithrogaming@gmail.com")}
+              </div>
+              <button type="button" class="btn btn-danger btn-block" id="accLogoutBtn" style="background:#dc2626;color:#fff;border-color:#dc2626;">🚪 Logout</button>
               <button type="button" class="btn btn-primary btn-block" id="accBackBtn">← Back Setting</button>
             </div>
           `;
-
-          const logoutBtn = body.querySelector("#accLogoutBtn");
-          if (logoutBtn) {
-            logoutBtn.addEventListener("click", async () => {
-              if (fbAuth) {
-                try { await signOut(fbAuth); } catch (e) {}
-              }
-              s.adminLoggedIn = false;
-              state.currentEmail = "";
-              saveState(state);
-              showToast("Logged out.");
-              renderAdminProfile();
-            });
-          }
-
-          const openLoginBtn = body.querySelector("#accOpenLoginBtn");
-          const loginOptionsBox = body.querySelector("#accLoginOptionsBox");
-          const errBox = body.querySelector("#accAuthErrorBox");
-          if (openLoginBtn && loginOptionsBox) {
-            openLoginBtn.addEventListener("click", () => {
-              const show = loginOptionsBox.style.display === "none";
-              loginOptionsBox.style.display = show ? "flex" : "none";
-            });
-          }
-
-          const gLoginBtn = body.querySelector("#accGoogleLoginBtn");
-          if (gLoginBtn) {
-            gLoginBtn.addEventListener("click", async () => {
-              if (errBox) { errBox.style.display = "none"; errBox.textContent = ""; }
-              if (!fbAuth || !googleProvider) {
-                const msg = "Google Login available nahi hai — internet ya Firebase check karein.";
-                if (errBox) { errBox.textContent = msg; errBox.style.display = "block"; }
-                showToast(msg);
-                return;
-              }
-              try {
-                const res = await signInWithPopup(fbAuth, googleProvider);
-                const email = String(res.user.email || "").trim().toLowerCase();
-                s.adminEmail = email;
-                s.adminLoggedIn = true;
-                state.currentEmail = email;
-                saveState(state);
-                showToast(`Logged in: ${email}`);
-                renderAdminProfile();
-              } catch (err) {
-                const code = err?.code || "";
-                if (code === "auth/popup-blocked") {
-                  try { await signInWithRedirect(fbAuth, googleProvider); } catch (e2) {}
-                } else if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
-                  let hint = "";
-                  if (code === "auth/unauthorized-domain") {
-                    hint = ` (Firebase Console → Auth → Settings → Authorized domains mein "${location.hostname}" add karein.)`;
-                  }
-                  const fullMsg = `Firebase error: ${code || err?.message || "unknown"}${hint}`;
-                  if (errBox) { errBox.textContent = fullMsg; errBox.style.display = "block"; }
-                  showToast(fullMsg);
-                }
-              }
-            });
-          }
-
-          const manualLoginBtn = body.querySelector("#accManualLoginBtn");
-          if (manualLoginBtn) {
-            manualLoginBtn.addEventListener("click", () => {
-              const email = String(body.querySelector("#accManualEmailInput")?.value || "").trim().toLowerCase();
-              if (!email || !email.includes("@")) {
-                showToast("Sahi Email / ID daalein.");
-                return;
-              }
-              s.adminEmail = email;
-              s.adminLoggedIn = true;
-              state.currentEmail = email;
-              saveState(state);
-              showToast(`Logged in: ${email}`);
-              renderAdminProfile();
-            });
-          }
-
+          body.querySelector("#accLogoutBtn").addEventListener("click", async () => {
+            if (fbAuth) {
+              try { await signOut(fbAuth); } catch (e) {}
+            }
+            s.adminLoggedIn = false;
+            verifiedFbUser = null;
+            verifiedIsAdmin = false;
+            stopFirestoreSync();
+            showToast("Logged out.");
+            updateAdminAuthGateUI();
+          });
           body.querySelector("#accBackBtn").addEventListener("click", () => { adminSettingSub = "menu"; renderAdminProfile(); });
           return;
         }
@@ -5577,6 +5601,285 @@
           { passive: true }
         );
       })();
+
+      /* ============================================================
+         REAL-TIME FIRESTORE LIVE SYNC (Matches Published Rules)
+         ============================================================ */
+      function stopFirestoreSync() {
+        fsUnsubs.forEach((fn) => { try { fn(); } catch (e) {} });
+        fsUnsubs = [];
+        if (syncPushTimer) { clearTimeout(syncPushTimer); syncPushTimer = null; }
+      }
+
+      function safeDocId(str) {
+        return String(str || "item").replace(/[\/\s]+/g, "_");
+      }
+
+      function rerenderActivePanelSafe() {
+        if (activePanel === "admin") {
+          if (!verifiedIsAdmin) return;
+          updateAdminCounts();
+          if (adminView === "live") renderAdminLive();
+          else if (adminView === "requests") renderAdminRequests();
+          else if (adminView === "customers") renderAdminCustomers();
+          else if (adminView === "bills") renderAdminBills();
+          else if (adminView === "stock") renderAdminStock();
+          else if (adminView === "charges") renderAdminCharges();
+          else if (adminView === "profile") renderAdminProfile();
+        } else {
+          if (custView === "home") renderCustHome();
+          else if (custView === "requests") renderCustRequests();
+          else if (custView === "bill") renderCustBill();
+          else if (custView === "payment") renderCustPayment();
+          else if (custView === "profile") renderCustProfile();
+        }
+      }
+
+      function scheduleFirestorePush() {
+        if (!fbDb || !verifiedFbUser) return;
+        if (syncPushTimer) clearTimeout(syncPushTimer);
+        syncPushTimer = setTimeout(() => {
+          pushLocalStateToFirestore().catch(() => {});
+        }, 400);
+      }
+
+      async function pushLocalStateToFirestore() {
+        if (!fbDb || !verifiedFbUser) return;
+        const emailLower = String(verifiedFbUser.email || "").trim().toLowerCase();
+
+        if (verifiedIsAdmin) {
+          // 1. Shared settings
+          await setDoc(doc(fbDb, "settings", "app"), state.settings || {}, { merge: true });
+
+          // 2. Holidays
+          for (const h of state.holidays || []) {
+            if (!h || !h.id) continue;
+            await setDoc(doc(fbDb, "holidays", safeDocId(h.id)), h, { merge: true });
+          }
+
+          // 3. Stock & Charges
+          for (const st of state.stock || []) {
+            if (!st || !st.id) continue;
+            await setDoc(doc(fbDb, "stock", safeDocId(st.id)), st, { merge: true });
+          }
+          for (const ch of state.charges || []) {
+            if (!ch || !ch.id) continue;
+            await setDoc(doc(fbDb, "charges", safeDocId(ch.id)), ch, { merge: true });
+          }
+
+          // 4. Customers, Vehicles, Requests, Bills, Payments
+          for (const cust of Object.values(state.customers || {})) {
+            const cEmail = String(cust.email || "").trim().toLowerCase();
+            if (!cEmail) continue;
+            await setDoc(doc(fbDb, "customers", cEmail), {
+              name: cust.name || "",
+              shortName: cust.shortName || "",
+              mobile: cust.mobile || "",
+              address: cust.address || "",
+              email: cEmail,
+              authMethod: cust.authMethod || "google",
+              selectedVehicleId: cust.selectedVehicleId || ""
+            }, { merge: true });
+
+            for (const v of cust.vehicles || []) {
+              if (!v || !v.id) continue;
+              await setDoc(doc(fbDb, "vehicles", safeDocId(`${cEmail}__${v.id}`)), { ...v, ownerEmail: cEmail }, { merge: true });
+            }
+            for (const r of cust.requests || []) {
+              if (!r || !r.id) continue;
+              await setDoc(doc(fbDb, "requests", safeDocId(`${cEmail}__${r.id}`)), { ...r, customerEmail: cEmail }, { merge: true });
+            }
+            for (const b of cust.bills || []) {
+              if (!b || !b.id) continue;
+              await setDoc(doc(fbDb, "bills", safeDocId(`${cEmail}__${b.id}`)), { ...b, customerEmail: cEmail }, { merge: true });
+            }
+            for (const p of cust.payments || []) {
+              if (!p || !p.id) continue;
+              await setDoc(doc(fbDb, "payments", safeDocId(`${cEmail}__${p.id}`)), { ...p, customerEmail: cEmail }, { merge: true });
+            }
+          }
+        } else {
+          // Customer: ONLY write own customer profile, vehicles & requests (never bills/stock/charges/settings/holidays)
+          const cust = state.customers && state.customers[emailLower];
+          if (!cust) return;
+          await setDoc(doc(fbDb, "customers", emailLower), {
+            name: cust.name || "",
+            shortName: cust.shortName || "",
+            mobile: cust.mobile || "",
+            address: cust.address || "",
+            email: emailLower,
+            authMethod: cust.authMethod || "google",
+            selectedVehicleId: cust.selectedVehicleId || ""
+          }, { merge: true });
+
+          for (const v of cust.vehicles || []) {
+            if (!v || !v.id) continue;
+            await setDoc(doc(fbDb, "vehicles", safeDocId(`${emailLower}__${v.id}`)), { ...v, ownerEmail: emailLower }, { merge: true });
+          }
+          for (const r of cust.requests || []) {
+            if (!r || !r.id) continue;
+            await setDoc(doc(fbDb, "requests", safeDocId(`${emailLower}__${r.id}`)), { ...r, customerEmail: emailLower }, { merge: true });
+          }
+        }
+      }
+
+      function applyRemoteState(mutator) {
+        applyingRemoteSnapshot = true;
+        try {
+          mutator();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } finally {
+          applyingRemoteSnapshot = false;
+        }
+        applyTheme();
+        rerenderActivePanelSafe();
+      }
+
+      function mergeCustomerArray(email, field, docsArr) {
+        if (!email) return;
+        if (!state.customers[email]) {
+          state.customers[email] = { name: email.split("@")[0], shortName: "", mobile: "", address: "", email, vehicles: [], requests: [], bills: [], payments: [] };
+        }
+        state.customers[email][field] = docsArr;
+      }
+
+      function startFirestoreSync(user, isAdminRole) {
+        stopFirestoreSync();
+        if (!fbDb || !user || !user.email) return;
+        const emailLower = String(user.email).trim().toLowerCase();
+
+        // Shared Settings (live)
+        fsUnsubs.push(onSnapshot(doc(fbDb, "settings", "app"), (snap) => {
+          if (!snap.exists()) return;
+          applyRemoteState(() => {
+            state.settings = { ...(state.settings || {}), ...(snap.data() || {}) };
+          });
+        }, () => {}));
+
+        // Shared Holidays (live)
+        fsUnsubs.push(onSnapshot(collection(fbDb, "holidays"), (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...(d.data() || {}) }));
+          applyRemoteState(() => { state.holidays = list; });
+        }, () => {}));
+
+        if (isAdminRole) {
+          // Admin watches ALL collections live
+          fsUnsubs.push(onSnapshot(collection(fbDb, "customers"), (snap) => {
+            applyRemoteState(() => {
+              snap.forEach((d) => {
+                const data = d.data() || {};
+                const em = String(data.email || d.id).trim().toLowerCase();
+                state.customers[em] = { ...(state.customers[em] || { vehicles: [], requests: [], bills: [], payments: [] }), ...data, email: em };
+              });
+            });
+          }, () => {}));
+
+          const bindAdminCol = (colName, field, ownerKey) => {
+            fsUnsubs.push(onSnapshot(collection(fbDb, colName), (snap) => {
+              const grouped = {};
+              snap.forEach((d) => {
+                const data = d.data() || {};
+                const em = String(data[ownerKey] || "").trim().toLowerCase();
+                if (!em) return;
+                grouped[em] = grouped[em] || [];
+                grouped[em].push(data);
+              });
+              applyRemoteState(() => {
+                Object.keys(grouped).forEach((em) => mergeCustomerArray(em, field, grouped[em]));
+              });
+            }, () => {}));
+          };
+          bindAdminCol("vehicles", "vehicles", "ownerEmail");
+          bindAdminCol("requests", "requests", "customerEmail");
+          bindAdminCol("bills", "bills", "customerEmail");
+          bindAdminCol("payments", "payments", "customerEmail");
+
+          fsUnsubs.push(onSnapshot(collection(fbDb, "stock"), (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push({ id: d.id, ...(d.data() || {}) }));
+            if (list.length) applyRemoteState(() => { state.stock = list; });
+          }, () => {}));
+
+          fsUnsubs.push(onSnapshot(collection(fbDb, "charges"), (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push({ id: d.id, ...(d.data() || {}) }));
+            if (list.length) applyRemoteState(() => { state.charges = list; });
+          }, () => {}));
+        } else {
+          // Customer watches ONLY own records
+          fsUnsubs.push(onSnapshot(doc(fbDb, "customers", emailLower), (snap) => {
+            if (!snap.exists()) return;
+            applyRemoteState(() => {
+              const data = snap.data() || {};
+              state.customers[emailLower] = { ...(state.customers[emailLower] || { vehicles: [], requests: [], bills: [], payments: [] }), ...data, email: emailLower };
+            });
+          }, () => {}));
+
+          const bindCustCol = (colName, field, ownerKey) => {
+            const q = query(collection(fbDb, colName), where(ownerKey, "==", emailLower));
+            fsUnsubs.push(onSnapshot(q, (snap) => {
+              const list = [];
+              snap.forEach((d) => list.push(d.data() || {}));
+              applyRemoteState(() => mergeCustomerArray(emailLower, field, list));
+            }, () => {}));
+          };
+          bindCustCol("vehicles", "vehicles", "ownerEmail");
+          bindCustCol("requests", "requests", "customerEmail");
+          bindCustCol("bills", "bills", "customerEmail");
+          bindCustCol("payments", "payments", "customerEmail");
+        }
+      }
+
+      /* --- Admin Gate Event Listeners --- */
+      const gateGoogleBtn = document.getElementById("adminGateGoogleBtn");
+      const gateEmailBtn = document.getElementById("adminGateEmailBtn");
+      const gateLogoutBtn = document.getElementById("adminGateLogoutBtn");
+      if (gateGoogleBtn) {
+        gateGoogleBtn.addEventListener("click", async () => {
+          updateAdminAuthGateUI("");
+          if (!fbAuth || !googleProvider) {
+            updateAdminAuthGateUI("Firebase available nahi hai — internet check karein.");
+            return;
+          }
+          try {
+            await signInWithPopup(fbAuth, googleProvider);
+          } catch (err) {
+            const code = err?.code || "";
+            if (code === "auth/popup-blocked") {
+              try { await signInWithRedirect(fbAuth, googleProvider); } catch (e2) {}
+            } else if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+              updateAdminAuthGateUI(`Firebase error: ${code || err?.message || "unknown"}`);
+            }
+          }
+        });
+      }
+      if (gateEmailBtn) {
+        gateEmailBtn.addEventListener("click", async () => {
+          const email = String(document.getElementById("adminGateEmail")?.value || "").trim().toLowerCase();
+          const pass = String(document.getElementById("adminGatePass")?.value || "");
+          if (!email || !pass) {
+            updateAdminAuthGateUI("Email aur Password dono daalein.");
+            return;
+          }
+          try {
+            await signInWithEmailAndPassword(fbAuth, email, pass);
+          } catch (err) {
+            updateAdminAuthGateUI(`Firebase error: ${err?.code || err?.message || "unknown"}`);
+          }
+        });
+      }
+      if (gateLogoutBtn) {
+        gateLogoutBtn.addEventListener("click", async () => {
+          if (fbAuth) {
+            try { await signOut(fbAuth); } catch (e) {}
+          }
+          verifiedFbUser = null;
+          verifiedIsAdmin = false;
+          stopFirestoreSync();
+          updateAdminAuthGateUI("");
+        });
+      }
 
       /* --- Switch PWA Manifest & Title (Customer: KULDEVI AUTO, Admin: KARajkot) --- */
       function setAppIdentity(isAdmin) {
