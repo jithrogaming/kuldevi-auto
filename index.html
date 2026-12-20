@@ -2619,6 +2619,16 @@
               }
               <div class="doc-pill ${insExpiring ? "expiring" : ""}">INS: ${fmtDateShort(v.insExpiry)}</div>
             </div>
+            <div class="docs-row" data-open-reading="${escapeHtml(v.id)}" style="cursor:pointer;">
+              <div class="doc-pill" style="overflow:hidden;text-overflow:ellipsis;">Reading: ${v.reading !== undefined && v.reading !== null && String(v.reading).trim() !== "" ? escapeHtml(String(v.reading)) + " km" : "Add"}</div>
+              ${
+                v.tripActive
+                  ? `<div class="doc-pill" style="overflow:hidden;text-overflow:ellipsis;">Trip: Active</div>`
+                  : (v.tripReading !== undefined && v.tripReading !== null && String(v.tripReading).trim() !== ""
+                      ? `<div class="doc-pill" style="overflow:hidden;text-overflow:ellipsis;">Trip: ${escapeHtml(String(v.tripReading))} km</div>`
+                      : "")
+              }
+            </div>
           `;
         }
 
@@ -2755,6 +2765,13 @@
             document.getElementById("liveZoomOverlay").classList.remove("open");
             selectedPayMode = "due";
             setCustView("payment");
+          });
+        });
+
+        container.querySelectorAll("[data-open-reading]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openCustomerReadingModal(el.getAttribute("data-open-reading"));
           });
         });
 
@@ -3235,6 +3252,7 @@
                         <span class="badge ${v.inGarage ? "badge-garage" : "badge-neutral"}">${ev ? "EV" : "Petrol"}</span>
                       </div>
                       <div class="live-kv"><span class="k">Model</span><span class="v">${escapeHtml(v.model)}</span></div>
+                      <div class="live-kv"><span class="k">Vehicle Reading</span><span class="v" style="display:flex;align-items:center;gap:6px;">${v.reading !== undefined && v.reading !== null && String(v.reading).trim() !== "" ? escapeHtml(String(v.reading)) + " km" : `<button type="button" class="btn btn-primary btn-sm" style="padding:2px 8px;font-size:11px;" data-cust-add-reading="${escapeHtml(v.id)}">Add</button>`}</span></div>
                       ${ev ? "" : `<div class="live-kv"><span class="k">PUC Expiry</span><span class="v">${fmtDateShort(v.pucExpiry)}</span></div>`}
                       <div class="live-kv"><span class="k">INS Expiry</span><span class="v">${fmtDateShort(v.insExpiry)}</span></div>
                     </div>
@@ -3269,6 +3287,9 @@
 
         body.querySelector("#custThemeToggleBtn").addEventListener("click", toggleTheme);
         body.querySelector("#addVehicleBtn").addEventListener("click", openAddVehicleModal);
+        body.querySelectorAll("[data-cust-add-reading]").forEach((btn) => {
+          btn.addEventListener("click", () => openCustomerReadingModal(btn.getAttribute("data-cust-add-reading")));
+        });
         body.querySelector("#custLogoutBtn").addEventListener("click", async () => {
           if (fbAuth) {
             try { await signOut(fbAuth); } catch (e) {}
@@ -3278,6 +3299,172 @@
           loginEmailStep = "email";
           setCustView("login");
         });
+      }
+
+            function openCustomerReadingModal(vehicleId) {
+        const cust = getCustomer();
+        if (!cust) return;
+        const v = (cust.vehicles || []).find((x) => x.id === vehicleId) || getSelectedVehicle(cust);
+        if (!v) return;
+        const hasMain = v.reading !== undefined && v.reading !== null && String(v.reading).trim() !== "";
+        const mainVal = hasMain ? String(v.reading).trim() : "";
+        const isTripActive = !!v.tripActive;
+        const tripStartVal = (v.tripStartReading !== undefined && v.tripStartReading !== null && String(v.tripStartReading).trim() !== "")
+          ? String(v.tripStartReading).trim()
+          : mainVal;
+        const lastTripVal = (v.tripReading !== undefined && v.tripReading !== null && String(v.tripReading).trim() !== "")
+          ? String(v.tripReading).trim()
+          : "";
+
+        openModal(
+          `Meter Reading — ${formatVehicleNo(v.number)}`,
+          `
+            <div class="live-detail-box" style="gap:6px;">
+              <div class="live-top-row">
+                <span style="font-size:12.5px;font-weight:900;">Main Reading</span>
+                <span class="badge ${hasMain ? "badge-neutral" : "badge-garage"}">${hasMain ? "Locked" : "First Time Add"}</span>
+              </div>
+              ${
+                hasMain
+                  ? `<div style="font-size:20px;font-weight:900;color:var(--ink);">${escapeHtml(mainVal)} km</div>`
+                  : `<input type="number" class="form-input" id="crMainInput" placeholder="e.g. 12500" inputmode="numeric" />
+                     <button type="button" class="btn btn-primary btn-block" id="crSaveMainBtn">Save Main Reading</button>`
+              }
+            </div>
+
+            ${
+              hasMain && !isTripActive
+                ? `<div class="live-detail-box" style="gap:6px;">
+                     <div class="live-top-row">
+                       <span style="font-size:12.5px;font-weight:900;">Trip Start Reading</span>
+                       ${lastTripVal !== "" ? `<span class="badge badge-garage">Last Trip: ${escapeHtml(lastTripVal)} km</span>` : ""}
+                     </div>
+                     <input type="number" class="form-input" value="${escapeHtml(mainVal)}" readonly style="opacity:0.85;" />
+                     <button type="button" class="btn btn-primary btn-block" id="crTripStartBtn">Trip Start</button>
+                   </div>`
+                : ""
+            }
+
+            ${
+              hasMain && isTripActive
+                ? `<div class="live-detail-box" style="gap:8px;">
+                     <div class="live-top-row">
+                       <span style="font-size:12.5px;font-weight:900;">Active Trip</span>
+                       <span class="badge badge-garage" id="crCalcBadge">Trip: 0 km</span>
+                     </div>
+                     <div class="form-row-2">
+                       <div class="form-group" style="margin:0;">
+                         <label class="form-label">Trip Start (Auto)</label>
+                         <input type="number" class="form-input" id="crTripStartVal" value="${escapeHtml(tripStartVal)}" readonly style="opacity:0.85;" />
+                       </div>
+                       <div class="form-group" style="margin:0;">
+                         <label class="form-label">Trip End (Now) <span class="req">*</span></label>
+                         <input type="number" class="form-input" id="crTripEndInput" placeholder="e.g. ${escapeHtml(String(Number(tripStartVal || 0) + 120))}" inputmode="numeric" />
+                       </div>
+                     </div>
+                     <button type="button" class="btn btn-primary btn-block" id="crTripEndBtn">Trip End</button>
+                   </div>`
+                : ""
+            }
+          `,
+          (mBody) => {
+            const saveMainBtn = mBody.querySelector("#crSaveMainBtn");
+            if (saveMainBtn) {
+              saveMainBtn.addEventListener("click", () => {
+                const raw = mBody.querySelector("#crMainInput").value.trim();
+                if (raw === "" || isNaN(Number(raw)) || Number(raw) < 0) {
+                  showToast("Sahi main reading dalein.");
+                  return;
+                }
+                v.reading = String(Number(raw));
+                saveState(state);
+                closeModal();
+                renderCustHome();
+                if (custView === "profile") renderCustProfile();
+                showToast("Main reading save ho gaya!");
+              });
+            }
+
+            const startBtn = mBody.querySelector("#crTripStartBtn");
+            if (startBtn) {
+              startBtn.addEventListener("click", () => {
+                v.tripStartReading = String(Number(mainVal));
+                v.tripActive = true;
+                saveState(state);
+                closeModal();
+                renderCustHome();
+                if (custView === "profile") renderCustProfile();
+                showToast(`Trip start: ${mainVal} km`);
+              });
+            }
+
+            const endBtn = mBody.querySelector("#crTripEndBtn");
+            if (endBtn) {
+              const startNum = Number(tripStartVal || 0);
+              const endIn = mBody.querySelector("#crTripEndInput");
+              const calcBadge = mBody.querySelector("#crCalcBadge");
+              endIn.addEventListener("input", () => {
+                const raw = endIn.value.trim();
+                const endNum = Number(raw);
+                if (raw !== "" && !isNaN(endNum) && endNum >= startNum) {
+                  calcBadge.textContent = `Trip: ${endNum - startNum} km`;
+                } else {
+                  calcBadge.textContent = "Trip: 0 km";
+                }
+              });
+
+              endBtn.addEventListener("click", () => {
+                const raw = endIn.value.trim();
+                const endNum = Number(raw);
+                if (raw === "" || isNaN(endNum) || endNum < startNum) {
+                  showToast(`Trip End reading ${startNum} km ya usse zyada dalein.`);
+                  return;
+                }
+                const tripKm = endNum - startNum;
+                v.tripReading = String(tripKm);
+                v.reading = String(endNum);
+                v.tripStartReading = "";
+                v.tripActive = false;
+                saveState(state);
+                closeModal();
+                renderCustHome();
+                if (custView === "profile") renderCustProfile();
+                showToast(`Trip: ${tripKm} km | Main reading: ${endNum} km updated!`);
+              });
+            }
+          }
+        );
+      }
+
+      function openAdminEditReadingModal(email, vehicleId) {
+        const cust = state.customers[email];
+        if (!cust) return;
+        const v = (cust.vehicles || []).find((x) => x.id === vehicleId);
+        if (!v) return;
+        openModal(
+          `Edit Vehicle Reading — ${formatVehicleNo(v.number)}`,
+          `
+            <div class="form-group">
+              <label class="form-label">Vehicle Reading (km)</label>
+              <input type="number" class="form-input" id="aerInput" value="${escapeHtml(v.reading !== undefined && v.reading !== null ? String(v.reading) : "")}" placeholder="e.g. 12500" inputmode="numeric" />
+            </div>
+            <button type="button" class="btn btn-primary btn-block" id="aerSaveBtn">Save Vehicle Reading</button>
+          `,
+          (mBody) => {
+            mBody.querySelector("#aerSaveBtn").addEventListener("click", () => {
+              const raw = mBody.querySelector("#aerInput").value.trim();
+              if (raw !== "" && (isNaN(Number(raw)) || Number(raw) < 0)) {
+                showToast("Sahi reading dalein.");
+                return;
+              }
+              v.reading = raw === "" ? "" : String(Number(raw));
+              saveState(state);
+              closeModal();
+              renderAdminCustomers();
+              showToast("Vehicle reading updated!");
+            });
+          }
+        );
       }
 
       function openAddVehicleModal() {
@@ -3311,6 +3498,10 @@
                 <input type="date" class="form-input" id="mvIns" />
               </div>
             </div>
+            <div class="form-group">
+              <label class="form-label">Vehicle Reading (km)</label>
+              <input type="number" class="form-input" id="mvReading" placeholder="e.g. 12500 (baad me sirf Admin edit karega)" inputmode="numeric" />
+            </div>
             <button type="button" class="btn btn-primary btn-block" id="mvSaveBtn">Save Vehicle</button>
           `,
           (body) => {
@@ -3328,8 +3519,13 @@
               const type = typeEl.value;
               const puc = type === "EV" ? "" : body.querySelector("#mvPuc").value;
               const ins = body.querySelector("#mvIns").value;
+              const readingRaw = body.querySelector("#mvReading").value.trim();
               if (!num || !model) {
                 showToast("Vehicle Number aur Model zaroori hai.");
+                return;
+              }
+              if (readingRaw !== "" && (isNaN(Number(readingRaw)) || Number(readingRaw) < 0)) {
+                showToast("Sahi vehicle reading dalein.");
                 return;
               }
               const newVeh = {
@@ -3337,6 +3533,9 @@
                 number: num,
                 model,
                 type,
+                reading: readingRaw === "" ? "" : String(Number(readingRaw)),
+                avgStartReading: "",
+                avgTripReading: "",
                 pucExpiry: puc,
                 insExpiry: ins,
                 inGarage: false,
@@ -3582,6 +3781,10 @@
                 <input type="date" class="form-input" id="regIns" />
               </div>
             </div>
+            <div class="form-group">
+              <label class="form-label">8. Vehicle Reading (km)</label>
+              <input type="number" class="form-input" id="regVehReading" placeholder="e.g. 12500 (baad me sirf Admin edit karega)" inputmode="numeric" />
+            </div>
             <button type="button" class="btn btn-primary btn-block" id="regSubmitBtn">Complete Registration</button>
           </div>
         `;
@@ -3615,11 +3818,15 @@
             return;
           }
 
+          const regReadingRaw = body.querySelector("#regVehReading").value.trim();
           const newVeh = {
             id: "v-" + Date.now(),
             number: vehNum,
             model: vehModel,
             type: vehType,
+            reading: regReadingRaw !== "" && !isNaN(Number(regReadingRaw)) && Number(regReadingRaw) >= 0 ? String(Number(regReadingRaw)) : "",
+            avgStartReading: "",
+            avgTripReading: "",
             pucExpiry: puc,
             insExpiry: ins,
             inGarage: false,
@@ -4248,6 +4455,7 @@
                             <span class="badge ${v.inGarage ? "badge-garage" : "badge-neutral"}">${v.inGarage ? escapeHtml(v.status) : (ev ? "EV" : "Petrol")}</span>
                           </div>
                           <div class="live-kv"><span class="k">Model</span><span class="v">${escapeHtml(v.model)}</span></div>
+                          <div class="live-kv"><span class="k">Vehicle Reading</span><span class="v" style="display:flex;align-items:center;gap:6px;">${v.reading !== undefined && v.reading !== null && String(v.reading).trim() !== "" ? escapeHtml(String(v.reading)) + " km" : "—"} <button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:11px;" data-adm-edit-reading="${escapeHtml(selectedCust.email)}" data-veh-id="${escapeHtml(v.id)}">Edit</button></span></div>
                           ${ev ? "" : `<div class="live-kv"><span class="k">PUC Expiry</span><span class="v">${fmtDateShort(v.pucExpiry)}</span></div>`}
                           <div class="live-kv"><span class="k">INS Expiry</span><span class="v">${fmtDateShort(v.insExpiry)}</span></div>
                         </div>
@@ -4430,6 +4638,10 @@
           btn.addEventListener("click", () => openAdminAddVehicleModal(btn.getAttribute("data-adm-addveh")));
         });
 
+        body.querySelectorAll("[data-adm-edit-reading]").forEach((btn) => {
+          btn.addEventListener("click", () => openAdminEditReadingModal(btn.getAttribute("data-adm-edit-reading"), btn.getAttribute("data-veh-id")));
+        });
+
         body.querySelectorAll("[data-adm-open-cust]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const email = btn.getAttribute("data-adm-open-cust");
@@ -4513,6 +4725,10 @@
                 <input type="date" class="form-input" id="ecIns" value="${escapeHtml(v0.insExpiry || "")}" />
               </div>
             </div>
+            <div class="form-group">
+              <label class="form-label">8. Vehicle Reading (km)</label>
+              <input type="number" class="form-input" id="ecVehReading" value="${escapeHtml(v0.reading !== undefined && v0.reading !== null ? String(v0.reading) : "")}" placeholder="e.g. 12500" inputmode="numeric" />
+            </div>
             <button type="button" class="btn btn-sm btn-block" id="ecAddVehBtn">+ Add Vehicle</button>
             <button type="button" class="btn btn-primary btn-block" id="ecSaveBtn">Save Details</button>
           `,
@@ -4545,6 +4761,12 @@
               v0.number = vehNum;
               v0.model = vehModel;
               v0.type = vehType;
+              const ecReadRaw = mBody.querySelector("#ecVehReading").value.trim();
+              if (ecReadRaw !== "" && (isNaN(Number(ecReadRaw)) || Number(ecReadRaw) < 0)) {
+                showToast("Sahi vehicle reading dalein.");
+                return;
+              }
+              v0.reading = ecReadRaw === "" ? "" : String(Number(ecReadRaw));
               v0.pucExpiry = puc;
               v0.insExpiry = ins;
               cust.vehicles = cust.vehicles && cust.vehicles.length ? cust.vehicles : [v0];
@@ -4606,6 +4828,10 @@
                 <input type="date" class="form-input" id="acIns" />
               </div>
             </div>
+            <div class="form-group">
+              <label class="form-label">Vehicle Reading (km)</label>
+              <input type="number" class="form-input" id="acVehReading" placeholder="e.g. 12500" inputmode="numeric" />
+            </div>
             <button type="button" class="btn btn-primary btn-block" id="acSaveBtn">Save Customer</button>
           `,
           (mBody) => {
@@ -4640,6 +4866,9 @@
                   number: vehNum,
                   model: vehModel,
                   type: vehType,
+                  reading: mBody.querySelector("#acVehReading").value.trim() !== "" && !isNaN(Number(mBody.querySelector("#acVehReading").value.trim())) && Number(mBody.querySelector("#acVehReading").value.trim()) >= 0 ? String(Number(mBody.querySelector("#acVehReading").value.trim())) : "",
+                  avgStartReading: "",
+                  avgTripReading: "",
                   pucExpiry: puc,
                   insExpiry: ins,
                   inGarage: false,
@@ -4693,6 +4922,10 @@
                 <input type="date" class="form-input" id="avIns" />
               </div>
             </div>
+            <div class="form-group">
+              <label class="form-label">Vehicle Reading (km)</label>
+              <input type="number" class="form-input" id="avReading" placeholder="e.g. 12500" inputmode="numeric" />
+            </div>
             <button type="button" class="btn btn-primary btn-block" id="avSaveBtn">Save Vehicle</button>
           `,
           (mBody) => {
@@ -4708,11 +4941,15 @@
                 showToast("Number aur Model zaroori hai.");
                 return;
               }
+              const avReadRaw = mBody.querySelector("#avReading").value.trim();
               cust.vehicles.push({
                 id: "v-" + Date.now(),
                 number: num,
                 model,
                 type,
+                reading: avReadRaw !== "" && !isNaN(Number(avReadRaw)) && Number(avReadRaw) >= 0 ? String(Number(avReadRaw)) : "",
+                avgStartReading: "",
+                avgTripReading: "",
                 pucExpiry: type === "EV" ? "" : mBody.querySelector("#avPuc").value,
                 insExpiry: mBody.querySelector("#avIns").value,
                 inGarage: false,
