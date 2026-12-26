@@ -1334,6 +1334,585 @@
     @keyframes ptrSpin {
       to { transform: rotate(360deg); }
     }
+  
+    /* =====================================================================
+       PREMIUM CUSTOMER PANEL THEME (Scoped strictly to #customerPanel)
+       Admin Panel (#adminPanel) stays simple & untouched as requested
+       ===================================================================== */
+    #customerPanel {
+      background: #0a101d;
+      color: #f8fafc;
+      min-height: 100vh;
+      --ka-bg: #0a101d;
+      --ka-card: #131c2e;
+      --ka-card-soft: #182338;
+      --ka-border: rgba(255, 255, 255, 0.08);
+      --ka-accent: #f86f5c;
+      --ka-accent-hover: #ff8270;
+      --ka-muted: #8b9bb4;
+      --ka-text: #f8fafc;
+      --ka-green: #22c55e;
+      --ka-green-bg: rgba(34, 197, 94, 0.14);
+      padding-bottom: 92px;
+    }
+
+    #customerPanel .app-header {
+      background: transparent;
+      border-bottom: none;
+      padding: 16px 16px 6px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #customerPanel .ka-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #customerPanel .ka-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.6px;
+      font-style: italic;
+    }
+    #customerPanel .ka-logo-bars {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+    #customerPanel .ka-logo-bars span {
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: var(--ka-accent);
+      border-radius: 2px;
+      transform: skewX(-18deg);
+    }
+    #customerPanel .ka-logo-text-w { color: #ffffff; }
+    #customerPanel .ka-logo-text-r { color: var(--ka-accent); }
+    #customerPanel .ka-bell-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--ka-card);
+      border: 1px solid var(--ka-border);
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+    #customerPanel .ka-bell-dot {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ka-accent);
+      border: 1.5px solid var(--ka-card);
+    }
+    #customerPanel .ka-greeting {
+      font-size: 20px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.2px;
+      margin: 2px 0 4px;
+    }
+
+    #customerPanel .cust-home-wrap {
+      padding: 0 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Hero Vehicle Card with Diagonal Red Stripes & REAL Model Photo */
+    #customerPanel .ka-hero-card {
+      position: relative;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0d1b36 0%, #091224 58%, #150e1c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      min-height: 174px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+    #customerPanel .ka-hero-stripes {
+      position: absolute;
+      top: -30px;
+      right: 28px;
+      width: 24px;
+      height: 260px;
+      background: linear-gradient(180deg, rgba(248, 70, 56, 0.92), rgba(185, 28, 28, 0.78));
+      transform: skewX(-24deg);
+      z-index: 1;
+      pointer-events: none;
+    }
+    #customerPanel .ka-hero-stripes::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 34px;
+      width: 14px;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(248, 70, 56, 0.8), rgba(185, 28, 28, 0.55));
+    }
+    #customerPanel .ka-hero-img-wrap {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 62%;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #customerPanel .ka-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      mask-image: linear-gradient(to left, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 100%);
+      transition: opacity 0.25s ease;
+    }
+    #customerPanel .ka-hero-img-fallback {
+      width: 136px;
+      height: 92px;
+      margin-right: 12px;
+      opacity: 0.72;
+      color: #f8fafc;
+    }
+    #customerPanel .ka-hero-left {
+      position: relative;
+      z-index: 3;
+      max-width: 58%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    #customerPanel .ka-hero-type {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+    }
+    #customerPanel .ka-hero-model {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+      line-height: 1.15;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.75);
+    }
+    #customerPanel .ka-hero-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+    }
+    #customerPanel .ka-switch-pill {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Dark Card Base inside Customer Panel */
+    #customerPanel .ka-card,
+    #customerPanel .card {
+      background: var(--ka-card);
+      border: 1px solid var(--ka-border);
+      border-radius: 16px;
+      padding: 15px;
+      color: var(--ka-text);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    #customerPanel .live-detail-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--ka-border);
+      border-radius: 12px;
+      color: var(--ka-text);
+    }
+    #customerPanel .live-kv .k { color: var(--ka-muted); }
+    #customerPanel .live-kv .v { color: #f8fafc; }
+
+    /* Service Status 4-step Horizontal Stepper */
+    #customerPanel .ka-status-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    #customerPanel .ka-status-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    #customerPanel .ka-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--ka-green-bg);
+      color: #4ade80;
+    }
+    #customerPanel .ka-live-badge.idle {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+    #customerPanel .ka-live-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    #customerPanel .ka-stepper {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      position: relative;
+      margin: 4px 2px 10px;
+    }
+    #customerPanel .ka-stepper::before {
+      content: "";
+      position: absolute;
+      top: 17px;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.1);
+      z-index: 0;
+    }
+    #customerPanel .ka-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+    #customerPanel .ka-step-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1e293b;
+      border: 2px solid #334155;
+      color: #94a3b8;
+    }
+    #customerPanel .ka-step.done .ka-step-circle {
+      background: rgba(248, 111, 92, 0.16);
+      border-color: var(--ka-accent);
+      color: var(--ka-accent);
+    }
+    #customerPanel .ka-step.current .ka-step-circle {
+      background: var(--ka-accent);
+      border-color: #fda498;
+      color: #0a101d;
+      box-shadow: 0 0 0 5px rgba(248, 111, 92, 0.22);
+    }
+    #customerPanel .ka-step-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    #customerPanel .ka-step.done .ka-step-label { color: #cbd5e1; }
+    #customerPanel .ka-step.current .ka-step-label { color: var(--ka-accent); font-weight: 800; }
+    #customerPanel .ka-status-note {
+      font-size: 12px;
+      color: var(--ka-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Quick Actions 3-Column Grid */
+    #customerPanel .ka-section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin: 2px 0 -4px;
+    }
+    #customerPanel .ka-qa-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    #customerPanel .ka-qa-btn {
+      background: var(--ka-card);
+      border: 1px solid var(--ka-border);
+      border-radius: 14px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    #customerPanel .ka-qa-btn:active { transform: scale(0.97); }
+    #customerPanel .ka-qa-btn svg { color: var(--ka-accent); }
+    #customerPanel .ka-qa-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ka-muted);
+      margin-top: -3px;
+    }
+    #customerPanel .ka-qa-dot {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--ka-accent);
+      color: #0a101d;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Reminder Row Card */
+    #customerPanel .ka-rem-row {
+      background: var(--ka-card);
+      border: 1px solid var(--ka-border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    #customerPanel .ka-rem-icon {
+      color: var(--ka-accent);
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    #customerPanel .ka-rem-row.expiring {
+      border-color: rgba(248, 111, 92, 0.45);
+      background: rgba(248, 111, 92, 0.08);
+    }
+    #customerPanel .ka-rem-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #customerPanel .ka-rem-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    #customerPanel .ka-rem-sub {
+      font-size: 11.5px;
+      color: var(--ka-muted);
+      font-weight: 600;
+    }
+    #customerPanel .ka-chev { color: #64748b; font-size: 18px; font-weight: 700; }
+
+    /* Sub-headers & Bodies inside Customer Panel */
+    #customerPanel .sub-header {
+      background: transparent;
+      border-bottom: none;
+      padding: 16px 16px 8px;
+    }
+    #customerPanel .sub-back-btn {
+      color: #f8fafc;
+      font-size: 20px;
+      font-weight: 800;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    #customerPanel .sub-body {
+      padding: 4px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Customer Payments Segmented Toggle & CTA */
+    #customerPanel .ka-pay-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #0d1526;
+      border: 1px solid var(--ka-border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    #customerPanel .ka-pay-tab {
+      border: none;
+      background: transparent;
+      color: var(--ka-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    #customerPanel .ka-pay-tab.active {
+      background: var(--ka-card-soft);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+    }
+    #customerPanel .ka-coral-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      background: var(--ka-accent);
+      color: #0a101d;
+      font-size: 14.5px;
+      font-weight: 900;
+      padding: 13px 16px;
+      cursor: pointer;
+    }
+    #customerPanel .ka-coral-btn:active { background: var(--ka-accent-hover); transform: scale(0.99); }
+    #customerPanel .form-input,
+    #customerPanel .form-select {
+      background: #0d1526;
+      border-color: var(--ka-border);
+      color: #f8fafc;
+    }
+    #customerPanel .form-label { color: var(--ka-muted); }
+
+    /* Profile List Rows */
+    #customerPanel .ka-list-card {
+      background: var(--ka-card);
+      border: 1px solid var(--ka-border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    #customerPanel .ka-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer;
+    }
+    #customerPanel .ka-list-row:last-child { border-bottom: none; }
+    #customerPanel .ka-signout-btn {
+      width: 100%;
+      border: 1px solid rgba(248, 111, 92, 0.35);
+      background: rgba(248, 111, 92, 0.14);
+      color: #fca5a5;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Floating Pill Bottom Nav (Home | Requests | Payments | Profile) */
+    #customerPanel .customer-nav.ka-floating-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(14px, env(safe-area-inset-bottom));
+      width: min(360px, calc(100% - 28px));
+      background: rgba(19, 28, 46, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      z-index: 60;
+    }
+    #customerPanel .ka-fnav-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      border-radius: 999px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+    #customerPanel .ka-fnav-btn.nav-active {
+      background: rgba(248, 111, 92, 0.14);
+      color: var(--ka-accent);
+    }
+    #customerPanel .ka-fnav-dot {
+      position: absolute;
+      top: 4px;
+      right: 16px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ka-accent);
+    }
+    #customerPanel .pending-due-banner {
+      background: rgba(248, 111, 92, 0.14);
+      border: 1px solid rgba(248, 111, 92, 0.45);
+      color: #fecaca;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    #customerPanel .pending-due-banner strong { color: #ffffff; font-size: 13.5px; }
+    #customerPanel .pending-due-banner span { color: var(--ka-accent); font-weight: 800; font-size: 12.5px; }
+
   </style>
 </head>
 <body>
@@ -1343,46 +1922,36 @@
          CUSTOMER PANEL MODULE (Can be separated into customer.html)
          ========================================================== -->
     <section id="customerPanel" class="panel active" aria-label="Customer Panel">
-      <!-- Fixed Simple Header (ends with 1 crisp horizontal line) -->
-      <header class="app-header">
-        <div class="header-meta-row">
-          <span class="meta-pill live-date">DD/MM/YY</span>
-          <span class="meta-pill live-time">00:00 PM</span>
+      <!-- Top Bar (Exact Screenshot Layout) -->
+      <header class="app-header" id="custTopHeader">
+        <div class="ka-topbar">
+          <div class="ka-logo">
+            <span class="ka-logo-bars"><span></span><span></span><span></span></span>
+            <span class="ka-logo-text-w">KULDEVI</span>
+            <span class="ka-logo-text-r">AUTO</span>
+          </div>
+          <button type="button" class="ka-bell-btn" id="custBellBtn" aria-label="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="ka-bell-dot hidden" id="custBellDot"></span>
+          </button>
         </div>
-        <h1 class="brand-title">KULDEVI AUTO</h1>
-        <div class="greeting-row">
-          <span class="greeting-text" id="custGreeting">Hello. Mr. Bharatbhai</span>
-        </div>
+        <div class="ka-greeting" id="custGreeting">Hello!</div>
       </header>
 
-      <!-- VIEW 1: CUSTOMER HOME (Exact design + zero-bezel full Live Panel) -->
+      <!-- VIEW 1: CUSTOMER HOME -->
       <div id="custViewHome" class="cust-view active">
-        <div class="cust-home-wrap">
-          <section class="live-panel-zone" aria-label="Live Panel">
-            <!-- Vehicle Selector Strip -->
-            <div class="vehicle-strip" id="custVehicleStrip"></div>
-
-            <!-- Live Panel Content (Tap anywhere here to zoom full screen) -->
-            <div class="live-content" id="custLiveContent"></div>
-          </section>
-
-          <!-- Exact Bottom Action Buttons -->
-          <div class="customer-actions-row">
-            <button type="button" class="btn big-action-btn" id="custGarageReqBtn">
-              <span>Garage<br />Request</span>
-              <span class="btn-count-dot hidden" id="garageReqDot">0</span>
-            </button>
-            <button type="button" class="btn big-action-btn" id="custYourBillBtn">
-              <span>Your<br />Bill</span>
-            </button>
-          </div>
-        </div>
+        <div class="cust-home-wrap" id="custLiveContent"></div>
+        <!-- Hidden hooks preserved for backward compatibility -->
+        <div id="custVehicleStrip" class="hidden"></div>
+        <span id="garageReqDot" class="hidden">0</span>
+        <button type="button" id="custGarageReqBtn" class="hidden"></button>
+        <button type="button" id="custYourBillBtn" class="hidden"></button>
       </div>
 
-      <!-- VIEW 2: GARAGE REQUEST -->
+      <!-- VIEW 2: GARAGE REQUESTS -->
       <div id="custViewRequests" class="cust-view">
         <div class="sub-header">
-          <button type="button" class="sub-back-btn" data-cust-view="home">← Garage Request</button>
+          <button type="button" class="sub-back-btn" data-cust-view="home">Garage requests</button>
         </div>
         <div class="sub-body" id="custRequestsBody"></div>
       </div>
@@ -1395,28 +1964,28 @@
         <div class="sub-body" id="custBillBody"></div>
       </div>
 
-      <!-- VIEW 4: PAYMENT -->
+      <!-- VIEW 4: PAYMENTS -->
       <div id="custViewPayment" class="cust-view">
         <div class="sub-header">
-          <button type="button" class="sub-back-btn" data-cust-view="home">← Payment</button>
+          <button type="button" class="sub-back-btn" data-cust-view="home">Payments</button>
         </div>
         <div class="sub-body" id="custPaymentBody"></div>
       </div>
 
-      <!-- VIEW 5: PROFILE & VEHICLES -->
+      <!-- VIEW 5: PROFILE -->
       <div id="custViewProfile" class="cust-view">
         <div class="sub-header">
-          <button type="button" class="sub-back-btn" data-cust-view="home">← Profile</button>
+          <button type="button" class="sub-back-btn" data-cust-view="home">Profile</button>
         </div>
         <div class="sub-body" id="custProfileBody"></div>
       </div>
 
-      <!-- VIEW 6: LOGIN (Google Account Picker + Email/Password) -->
+      <!-- VIEW 6: LOGIN -->
       <div id="custViewLogin" class="cust-view">
         <div class="sub-body" id="custLoginBody"></div>
       </div>
 
-      <!-- VIEW 7: NEW CUSTOMER REGISTRATION DETAILS FORM -->
+      <!-- VIEW 7: NEW CUSTOMER REGISTRATION -->
       <div id="custViewRegister" class="cust-view">
         <div class="sub-header">
           <button type="button" class="sub-back-btn" id="regBackBtn">← Customer Details</button>
@@ -1424,11 +1993,25 @@
         <div class="sub-body" id="custRegisterBody"></div>
       </div>
 
-      <!-- Bottom Nav (Exact 3 pills) -->
-      <nav class="bottom-nav customer-nav" id="custBottomNav" aria-label="Customer Navigation">
-        <button type="button" class="btn nav-pill nav-active" data-cust-nav="home" id="custNavHomeBtn">Home</button>
-        <button type="button" class="btn nav-pill" data-cust-nav="payment" id="custNavPaymentBtn">Payment</button>
-        <button type="button" class="btn nav-pill" data-cust-nav="profile" id="custNavProfileBtn">Profile</button>
+      <!-- Floating Pill Bottom Nav (Home | Requests | Payments | Profile) -->
+      <nav class="customer-nav ka-floating-nav" id="custBottomNav" aria-label="Customer Navigation">
+        <button type="button" class="ka-fnav-btn nav-active" data-cust-nav="home" id="custNavHomeBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="ka-fnav-btn" data-cust-nav="requests" id="custNavReqBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="ka-fnav-dot hidden" id="custNavReqDot"></span>
+          <span>Requests</span>
+        </button>
+        <button type="button" class="ka-fnav-btn" data-cust-nav="payment" id="custNavPaymentBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h.01"/></svg>
+          <span>Payments</span>
+        </button>
+        <button type="button" class="ka-fnav-btn" data-cust-nav="profile" id="custNavProfileBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profile</span>
+        </button>
       </nav>
     </section>
 
@@ -2528,6 +3111,8 @@
         const navEl = document.getElementById("custBottomNav");
         const hideNav = view === "login" || view === "register";
         navEl.classList.toggle("hidden", hideNav);
+        const topHeader = document.getElementById("custTopHeader");
+        if (topHeader) topHeader.classList.toggle("hidden", view !== "home");
 
         document.querySelectorAll("[data-cust-nav]").forEach((btn) => {
           btn.classList.toggle("nav-active", btn.getAttribute("data-cust-nav") === view);
@@ -2551,8 +3136,8 @@
           el.textContent = "Welcome Guest";
           return;
         }
-        const label = cust.shortName || (cust.name || "").split(" ").pop() || cust.name;
-        el.textContent = `Hello. Mr. ${label}`;
+        const label = cust.shortName || (cust.name || "").split(" ")[0] || cust.name;
+        el.textContent = `Hello, ${label}!`;
       }
 
       function getSelectedVehicle(cust) {
@@ -2566,6 +3151,201 @@
       }
 
       /* --- Build Live Panel HTML (NO Total Vehicles summary — that stays in Profile) --- */
+            /* --- REAL ORIGINAL VEHICLE IMAGE ENGINE (No generic wrong bike ever!) --- */
+      const VEH_IMG_CACHE_KEY = "kuldevi_veh_img_cache_v1";
+      let vehImgCache = {};
+      try { vehImgCache = JSON.parse(localStorage.getItem(VEH_IMG_CACHE_KEY) || "{}") || {}; } catch (e) { vehImgCache = {}; }
+      const vehImgPending = new Set();
+
+      const VEHICLE_WIKI_MAP = [
+        ["simple one", "Simple_One"],
+        ["simpleone", "Simple_One"],
+        ["rx 100", "Yamaha_RX_100"],
+        ["rx100", "Yamaha_RX_100"],
+        ["rx-100", "Yamaha_RX_100"],
+        ["rx 135", "Yamaha_RX-135"],
+        ["rx135", "Yamaha_RX-135"],
+        ["rxz", "Yamaha_RX-135"],
+        ["activa", "Honda_Activa"],
+        ["dio", "Honda_Dio"],
+        ["grazia", "Honda_Grazia"],
+        ["shine", "Honda_Shine"],
+        ["unicorn", "Honda_Unicorn"],
+        ["sp 125", "Honda_Shine"],
+        ["hornet", "Honda_Hornet"],
+        ["jupiter", "TVS_Jupiter"],
+        ["ntorq", "TVS_NTorq_125"],
+        ["apache", "TVS_Apache"],
+        ["iqube", "TVS_iQube"],
+        ["xl 100", "TVS_XL100"],
+        ["xl100", "TVS_XL100"],
+        ["raider", "TVS_Raider_125"],
+        ["access", "Suzuki_Access_125"],
+        ["burgman", "Suzuki_Burgman"],
+        ["gixxer", "Suzuki_Gixxer"],
+        ["avenis", "Suzuki_Avenis"],
+        ["splendor", "Hero_Splendor"],
+        ["passion", "Hero_Passion"],
+        ["hf deluxe", "Hero_HF_Deluxe"],
+        ["deluxe", "Hero_HF_Deluxe"],
+        ["glamour", "Hero_Glamour"],
+        ["pleasure", "Hero_Pleasure"],
+        ["destini", "Hero_Destini_125"],
+        ["maestro", "Hero_Maestro"],
+        ["xpulse", "Hero_XPulse_200"],
+        ["pulsar", "Bajaj_Pulsar"],
+        ["discover", "Bajaj_Discover"],
+        ["platina", "Bajaj_Platina"],
+        ["avenger", "Bajaj_Avenger"],
+        ["chetak", "Bajaj_Chetak"],
+        ["dominar", "Bajaj_Dominar_400"],
+        ["ct 100", "Bajaj_CT_100"],
+        ["ct100", "Bajaj_CT_100"],
+        ["ather", "Ather_450"],
+        ["ola", "Ola_S1"],
+        ["vida", "Hero_Vida"],
+        ["revolt", "Revolt_RV400"],
+        ["classic 350", "Royal_Enfield_Classic"],
+        ["classic", "Royal_Enfield_Classic"],
+        ["bullet", "Royal_Enfield_Bullet"],
+        ["meteor", "Royal_Enfield_Meteor"],
+        ["hunter", "Royal_Enfield_Hunter_350"],
+        ["himalayan", "Royal_Enfield_Himalayan"],
+        ["r15", "Yamaha_YZF-R15"],
+        ["mt 15", "Yamaha_MT-15"],
+        ["mt15", "Yamaha_MT-15"],
+        ["fz", "Yamaha_FZ16"],
+        ["fascino", "Yamaha_Fascino"],
+        ["ray", "Yamaha_Ray_Z"],
+        ["duke", "KTM_Duke"],
+        ["vespa", "Vespa"],
+        ["aprilia", "Aprilia_SR_150"],
+        ["jawa", "Jawa_Moto"],
+        ["yezdi", "Yezdi"]
+      ];
+
+      function normalizeModelKey(model) {
+        return String(model || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      }
+
+      function saveVehImgCache() {
+        try { localStorage.setItem(VEH_IMG_CACHE_KEY, JSON.stringify(vehImgCache)); } catch (e) {}
+      }
+
+      function findWikiTitleForModel(model) {
+        const key = normalizeModelKey(model);
+        if (!key) return null;
+        for (const [needle, title] of VEHICLE_WIKI_MAP) {
+          if (key.includes(needle)) return title;
+        }
+        return null;
+      }
+
+      function vehicleSilhouetteSvg(isEv, model) {
+        const m = normalizeModelKey(model);
+        const isScooter = isEv || /(activa|jupiter|access|dio|ntorq|burgman|pleasure|destini|maestro|chetak|iqube|ola|ather|simple|vespa|fascino|ray|avenis|grazia|vida)/.test(m);
+        if (isScooter) {
+          return `<svg class="ka-hero-img-fallback" viewBox="0 0 180 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="46" cy="88" r="18"/><circle cx="136" cy="88" r="18"/><path d="M46 88h22l18-32h28l18 32"/><path d="M114 56l12-26h16"/><path d="M62 56h38c8 0 14 6 14 14v4H62z"/><path d="M36 66l22-10h12"/></svg>`;
+        }
+        return `<svg class="ka-hero-img-fallback" viewBox="0 0 180 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="42" cy="88" r="20"/><circle cx="140" cy="88" r="20"/><path d="M42 88l24-34h40l24 34"/><path d="M106 54l12-24h16"/><path d="M58 54h46"/><path d="M72 54l-6 26h30l12-26"/></svg>`;
+      }
+
+      async function fetchRealVehicleImage(model) {
+        const key = normalizeModelKey(model);
+        if (!key || vehImgCache[key] || vehImgPending.has(key)) return;
+        vehImgPending.add(key);
+        try {
+          let title = findWikiTitleForModel(model);
+          let imgUrl = "";
+          if (title) {
+            const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+            if (r.ok) {
+              const j = await r.json();
+              imgUrl = (j.thumbnail && j.thumbnail.source) || (j.originalimage && j.originalimage.source) || "";
+            }
+          }
+          if (!imgUrl) {
+            const sr = await fetch(`https://en.wikipedia.org/w/api.php?action=query&origin=*&list=search&srsearch=${encodeURIComponent(model + " motorcycle scooter")}&format=json&srlimit=1`);
+            if (sr.ok) {
+              const sj = await sr.json();
+              const hit = sj && sj.query && sj.query.search && sj.query.search[0];
+              if (hit && hit.title) {
+                const r2 = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title.replace(/ /g, "_"))}`);
+                if (r2.ok) {
+                  const j2 = await r2.json();
+                  imgUrl = (j2.thumbnail && j2.thumbnail.source) || (j2.originalimage && j2.originalimage.source) || "";
+                }
+              }
+            }
+          }
+          if (imgUrl) {
+            // Request higher resolution thumbnail from Wikimedia if possible
+            imgUrl = imgUrl.replace(/\/\d+px-/, "/640px-");
+            vehImgCache[key] = imgUrl;
+            saveVehImgCache();
+            // Update currently visible hero image without full jarring re-render
+            document.querySelectorAll(`[data-veh-img-key="${key}"]`).forEach((wrap) => {
+              wrap.innerHTML = `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(model)}" class="ka-hero-img" onerror="this.style.display='none'" />`;
+            });
+          } else {
+            vehImgCache[key] = "__none__";
+            saveVehImgCache();
+          }
+        } catch (e) {
+          // leave silent offline fallback
+        } finally {
+          vehImgPending.delete(key);
+        }
+      }
+
+      function renderHeroVehicleImageHtml(v) {
+        const key = normalizeModelKey(v.model);
+        const ev = isEVVehicle(v);
+        const cached = vehImgCache[key];
+        if (cached && cached !== "__none__") {
+          return `<div class="ka-hero-img-wrap" data-veh-img-key="${escapeHtml(key)}"><img src="${escapeHtml(cached)}" alt="${escapeHtml(v.model)}" class="ka-hero-img" onerror="this.style.display='none'" /></div>`;
+        }
+        if (!cached) {
+          setTimeout(() => fetchRealVehicleImage(v.model), 20);
+        }
+        return `<div class="ka-hero-img-wrap" data-veh-img-key="${escapeHtml(key)}">${vehicleSilhouetteSvg(ev, v.model)}</div>`;
+      }
+
+      function openSwitchVehicleModal(cust) {
+        if (!cust) return;
+        const list = cust.vehicles || [];
+        openModal(
+          "Switch Vehicle",
+          `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${list.map((veh) => {
+                const isEv = isEVVehicle(veh);
+                const isSel = veh.id === selectedVehicleId;
+                return `
+                  <button type="button" class="btn btn-block" data-pick-veh="${escapeHtml(veh.id)}" style="justify-content:space-between;padding:12px 14px;border-radius:12px;${isSel ? "border-color:#f86f5c;background:rgba(248,111,92,0.12);" : ""}">
+                    <span style="text-align:left;">
+                      <strong style="display:block;font-size:14px;">${isEv ? "⚡" : "⛽"} ${escapeHtml(veh.model)}</strong>
+                      <span style="font-size:11.5px;opacity:0.75;">${escapeHtml(formatVehicleNo(veh.number))}</span>
+                    </span>
+                    <span style="font-size:12px;font-weight:800;">${isSel ? "Selected ✓" : "Select →"}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          `,
+          (mBody) => {
+            mBody.querySelectorAll("[data-pick-veh]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                selectedVehicleId = btn.getAttribute("data-pick-veh");
+                closeModal();
+                renderCustHome();
+                if (custView === "requests") renderCustRequests();
+              });
+            });
+          }
+        );
+      }
+
       function buildLivePanelHtml(cust, isZoom) {
         const v = getSelectedVehicle(cust);
         const stats = getCustomerBillStats(cust);
@@ -2575,7 +3355,6 @@
         const pucExpiring = pucDays !== null && pucDays <= 7;
         const insExpiring = insDays !== null && insDays <= 7;
 
-        // Auto-mark Admin-sent requests as seen when Customer opens Live Panel
         let markedSeen = false;
         (cust.requests || []).forEach((r) => {
           if ((r.sender || "admin") === "admin" && !r.seenByReceiver) {
@@ -2590,45 +3369,119 @@
           ? (cust.requests || []).find((r) => r.sender === "customer" && (r.vehicleId === v.id || r.vehicleNumber === v.number))
           : null;
 
-        const vBill = v
-          ? (cust.bills || []).find((b) => b.vehicleId === v.id || b.vehicleNumber === v.number)
-          : null;
-        const vBillTotal = vBill ? billTotal(vBill) : 0;
-        const vBillPaid = vBill ? Number(vBill.paid || 0) : 0;
-        const vBillBalance = Math.max(0, vBillTotal - vBillPaid);
+        // 4-step stepper state
+        const rawStatus = v && v.inGarage ? String(v.status || "Waiting").toLowerCase() : (myPendingReq ? "waiting" : "");
+        const stepIdx = rawStatus.includes("deliver") ? 3
+          : rawStatus.includes("ready") || rawStatus.includes("done") || rawStatus.includes("complete") ? 2
+          : rawStatus.includes("repair") || rawStatus.includes("work") || rawStatus.includes("progress") ? 1
+          : rawStatus ? 0 : -1;
+
+        const badgeLabel = v && v.inGarage
+          ? (v.status || "Waiting")
+          : myPendingReq
+          ? (myPendingReq.seenByReceiver ? "Seen" : "Waiting")
+          : "Not in garage";
+
+        const statusNoteText = v && v.inGarage
+          ? (v.note || (myPendingReq ? myPendingReq.title : "Vehicle garage mein hai."))
+          : myPendingReq
+          ? (myPendingReq.title || "Service request waiting.")
+          : "Service book karne ke liye request bhejein.";
+
+        const readingLabel = v && v.reading !== undefined && v.reading !== null && String(v.reading).trim() !== ""
+          ? `${escapeHtml(String(v.reading))} km`
+          : "Add reading";
+        const tripSub = v && v.tripActive
+          ? "Trip: Active"
+          : (v && v.tripReading !== undefined && v.tripReading !== null && String(v.tripReading).trim() !== ""
+              ? `Trip: ${escapeHtml(String(v.tripReading))} km`
+              : "");
+
+        const stepIcons = [
+          `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+          `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+          `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/></svg>`,
+          `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`
+        ];
+        const stepNames = ["Waiting", "Repairing", "Ready", "Delivered"];
 
         let html = "";
 
         if (v) {
-          const statusCls = v.inGarage ? "badge-garage" : myPendingReq ? "badge-garage" : "badge-neutral";
-          const statusText = v.inGarage
-            ? v.status.toUpperCase()
-            : myPendingReq
-            ? (myPendingReq.seenByReceiver ? "SEEN" : "WAITING")
-            : "NOT IN GARAGE";
           html += `
-            <div class="live-top-row">
-              <span class="vehicle-model">${escapeHtml(v.model)}</span>
-              <span class="status-pill ${statusCls}">${escapeHtml(statusText)}</span>
+            <div class="ka-hero-card">
+              <div class="ka-hero-stripes"></div>
+              ${renderHeroVehicleImageHtml(v)}
+              <div class="ka-hero-left">
+                <div class="ka-hero-type">${ev ? "⚡ Electric" : "⛽ Petrol"}</div>
+                <div class="ka-hero-model">${escapeHtml(v.model)}</div>
+                <div class="ka-hero-num">${escapeHtml(formatVehicleNo(v.number))}</div>
+                <button type="button" class="ka-switch-pill" data-switch-veh="1">Switch vehicle ⇄</button>
+              </div>
             </div>
-            <div class="docs-row">
-              ${
-                ev
-                  ? `<div class="doc-pill" style="opacity:0.75;background:var(--surface);">⚡ EV Vehicle (No PUC)</div>`
-                  : `<div class="doc-pill ${pucExpiring ? "expiring" : ""}">PUC: ${fmtDateShort(v.pucExpiry)}</div>`
-              }
-              <div class="doc-pill ${insExpiring ? "expiring" : ""}">INS: ${fmtDateShort(v.insExpiry)}</div>
+
+            <div class="ka-card">
+              <div class="ka-status-head">
+                <span class="ka-status-title">Service status</span>
+                <span class="ka-live-badge ${stepIdx >= 0 ? "" : "idle"}"><span class="dot"></span>${escapeHtml(badgeLabel)}</span>
+              </div>
+              <div class="ka-stepper">
+                ${stepNames.map((label, i) => {
+                  const cls = i === stepIdx ? "current" : (i < stepIdx ? "done" : "");
+                  return `
+                    <div class="ka-step ${cls}">
+                      <div class="ka-step-circle">${stepIcons[i]}</div>
+                      <span class="ka-step-label">${label}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+              <div class="ka-status-note">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span style="flex:1;">${escapeHtml(statusNoteText)}</span>
+                ${!v.inGarage && !myPendingReq ? `<button type="button" class="btn btn-sm" style="background:var(--ka-accent);color:#0a101d;border:none;font-weight:800;" data-open-book="${escapeHtml(v.id)}">Book</button>` : ""}
+              </div>
             </div>
-            <div class="docs-row" data-open-reading="${escapeHtml(v.id)}" style="cursor:pointer;">
-              <div class="doc-pill" style="overflow:hidden;text-overflow:ellipsis;">Reading: ${v.reading !== undefined && v.reading !== null && String(v.reading).trim() !== "" ? escapeHtml(String(v.reading)) + " km" : "Add"}</div>
-              ${
-                v.tripActive
-                  ? `<div class="doc-pill" style="overflow:hidden;text-overflow:ellipsis;">Trip: Active</div>`
-                  : (v.tripReading !== undefined && v.tripReading !== null && String(v.tripReading).trim() !== ""
-                      ? `<div class="doc-pill" style="overflow:hidden;text-overflow:ellipsis;">Trip: ${escapeHtml(String(v.tripReading))} km</div>`
-                      : "")
-              }
+
+            <div class="ka-section-title">Quick actions</div>
+            <div class="ka-qa-grid">
+              <button type="button" class="ka-qa-btn" data-go-cust="requests">
+                ${adminIncomingReqs.length ? `<span class="ka-qa-dot">${adminIncomingReqs.length}</span>` : ""}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Garage<br/>request</span>
+              </button>
+              <button type="button" class="ka-qa-btn" data-go-cust="bill">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 2 2 3-2 3 2 2-2 3 2V8z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="14" y2="14"/></svg>
+                <span>Your<br/>bill</span>
+              </button>
+              <button type="button" class="ka-qa-btn" data-open-reading="${escapeHtml(v.id)}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+                <span>Meter<br/>reading</span>
+                <span class="ka-qa-sub">${readingLabel}${tripSub ? ` · ${tripSub}` : ""}</span>
+              </button>
             </div>
+
+            ${v.insExpiry ? `
+              <div class="ka-rem-row ${insExpiring ? "expiring" : ""}" data-go-cust="profile">
+                <span class="ka-rem-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                <div class="ka-rem-text">
+                  <span class="ka-rem-title">Insurance reminder</span>
+                  <span class="ka-rem-sub">Expiry: ${escapeHtml(fmtDateShort(v.insExpiry))}</span>
+                </div>
+                <span class="ka-chev">›</span>
+              </div>
+            ` : ""}
+
+            ${!ev && v.pucExpiry ? `
+              <div class="ka-rem-row ${pucExpiring ? "expiring" : ""}" data-go-cust="profile">
+                <span class="ka-rem-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></span>
+                <div class="ka-rem-text">
+                  <span class="ka-rem-title">PUC reminder</span>
+                  <span class="ka-rem-sub">Expiry: ${escapeHtml(fmtDateShort(v.pucExpiry))}</span>
+                </div>
+                <span class="ka-chev">›</span>
+              </div>
+            ` : ""}
           `;
         }
 
@@ -2641,20 +3494,19 @@
           `;
         }
 
-        // Admin-sent requests appear RIGHT inside Customer Live Panel with Accept / Reject
         if (adminIncomingReqs.length) {
           html += adminIncomingReqs
             .map(
               (r) => `
-            <div class="card" style="border-color:var(--warn-border);background:var(--warn-bg);gap:6px;">
+            <div class="ka-card" style="border-color:rgba(248,111,92,0.45);background:rgba(248,111,92,0.1);display:flex;flex-direction:column;gap:6px;">
               <div class="live-top-row">
-                <span style="font-size:13.5px;font-weight:900;">${escapeHtml(r.title)}</span>
+                <span style="font-size:13.5px;font-weight:900;color:#fff;">${escapeHtml(r.title)}</span>
                 <span class="badge badge-garage">${escapeHtml(r.vehicleNumber)}</span>
               </div>
-              <div style="font-size:12.5px;font-weight:600;color:var(--ink);">${escapeHtml(r.message)}</div>
-              <div class="form-row-2">
-                <button type="button" class="btn btn-success btn-block" style="padding:8px;font-size:12.5px;" data-cust-accept-req="${escapeHtml(r.id)}">✓ Yes (Accept)</button>
-                <button type="button" class="btn btn-danger btn-block" style="padding:8px;font-size:12.5px;" data-cust-reject-req="${escapeHtml(r.id)}">✕ Reject</button>
+              <div style="font-size:12.5px;font-weight:600;color:#e2e8f0;">${escapeHtml(r.message)}</div>
+              <div style="display:flex;gap:8px;margin-top:4px;">
+                <button type="button" class="btn btn-sm" style="flex:1;background:var(--ka-accent);color:#0a101d;border:none;font-weight:800;" data-cust-accept-req="${escapeHtml(r.id)}">${isPaymentRequest(r) ? "Yes (Pay)" : "Accept"}</button>
+                <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.08);color:#e2e8f0;border:1px solid rgba(255,255,255,0.14);" data-cust-reject-req="${escapeHtml(r.id)}">Reject</button>
               </div>
             </div>
           `
@@ -2662,97 +3514,17 @@
             .join("");
         }
 
-        if (v) {
-          if (v.inGarage) {
-            html += `
-              <div class="live-detail-box">
-                <div class="live-kv">
-                  <span class="k">Vehicle</span>
-                  <span class="v">${ev ? "⚡" : "⛽"} ${escapeHtml(formatVehicleNo(v.number))}</span>
-                </div>
-                <div class="live-kv">
-                  <span class="k">Live Status</span>
-                  <span class="v">${escapeHtml(v.status)}</span>
-                </div>
-                ${v.note ? `<div class="live-kv"><span class="k">Update</span><span class="v">${escapeHtml(v.note)}</span></div>` : ""}
-                ${
-                  vBill
-                    ? `
-                  <div class="live-kv" style="border-top:1px dashed var(--border-soft);padding-top:6px;">
-                    <span class="k">Live Bill Total</span>
-                    <span class="v">₹${vBillTotal}</span>
-                  </div>
-                  <div class="live-kv">
-                    <span class="k">Paid / Balance</span>
-                    <span class="v">₹${vBillPaid} / <span style="color:${vBillBalance > 0 ? "var(--danger)" : "var(--success)"};">₹${vBillBalance}</span></span>
-                  </div>
-                  ${
-                    vBillBalance > 0
-                      ? `<button type="button" class="btn btn-primary btn-block" style="margin-top:4px;padding:9px;" data-go-pay-due="1">💳 Pay Bill (₹${vBillBalance})</button>`
-                      : `<span class="badge badge-ready" style="align-self:flex-start;">✓ Live Bill Ready</span>`
-                  }
-                `
-                    : `<div class="live-kv"><span class="k">Live Bill</span><span class="v">Abhi bill nahi bana</span></div>`
-                }
+        const todayHolidays = (state.holidays || []).filter((h) => h && h.date);
+        if (todayHolidays.length) {
+          html += todayHolidays.slice(0, 2).map((h) => `
+            <div class="ka-rem-row" style="border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.08);">
+              <span class="ka-rem-icon" style="color:#fbbf24;">📅</span>
+              <div class="ka-rem-text">
+                <span class="ka-rem-title">Holiday: ${escapeHtml(h.note || "Closed")}</span>
+                <span class="ka-rem-sub">${escapeHtml(fmtDateShort(h.date))}</span>
               </div>
-            `;
-          } else if (myPendingReq) {
-            html += `
-              <div class="live-detail-box">
-                <div class="live-kv">
-                  <span class="k">Booking Request</span>
-                  ${getReqStatusBadge(myPendingReq)}
-                </div>
-                <div class="live-kv">
-                  <span class="k">Vehicle</span>
-                  <span class="v">${ev ? "⚡" : "⛽"} ${escapeHtml(formatVehicleNo(v.number))}</span>
-                </div>
-                <div style="font-size:12px;font-weight:700;color:var(--muted);">
-                  ${myPendingReq.seenByReceiver ? "Admin ne aapki request dekh li hai — accept hote hi repair dashboard mein add hogi." : "Request Admin ke Live Panel mein bhej di gayi hai (Waiting)."}
-                </div>
-              </div>
-            `;
-          } else {
-            html += `
-              <div class="live-detail-box">
-                <div class="live-kv">
-                  <span class="k">Vehicle</span>
-                  <span class="v">${ev ? "⚡" : "⛽"} ${escapeHtml(formatVehicleNo(v.number))}</span>
-                </div>
-                <div class="live-kv">
-                  <span class="k">Location</span>
-                  <span class="v">Garage ke bahar hai</span>
-                </div>
-                <button type="button" class="btn btn-primary btn-block" style="margin-top:4px;padding:10px;" data-open-book="${escapeHtml(v.id)}">
-                  📅 Book My Service
-                </button>
-              </div>
-            `;
-          }
-        }
-
-        // Holiday Information (synced from Admin Setting -> Holiday)
-        const holidays = (state.holidays || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
-        if (holidays.length) {
-          html += `
-            <div class="live-detail-box" style="border-color:var(--warn-border);background:var(--warn-bg);">
-              <div style="font-size:13px;font-weight:900;color:var(--warn);">📅 Holiday Information</div>
-              ${holidays
-                .map(
-                  (h) => `
-                <div class="live-kv">
-                  <span class="k" style="color:var(--ink);font-weight:800;">${fmtDateShort(h.date)}</span>
-                  <span class="v" style="color:var(--ink);">${escapeHtml(h.reason)}</span>
-                </div>
-              `
-                )
-                .join("")}
             </div>
-          `;
-        }
-
-        if (!isZoom) {
-          html += `<div class="zoom-hint" style="margin-top:auto;">Tap Live Panel to expand full screen ⤢</div>`;
+          `).join("");
         }
 
         return html;
@@ -2765,6 +3537,20 @@
             document.getElementById("liveZoomOverlay").classList.remove("open");
             selectedPayMode = "due";
             setCustView("payment");
+          });
+        });
+
+        container.querySelectorAll("[data-switch-veh]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openSwitchVehicleModal(getCustomer());
+          });
+        });
+
+        container.querySelectorAll("[data-go-cust]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setCustView(el.getAttribute("data-go-cust"));
           });
         });
 
@@ -2824,8 +3610,11 @@
 
         const pendingReqs = (cust.requests || []).filter((r) => (r.sender || "admin") === "admin").length;
         const dot = document.getElementById("garageReqDot");
-        dot.textContent = pendingReqs;
-        dot.classList.toggle("hidden", pendingReqs === 0);
+        if (dot) { dot.textContent = pendingReqs; dot.classList.toggle("hidden", pendingReqs === 0); }
+        const bellDot = document.getElementById("custBellDot");
+        if (bellDot) bellDot.classList.toggle("hidden", pendingReqs === 0);
+        const navReqDot = document.getElementById("custNavReqDot");
+        if (navReqDot) navReqDot.classList.toggle("hidden", pendingReqs === 0);
 
         const strip = document.getElementById("custVehicleStrip");
         strip.innerHTML = (cust.vehicles || [])
@@ -2861,10 +3650,9 @@
         bindLivePanelActions(body);
       }
 
-      document.getElementById("custLiveContent").addEventListener("click", () => {
-        renderLiveZoom();
-        document.getElementById("liveZoomOverlay").classList.add("open");
-      });
+      // Bell icon opens Garage Requests
+      const bellBtn = document.getElementById("custBellBtn");
+      if (bellBtn) bellBtn.addEventListener("click", () => setCustView("requests"));
 
       document.getElementById("closeZoomBtn").addEventListener("click", () => {
         document.getElementById("liveZoomOverlay").classList.remove("open");
@@ -3098,95 +3886,78 @@
         const body = document.getElementById("custPaymentBody");
         if (!cust) return;
         const stats = getCustomerBillStats(cust);
-        const hasBill = stats.total > 0;
         const hasDue = stats.balance > 0;
-
         if (!hasDue && selectedPayMode !== "advance") {
           selectedPayMode = "advance";
         }
-
         const isDueAuto = selectedPayMode === "due" && hasDue;
         const isPart = selectedPayMode === "part" && hasDue;
         const defaultAmt = isDueAuto ? stats.balance : isPart ? stats.balance : "";
+        const payList = (cust.payments || []).slice().sort((a, b) => String(b.id || "").localeCompare(String(a.id || "")));
+        const upiId = (state.settings && state.settings.upiId) || "kuldeviauto@upi";
+        const shopName = (state.settings && state.settings.shopName) || "Kuldevi Auto";
 
         body.innerHTML = `
-          <div class="card">
-            <div class="live-kv"><span class="k">Customer</span><span class="v">${escapeHtml(cust.name)}</span></div>
-            <div class="live-kv"><span class="k">Total Bill</span><span class="v">₹${stats.total}</span></div>
-            <div class="live-kv"><span class="k">Total Paid</span><span class="v" style="color:var(--success);">₹${stats.paid}</span></div>
-            <div class="live-kv" style="border-top:1px dashed var(--border-soft);padding-top:6px;">
-              <span class="k" style="font-weight:800;color:var(--ink);">Pending Baki</span>
-              <span class="v" style="font-size:18px;color:${hasDue ? "var(--danger)" : "var(--success)"};">₹${stats.balance}</span>
+          <div class="ka-card" style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--ka-muted);">Balance due</div>
+              <div style="font-size:32px;font-weight:900;color:#ffffff;letter-spacing:-0.5px;margin-top:2px;">₹${stats.balance}</div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07);cursor:pointer;" id="payGoBillsRow">
+              <span style="font-size:13px;font-weight:600;color:#cbd5e1;">Your bills</span>
+              <span style="font-size:13.5px;font-weight:800;color:#ffffff;">₹${stats.total} &nbsp;›</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid rgba(255,255,255,0.07);">
+              <span style="font-size:13px;font-weight:600;color:#cbd5e1;">Paid</span>
+              <span style="font-size:13.5px;font-weight:800;color:#4ade80;">₹${stats.paid}</span>
             </div>
           </div>
 
-          <div class="pay-mode-row">
-            <button type="button" class="pay-mode-btn ${selectedPayMode === "advance" ? "active" : ""}" data-pmode="advance">Advance</button>
-            <button type="button" class="pay-mode-btn ${selectedPayMode === "part" ? "active" : ""}" data-pmode="part" ${hasDue ? "" : "disabled style='opacity:0.45'"}>Part Pay</button>
-            <button type="button" class="pay-mode-btn ${selectedPayMode === "due" ? "active" : ""}" data-pmode="due" ${hasDue ? "" : "disabled style='opacity:0.45'"}>Baki Pay</button>
+          <div class="ka-card" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="font-size:14px;font-weight:800;color:#f8fafc;">Payment options</div>
+            <div class="ka-pay-tabs">
+              <button type="button" class="ka-pay-tab ${selectedPayMode === "due" ? "active" : ""}" data-pmode="due" ${hasDue ? "" : "disabled style='opacity:0.4'"}>Bill</button>
+              <button type="button" class="ka-pay-tab ${selectedPayMode === "part" ? "active" : ""}" data-pmode="part" ${hasDue ? "" : "disabled style='opacity:0.4'"}>Part</button>
+              <button type="button" class="ka-pay-tab ${selectedPayMode === "advance" ? "active" : ""}" data-pmode="advance">Advance</button>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">${selectedPayMode === "advance" ? "Advance Amount (₹)" : selectedPayMode === "part" ? `Part Amount (₹) — Max ₹${stats.balance}` : "Amount (₹)"}</label>
+              <input type="number" inputmode="numeric" class="form-input" id="payAmountInput" value="${defaultAmt}" placeholder="Enter amount" />
+            </div>
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              <span style="font-size:11.5px;color:var(--ka-muted);">Pay to ${escapeHtml(shopName)}</span>
+              <span style="font-size:13.5px;font-weight:800;color:#ffffff;">${escapeHtml(upiId)}</span>
+            </div>
+            <button type="button" class="ka-coral-btn" id="payNowSubmitBtn">Pay ${defaultAmt ? "₹" + defaultAmt + " " : ""}via UPI</button>
           </div>
 
-          <div class="card">
-            <div class="form-group">
-              <label class="form-label">
-                ${
-                  selectedPayMode === "advance"
-                    ? "Advance Amount (₹) — jitna chaho utna"
-                    : selectedPayMode === "part"
-                    ? `Part Payment Amount (₹) — Max ₹${stats.balance}`
-                    : "Baki Amount (₹)"
-                }
-              </label>
-              <input
-                type="number"
-                inputmode="numeric"
-                class="form-input"
-                id="payAmountInput"
-                value="${defaultAmt}"
-                placeholder="${selectedPayMode === "advance" ? "Enter amount (e.g. 500)" : ""}"
-                
-              />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Select Payment App</label>
-              <div class="upi-apps-grid">
-                ${["GPay", "PhonePe", "Paytm", "UPI"]
-                  .map(
-                    (app) => `<button type="button" class="upi-app-btn ${selectedUpiApp === app ? "active" : ""}" data-uapp="${app}">${app}</button>`
-                  )
-                  .join("")}
-              </div>
-            </div>
-
-            <button type="button" class="btn btn-success btn-block" id="payNowSubmitBtn">
-              Pay Now via ${selectedUpiApp}
-            </button>
-            ${hasBill ? "" : `<div style="font-size:11px;color:var(--muted);font-weight:600;text-align:center;">Abhi koi bill nahi bana hai, aap Advance payment kar sakte ho.</div>`}
-          </div>
-
+          <div style="font-size:14px;font-weight:800;color:#f8fafc;margin-top:2px;">Payment history</div>
           ${
-            cust.payments && cust.payments.length
-              ? `
-            <div class="card">
-              <div style="font-size:13px;font-weight:900;">Payment History</div>
-              ${cust.payments
-                .slice()
-                .reverse()
-                .map(
-                  (p) => `
-                <div class="live-kv">
-                  <span class="k">${escapeHtml(p.date)} · ${escapeHtml(p.mode)} (${escapeHtml(p.app)})</span>
-                  <span class="v" style="color:var(--success);">₹${Number(p.amount)}</span>
-                </div>
-              `
-                )
-                .join("")}
-            </div>
-          `
-              : ""
+            payList.length
+              ? `<div class="ka-list-card">
+                  ${payList.map((p) => `
+                    <div class="ka-list-row" style="cursor:default;">
+                      <div>
+                        <div style="font-size:13.5px;font-weight:800;color:#fff;">₹${Number(p.amount || 0)} · ${escapeHtml(p.mode || "UPI")}</div>
+                        <div style="font-size:11.5px;color:var(--ka-muted);">${escapeHtml(p.date || "")} ${escapeHtml(p.note || "")}</div>
+                      </div>
+                      <span class="ka-live-badge">Paid</span>
+                    </div>
+                  `).join("")}
+                </div>`
+              : `<div style="font-size:12.5px;color:var(--ka-muted);">Payments recorded by the garage will appear here.</div>`
           }
         `;
+
+        const goBills = body.querySelector("#payGoBillsRow");
+        if (goBills) goBills.addEventListener("click", () => setCustView("bill"));
+
+        const amtEl = body.querySelector("#payAmountInput");
+        const payBtn = body.querySelector("#payNowSubmitBtn");
+        amtEl.addEventListener("input", () => {
+          const val = Number(amtEl.value || 0);
+          payBtn.textContent = val > 0 ? `Pay ₹${val} via UPI` : "Pay via UPI";
+        });
 
         body.querySelectorAll("[data-pmode]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -3196,17 +3967,8 @@
           });
         });
 
-        body.querySelectorAll("[data-uapp]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            selectedUpiApp = btn.getAttribute("data-uapp");
-            body.querySelectorAll("[data-uapp]").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
-            body.querySelector("#payNowSubmitBtn").textContent = `Pay Now via ${selectedUpiApp}`;
-          });
-        });
-
-        body.querySelector("#payNowSubmitBtn").addEventListener("click", () => {
-          const raw = Number(body.querySelector("#payAmountInput").value || 0);
+        payBtn.addEventListener("click", () => {
+          const raw = Number(amtEl.value || 0);
           if (!raw || raw <= 0) {
             showToast("Kripaya sahi amount daalein.");
             return;
@@ -3215,81 +3977,76 @@
             showToast(`Max ₹${stats.balance} hi pay kar sakte ho.`);
             return;
           }
-
           launchDirectUpiPayment(raw, `Kuldevi Auto ${selectedPayMode.toUpperCase()}`);
-          showToast(`₹${raw} ke liye ${selectedUpiApp} open ho raha hai. Payment ke baad Admin bill update karega.`);
+          showToast(`₹${raw} ke liye UPI app open ho raha hai. Payment ke baad Admin bill update karega.`);
         });
       }
 
-      /* --- RENDER PROFILE (1 Combined Customer Details + Vehicles Card + Simple Account Box) --- */
+      /* --- RENDER PROFILE (Exact Screenshot 4 Layout) --- */
       function renderCustProfile() {
         const cust = getCustomer();
         const body = document.getElementById("custProfileBody");
         if (!cust) return;
-        const stats = getCustomerBillStats(cust);
+        const vehs = cust.vehicles || [];
 
         body.innerHTML = `
-          <!-- SINGLE COMBINED CARD: Customer Details + My Vehicles -->
-          <div class="card">
-            <div style="font-size:15px;font-weight:900;">Customer Details &amp; Vehicles</div>
-            <div class="live-kv"><span class="k">Name</span><span class="v">${escapeHtml(cust.name)}</span></div>
-            <div class="live-kv"><span class="k">Mobile</span><span class="v">${escapeHtml(cust.mobile)}</span></div>
-            <div class="live-kv"><span class="k">Address</span><span class="v">${escapeHtml(cust.address)}</span></div>
-            <div class="live-kv"><span class="k">Pending Baki</span><span class="v" style="color:${stats.balance > 0 ? "var(--danger)" : "var(--success)"};">₹${stats.balance}</span></div>
+          <div class="ka-card" style="display:flex;flex-direction:column;gap:4px;">
+            <div style="font-size:17px;font-weight:900;color:#ffffff;">${escapeHtml(cust.name || "")}</div>
+            <div style="font-size:13px;color:var(--ka-muted);">${escapeHtml(cust.email || "")}</div>
+            <div style="font-size:13px;color:var(--ka-muted);">${escapeHtml(cust.mobile || "")}</div>
+            <div style="font-size:13px;color:var(--ka-muted);">${escapeHtml(cust.address || "")}</div>
+          </div>
 
-            <div style="border-top:1px solid var(--border-soft);margin-top:4px;padding-top:8px;display:flex;flex-direction:column;gap:8px;">
-              <div class="live-top-row">
-                <span style="font-size:13.5px;font-weight:900;">My Vehicles (${(cust.vehicles || []).length})</span>
-                <button type="button" class="btn btn-primary btn-sm" id="addVehicleBtn">+ Add Vehicle</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+            <span style="font-size:14.5px;font-weight:800;color:#f8fafc;">My vehicles</span>
+            <button type="button" class="ka-switch-pill" id="addVehicleBtn">+ Add Vehicle</button>
+          </div>
+
+          <div class="ka-list-card">
+            ${vehs.map((v) => `
+              <div class="ka-list-row" data-prof-veh-id="${escapeHtml(v.id)}">
+                <div>
+                  <div style="font-size:14px;font-weight:800;color:#f8fafc;">${escapeHtml(v.model)}</div>
+                  <div style="font-size:11.5px;color:var(--ka-muted);">${v.reading !== undefined && v.reading !== null && String(v.reading).trim() !== "" ? `Reading: ${escapeHtml(String(v.reading))} km` : "Reading: Add"}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-size:12.5px;font-weight:800;color:#e2e8f0;">${escapeHtml(formatVehicleNo(v.number))}</span>
+                  <span class="ka-chev">›</span>
+                </div>
               </div>
-              ${(cust.vehicles || [])
-                .map((v) => {
-                  const ev = isEVVehicle(v);
-                  return `
-                    <div class="live-detail-box">
-                      <div class="live-top-row">
-                        <span style="font-weight:900;font-size:13.5px;">${ev ? "⚡" : "⛽"} ${escapeHtml(formatVehicleNo(v.number))}</span>
-                        <span class="badge ${v.inGarage ? "badge-garage" : "badge-neutral"}">${ev ? "EV" : "Petrol"}</span>
-                      </div>
-                      <div class="live-kv"><span class="k">Model</span><span class="v">${escapeHtml(v.model)}</span></div>
-                      <div class="live-kv"><span class="k">Vehicle Reading</span><span class="v" style="display:flex;align-items:center;gap:6px;">${v.reading !== undefined && v.reading !== null && String(v.reading).trim() !== "" ? escapeHtml(String(v.reading)) + " km" : `<button type="button" class="btn btn-primary btn-sm" style="padding:2px 8px;font-size:11px;" data-cust-add-reading="${escapeHtml(v.id)}">Add</button>`}</span></div>
-                      ${ev ? "" : `<div class="live-kv"><span class="k">PUC Expiry</span><span class="v">${fmtDateShort(v.pucExpiry)}</span></div>`}
-                      <div class="live-kv"><span class="k">INS Expiry</span><span class="v">${fmtDateShort(v.insExpiry)}</span></div>
-                    </div>
-                  `;
-                })
-                .join("")}
-            </div>
+            `).join("")}
           </div>
 
-          <!-- DISPLAY MODE (Light / Night) -->
-          <div class="card">
-            <div class="theme-toggle-row">
-              <div>
-                <div style="font-size:14px;font-weight:900;">Display Mode</div>
-                <div style="font-size:11.5px;font-weight:600;color:var(--muted);">Light / Night theme</div>
-              </div>
-              <button type="button" class="btn theme-toggle-btn" id="custThemeToggleBtn">${themeButtonLabel()}</button>
-            </div>
-          </div>
-
-          <!-- SIMPLE ACCOUNT BOX (Image 3 style) -->
-          <div class="card" style="gap:10px;">
-            <div style="font-size:18px;font-weight:900;">Account</div>
-            <div style="font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.5;">
-              Gmail: ${escapeHtml(cust.email)} | Mobile: ${escapeHtml(cust.mobile)}
-            </div>
-            <button type="button" class="btn btn-danger" id="custLogoutBtn" style="align-self:flex-start;padding:9px 22px;border-radius:10px;font-size:13.5px;font-weight:900;background:#dc2626;color:#fff;border-color:#dc2626;">
-              LOGOUT
-            </button>
-          </div>
+          <button type="button" class="ka-signout-btn" id="custLogoutBtn">Sign out</button>
         `;
 
-        body.querySelector("#custThemeToggleBtn").addEventListener("click", toggleTheme);
         body.querySelector("#addVehicleBtn").addEventListener("click", openAddVehicleModal);
-        body.querySelectorAll("[data-cust-add-reading]").forEach((btn) => {
-          btn.addEventListener("click", () => openCustomerReadingModal(btn.getAttribute("data-cust-add-reading")));
+        body.querySelectorAll("[data-prof-veh-id]").forEach((row) => {
+          row.addEventListener("click", () => {
+            const vid = row.getAttribute("data-prof-veh-id");
+            const v = vehs.find((x) => x.id === vid);
+            if (!v) return;
+            const ev = isEVVehicle(v);
+            const hasRead = v.reading !== undefined && v.reading !== null && String(v.reading).trim() !== "";
+            openModal(
+              `${v.model} — ${formatVehicleNo(v.number)}`,
+              `
+                <div class="live-kv"><span class="k">Type</span><span class="v">${ev ? "⚡ EV" : "⛽ Petrol"}</span></div>
+                <div class="live-kv"><span class="k">Vehicle Reading</span><span class="v">${hasRead ? escapeHtml(String(v.reading)) + " km" : "Not Added"}</span></div>
+                ${ev ? "" : `<div class="live-kv"><span class="k">PUC Expiry</span><span class="v">${fmtDateShort(v.pucExpiry)}</span></div>`}
+                <div class="live-kv"><span class="k">INS Expiry</span><span class="v">${fmtDateShort(v.insExpiry)}</span></div>
+                <button type="button" class="btn btn-primary btn-block" id="pvOpenReadingBtn">${hasRead ? "Meter Reading / Trip" : "Add Vehicle Reading"}</button>
+              `,
+              (mBody) => {
+                mBody.querySelector("#pvOpenReadingBtn").addEventListener("click", () => {
+                  closeModal();
+                  openCustomerReadingModal(v.id);
+                });
+              }
+            );
+          });
         });
+
         body.querySelector("#custLogoutBtn").addEventListener("click", async () => {
           if (fbAuth) {
             try { await signOut(fbAuth); } catch (e) {}
@@ -3301,7 +4058,7 @@
         });
       }
 
-            function openCustomerReadingModal(vehicleId) {
+      function openCustomerReadingModal(vehicleId) {
         const cust = getCustomer();
         if (!cust) return;
         const v = (cust.vehicles || []).find((x) => x.id === vehicleId) || getSelectedVehicle(cust);
