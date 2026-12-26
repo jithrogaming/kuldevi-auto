@@ -1913,6 +1913,110 @@
     #customerPanel .pending-due-banner strong { color: #ffffff; font-size: 13.5px; }
     #customerPanel .pending-due-banner span { color: var(--ka-accent); font-weight: 800; font-size: 12.5px; }
 
+  
+    /* Updated Hero Card Grid: Top-Right Meter Reading + Right Vehicle Image + Bottom INS/PUC Row */
+    #customerPanel .ka-hero-card {
+      padding: 14px 16px 12px;
+      min-height: 196px;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #customerPanel .ka-hero-main {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 128px;
+    }
+    #customerPanel .ka-hero-left {
+      max-width: 52%;
+      flex: 1;
+      z-index: 3;
+    }
+    #customerPanel .ka-hero-right {
+      width: 48%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 3;
+    }
+    #customerPanel .ka-hero-reading-pill {
+      background: rgba(10, 16, 29, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    #customerPanel .ka-hero-reading-pill svg { color: var(--ka-accent); flex-shrink: 0; }
+    #customerPanel .ka-hero-img-box {
+      width: 100%;
+      height: 102px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 16, 29, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #customerPanel .ka-hero-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    #customerPanel .ka-hero-img-box .ka-hero-img-fallback {
+      width: 120px;
+      height: 82px;
+      margin: 0;
+      opacity: 0.92;
+      color: #f8fafc;
+    }
+    #customerPanel .ka-hero-docs-row {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+    #customerPanel .ka-hero-doc-pill {
+      background: rgba(10, 16, 29, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    #customerPanel .ka-hero-doc-pill.expiring {
+      border-color: rgba(248, 111, 92, 0.65);
+      background: rgba(248, 111, 92, 0.18);
+      color: #fecaca;
+    }
+    #customerPanel .ka-qa-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
   </style>
 </head>
 <body>
@@ -3152,7 +3256,7 @@
 
       /* --- Build Live Panel HTML (NO Total Vehicles summary — that stays in Profile) --- */
             /* --- REAL ORIGINAL VEHICLE IMAGE ENGINE (No generic wrong bike ever!) --- */
-      const VEH_IMG_CACHE_KEY = "kuldevi_veh_img_cache_v1";
+      const VEH_IMG_CACHE_KEY = "kuldevi_veh_img_cache_v2";
       let vehImgCache = {};
       try { vehImgCache = JSON.parse(localStorage.getItem(VEH_IMG_CACHE_KEY) || "{}") || {}; } catch (e) { vehImgCache = {}; }
       const vehImgPending = new Set();
@@ -3265,27 +3369,35 @@
             }
           }
           if (!imgUrl) {
-            const sr = await fetch(`https://en.wikipedia.org/w/api.php?action=query&origin=*&list=search&srsearch=${encodeURIComponent(model + " motorcycle scooter")}&format=json&srlimit=1`);
-            if (sr.ok) {
-              const sj = await sr.json();
-              const hit = sj && sj.query && sj.query.search && sj.query.search[0];
-              if (hit && hit.title) {
-                const r2 = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title.replace(/ /g, "_"))}`);
-                if (r2.ok) {
-                  const j2 = await r2.json();
-                  imgUrl = (j2.thumbnail && j2.thumbnail.source) || (j2.originalimage && j2.originalimage.source) || "";
+            const queries = [
+              model + " scooter",
+              model + " electric scooter",
+              model + " motorcycle"
+            ];
+            for (const q of queries) {
+              if (imgUrl) break;
+              const sr = await fetch(`https://en.wikipedia.org/w/api.php?action=query&origin=*&list=search&srsearch=${encodeURIComponent(q)}&format=json&srlimit=2`);
+              if (sr.ok) {
+                const sj = await sr.json();
+                const hits = (sj && sj.query && sj.query.search) || [];
+                for (const hit of hits) {
+                  if (!hit || !hit.title) continue;
+                  const r2 = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title.replace(/ /g, "_"))}`);
+                  if (r2.ok) {
+                    const j2 = await r2.json();
+                    const cand = (j2.thumbnail && j2.thumbnail.source) || (j2.originalimage && j2.originalimage.source) || "";
+                    if (cand) { imgUrl = cand; break; }
+                  }
                 }
               }
             }
           }
           if (imgUrl) {
-            // Request higher resolution thumbnail from Wikimedia if possible
             imgUrl = imgUrl.replace(/\/\d+px-/, "/640px-");
             vehImgCache[key] = imgUrl;
             saveVehImgCache();
-            // Update currently visible hero image without full jarring re-render
             document.querySelectorAll(`[data-veh-img-key="${key}"]`).forEach((wrap) => {
-              wrap.innerHTML = `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(model)}" class="ka-hero-img" onerror="this.style.display='none'" />`;
+              wrap.innerHTML = `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(model)}" onerror="this.parentElement.innerHTML=this.getAttribute('data-fb')" data-fb="" />`;
             });
           } else {
             vehImgCache[key] = "__none__";
@@ -3303,12 +3415,12 @@
         const ev = isEVVehicle(v);
         const cached = vehImgCache[key];
         if (cached && cached !== "__none__") {
-          return `<div class="ka-hero-img-wrap" data-veh-img-key="${escapeHtml(key)}"><img src="${escapeHtml(cached)}" alt="${escapeHtml(v.model)}" class="ka-hero-img" onerror="this.style.display='none'" /></div>`;
+          return `<div class="ka-hero-img-box" data-veh-img-key="${escapeHtml(key)}"><img src="${escapeHtml(cached)}" alt="${escapeHtml(v.model)}" onerror="this.style.opacity='0'" /></div>`;
         }
         if (!cached) {
           setTimeout(() => fetchRealVehicleImage(v.model), 20);
         }
-        return `<div class="ka-hero-img-wrap" data-veh-img-key="${escapeHtml(key)}">${vehicleSilhouetteSvg(ev, v.model)}</div>`;
+        return `<div class="ka-hero-img-box" data-veh-img-key="${escapeHtml(key)}">${vehicleSilhouetteSvg(ev, v.model)}</div>`;
       }
 
       function openSwitchVehicleModal(cust) {
@@ -3411,12 +3523,28 @@
           html += `
             <div class="ka-hero-card">
               <div class="ka-hero-stripes"></div>
-              ${renderHeroVehicleImageHtml(v)}
-              <div class="ka-hero-left">
-                <div class="ka-hero-type">${ev ? "⚡ Electric" : "⛽ Petrol"}</div>
-                <div class="ka-hero-model">${escapeHtml(v.model)}</div>
-                <div class="ka-hero-num">${escapeHtml(formatVehicleNo(v.number))}</div>
-                <button type="button" class="ka-switch-pill" data-switch-veh="1">Switch vehicle ⇄</button>
+              <div class="ka-hero-main">
+                <div class="ka-hero-left">
+                  <div class="ka-hero-type">${ev ? "⚡ Electric" : "⛽ Petrol"}</div>
+                  <div class="ka-hero-model">${escapeHtml(v.model)}</div>
+                  <div class="ka-hero-num">${escapeHtml(formatVehicleNo(v.number))}</div>
+                  <button type="button" class="ka-switch-pill" data-switch-veh="1">Switch vehicle ⇄</button>
+                </div>
+                <div class="ka-hero-right">
+                  <button type="button" class="ka-hero-reading-pill" data-open-reading="${escapeHtml(v.id)}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+                    <span>${readingLabel}${tripSub ? ` · ${tripSub}` : ""}</span>
+                  </button>
+                  ${renderHeroVehicleImageHtml(v)}
+                </div>
+              </div>
+              <div class="ka-hero-docs-row">
+                <div class="ka-hero-doc-pill ${insExpiring ? "expiring" : ""}" data-go-cust="profile">
+                  INS: ${v.insExpiry ? escapeHtml(fmtDateShort(v.insExpiry)) : "—"}
+                </div>
+                <div class="ka-hero-doc-pill ${!ev && pucExpiring ? "expiring" : ""}" data-go-cust="profile" style="${ev ? "opacity:0.75;" : ""}">
+                  ${ev ? "EV · No PUC" : `PUC: ${v.pucExpiry ? escapeHtml(fmtDateShort(v.pucExpiry)) : "—"}`}
+                </div>
               </div>
             </div>
 
@@ -3454,34 +3582,10 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 2 2 3-2 3 2 2-2 3 2V8z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="14" y2="14"/></svg>
                 <span>Your<br/>bill</span>
               </button>
-              <button type="button" class="ka-qa-btn" data-open-reading="${escapeHtml(v.id)}">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
-                <span>Meter<br/>reading</span>
-                <span class="ka-qa-sub">${readingLabel}${tripSub ? ` · ${tripSub}` : ""}</span>
-              </button>
+
             </div>
 
-            ${v.insExpiry ? `
-              <div class="ka-rem-row ${insExpiring ? "expiring" : ""}" data-go-cust="profile">
-                <span class="ka-rem-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
-                <div class="ka-rem-text">
-                  <span class="ka-rem-title">Insurance reminder</span>
-                  <span class="ka-rem-sub">Expiry: ${escapeHtml(fmtDateShort(v.insExpiry))}</span>
-                </div>
-                <span class="ka-chev">›</span>
-              </div>
-            ` : ""}
 
-            ${!ev && v.pucExpiry ? `
-              <div class="ka-rem-row ${pucExpiring ? "expiring" : ""}" data-go-cust="profile">
-                <span class="ka-rem-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></span>
-                <div class="ka-rem-text">
-                  <span class="ka-rem-title">PUC reminder</span>
-                  <span class="ka-rem-sub">Expiry: ${escapeHtml(fmtDateShort(v.pucExpiry))}</span>
-                </div>
-                <span class="ka-chev">›</span>
-              </div>
-            ` : ""}
           `;
         }
 
