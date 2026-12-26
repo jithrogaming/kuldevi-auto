@@ -6103,11 +6103,62 @@
         );
       }
 
+      function getBillTargetModel(email, billId) {
+        const cust = state.customers[email];
+        const bill = cust && (cust.bills || []).find((x) => x.id === billId);
+        if (!cust || !bill) return "";
+        const v = (cust.vehicles || []).find((x) => x.id === bill.vehicleId || formatVehicleNo(x.number) === formatVehicleNo(bill.vehicleNumber));
+        return String((v && v.model) || bill.vehicleModel || "").trim();
+      }
+
+      function classifyItemForVehicle(itemModel, itemName, targetModel) {
+        const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+        const t = norm(targetModel);
+        const m = norm(itemModel);
+        const n = norm(itemName);
+        if (!t) return "general";
+        const tTokens = t.split(" ").filter((w) => w.length >= 2 && !/^(6g|5g|4g|3g|125|110|100|150|160|200|220|350|400|plus|pro|air|std|abs|rtr|ns|v4|v1)$/.test(w));
+        const matchesText = (txt) => {
+          if (!txt) return false;
+          if (txt.includes(t) || t.includes(txt)) return true;
+          return tTokens.some((tok) => new RegExp("\\b" + tok + "\\b").test(txt));
+        };
+        const isGeneral = !m || /^(all|general|common|universal|any|all model|all models)$/.test(m);
+        if (isGeneral) {
+          // If model is blank/general, still check if charge/part name explicitly mentions this vehicle
+          if (matchesText(n)) return "match";
+          return "general";
+        }
+        // Check comma/slash separated model tags (e.g. "Activa / Dio")
+        const parts = String(itemModel || "").split(/[,/|]+/).map(norm).filter(Boolean);
+        if (parts.some((p) => /^(all|general|common|universal|any)$/.test(p))) return "general";
+        if (parts.some(matchesText)) return "match";
+        return "other";
+      }
+
       function openPickStockForBill(email, billId) {
-        const list = state.stock || [];
+        const allStock = state.stock || [];
+        const targetModel = getBillTargetModel(email, billId);
+        const matched = [];
+        const general = [];
+        let hiddenCount = 0;
+
+        allStock.forEach((s) => {
+          const cls = classifyItemForVehicle(s.model, s.name, targetModel);
+          if (cls === "match") matched.push(s);
+          else if (cls === "general") general.push(s);
+          else hiddenCount++;
+        });
+        const list = [...matched, ...general];
+
         openModal(
-          "Select Part (Stock List)",
+          targetModel ? `Select Part — ${targetModel}` : "Select Part (Stock List)",
           `
+            ${
+              targetModel && hiddenCount > 0
+                ? `<div style="font-size:11.5px;font-weight:700;color:var(--muted);padding:2px 2px 4px;">Showing ${matched.length} ${escapeHtml(targetModel)} + ${general.length} General parts (${hiddenCount} other model hidden)</div>`
+                : ""
+            }
             ${
               list.length
                 ? `<div class="notebook-wrap"><table class="notebook-table">
@@ -6118,7 +6169,7 @@
                           (s) => `
                         <tr data-sel-stock="${escapeHtml(s.id)}">
                           <td><b>${escapeHtml(s.name)}</b></td>
-                          <td style="font-size:11px;">${escapeHtml(s.model || "—")}</td>
+                          <td style="font-size:11px;">${escapeHtml(s.model || "General")}</td>
                           <td class="number">₹${Number(s.rate || 0)}</td>
                         </tr>
                       `
@@ -6126,7 +6177,7 @@
                         .join("")}
                     </tbody>
                   </table></div>`
-                : `<div class="card"><span style="color:var(--muted);font-weight:700;text-align:center;">Stock khali hai.</span></div>`
+                : `<div class="card"><span style="color:var(--muted);font-weight:700;text-align:center;">${targetModel ? `${escapeHtml(targetModel)} ya General category ka koi part stock me nahi hai.` : "Stock khali hai."}</span></div>`
             }
             <button type="button" class="btn btn-sm" style="align-self:center;" id="backChoiceStock">← Back</button>
           `,
@@ -6144,9 +6195,16 @@
       }
 
       function openPickChargeForBill(email, billId) {
-        const list = state.charges || [];
+        const allCharges = state.charges || [];
+        const targetModel = getBillTargetModel(email, billId);
+        const rank = (c) => {
+          const cls = classifyItemForVehicle(c.model || "", c.name, targetModel);
+          return cls === "match" ? 0 : (cls === "general" ? 1 : 2);
+        };
+        const list = allCharges.slice().sort((a, b) => rank(a) - rank(b));
+
         openModal(
-          "Select Charge",
+          targetModel ? `Select Charge — ${targetModel}` : "Select Charge",
           `
             ${
               list.length
@@ -6154,14 +6212,15 @@
                     <thead><tr><th>Charge Name</th><th style="text-align:right;">Rate (₹)</th></tr></thead>
                     <tbody>
                       ${list
-                        .map(
-                          (c) => `
-                        <tr data-sel-charge="${escapeHtml(c.id)}">
-                          <td><b>${escapeHtml(c.name)}</b></td>
+                        .map((c) => {
+                          const isMatch = targetModel && rank(c) === 0;
+                          return `
+                        <tr data-sel-charge="${escapeHtml(c.id)}" ${isMatch ? 'style="background:rgba(56,189,248,0.12);"' : ""}>
+                          <td><b>${escapeHtml(c.name)}</b>${c.model ? ` <span style="font-size:10.5px;color:var(--muted);">(${escapeHtml(c.model)})</span>` : ""}</td>
                           <td class="number">₹${Number(c.rate || 0)}</td>
                         </tr>
-                      `
-                        )
+                      `;
+                        })
                         .join("")}
                     </tbody>
                   </table></div>`
